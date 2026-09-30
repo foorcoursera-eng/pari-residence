@@ -8,8 +8,6 @@
    «Показать ещё»; фильтры и сортировка — в адресе (?type=2&ent=4&sort=asc).
    Первые 24 карточки отдаются в HTML (страница видна без JS), дальше карточки
    рисует scripts/apartments.js по данным из <script type="application/json">. */
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 import '../styles/apts.css';
 import Base from '../layouts/Base.astro';
 import Select from '../components/apts/Select.astro';
@@ -17,7 +15,8 @@ import Decor from '../components/apts/Decor.astro';
 import Flower from '../components/Flower.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
-import { allFlats, layouts, TYPES, ENTRANCES, hasFloor, PLANS } from '../data/flats.js';
+import { allFlats, layouts, TYPES, ENTRANCES, PLANS } from '../data/flats.js';
+import { flatPoly } from '../data/floorpoly.js';
 import { t, href, fill } from '../i18n/index.js';
 import { webpSize } from '../data/imagesize.js';
 import { listHTML } from '../scripts/acard.js';
@@ -27,16 +26,6 @@ interface Props { lang: string }
 const { lang } = Astro.props;
 const d = t(lang);
 const A = d.apts;
-
-/* контуры квартир на планах этажей — только для квартир без чертежа планировки */
-const floorData: Record<number, any> = {};
-const floorOf = (ent: number) => {
-  if (!floorData[ent]) {
-    const p = join(process.cwd(), 'public', 'data', 'floors', `p${ent}.json`);
-    floorData[ent] = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : { floors: {} };
-  }
-  return floorData[ent];
-};
 
 const L = layouts();
 const count = new Map(L.map((l) => [l.id, l.flats.length]));
@@ -55,12 +44,7 @@ const rel: any[] = [...round(L.filter((l) => l.plan)), ...round(L.filter((l) => 
 const relRank = new Map(rel.map((f, i) => [f.id, i]));
 
 const rows = flats.map((f) => {
-  let poly = null;
-  if (!f.plan && hasFloor(f.ent, f.floor)) {
-    const fl = floorOf(f.ent).floors[String(f.floor)];
-    const shape = fl && fl.flats.find((x: any) => x.num === f.num);
-    if (fl && shape) poly = { box: fl.box, d: shape.d };
-  }
+  const poly = f.plan ? null : flatPoly(f);                     /* без чертежа — контур квартиры на плане этажа */
   return { id: f.id, e: f.ent, f: f.floor, n: f.num, t: f.type, a: f.area, l: f.layout, p: f.plan, c: count.get(f.layout), r: relRank.get(f.id), poly };
 });
 rows.sort((x, y) => x.r - y.r);

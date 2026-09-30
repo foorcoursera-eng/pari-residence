@@ -16,6 +16,7 @@ import { layouts, FLOORS } from '../data/flats.js';
 import { t, href, fill, fmtArea, plural } from '../i18n/index.js';
 import { webpSize } from '../data/imagesize.js';
 import { cardHTML } from '../scripts/acard.js';
+import { flatPoly } from '../data/floorpoly.js';
 import { breadcrumbLd } from '../data/seo.js';
 
 interface Props { lang: string; id: string }
@@ -46,9 +47,12 @@ const cardS = {
   pd: Object.fromEntries(similar.filter((s) => s.plan).map((s) => { const z = webpSize(`/img/plans/${s.plan}-800.webp`); return [s.plan, z ? [z.w, z.h] : [900, 900]]; })),
 };
 const simHTML = similar.map((s) => {
-  const f = s.flats[0];
+  /* без чертежа планировки (угловые башни) — как в каталоге: план этажа с подсвеченной квартирой;
+     берём первую квартиру планировки, для этажа которой есть план (раньше тут стояла пустая заглушка) */
+  let f = s.flats[0], poly = null;
+  if (!s.plan) for (const x of s.flats) { poly = flatPoly(x); if (poly) { f = x; break; } }
   /* номер 1 — чтобы ни одна не грузилась сразу: блок далеко внизу страницы */
-  return cardHTML({ id: f.id, e: f.ent, f: f.floor, n: f.num, t: s.type, a: s.area, l: s.id, p: s.plan, c: s.flats.length, poly: null }, 1, cardS, 'h3');
+  return cardHTML({ id: f.id, e: f.ent, f: f.floor, n: f.num, t: s.type, a: s.area, l: s.id, p: s.plan, c: s.flats.length, poly }, 1, cardS, 'h3');
 }).join('');
 
 const opts = flats.map((f) => ({ v: f.id, t: `${fill(A.entFmt, { n: f.ent })} · ${fill(A.floorFmt, { n: f.floor })} · ${fill(A.noFmt, { n: f.num })}` }));

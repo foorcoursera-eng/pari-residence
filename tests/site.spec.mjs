@@ -488,6 +488,16 @@ test.describe('готовые файлы', () => {
     expect(all.filter((d) => !seen.has(d))).toEqual([]);
   });
 
+  /* 01.10: у планировок без чертежа (подъезды 3 и 7) в «Похожих вариантах» стояла пустая заглушка —
+     теперь, как в каталоге, план этажа с подсвеченной квартирой */
+  test('«Похожие варианты»: у каждой карточки есть картинка', () => {
+    for (const d of readdirSync(dist('apartments/')).filter((x) => existsSync(dist(`apartments/${x}/index.html`)))) {
+      const sim = readFileSync(dist(`apartments/${d}/index.html`), 'utf8').split('<div class="apt-sim_list"')[1].split('<div class="apt-sim_btn"')[0];
+      expect(sim, d).not.toContain('acard_none');
+      expect((sim.match(/<img /g) || []).length, d).toBe(3);
+    }
+  });
+
   test('страница планировки: h1 с типом квартиры, заголовок с городом', () => {
     const html = readFileSync(dist('apartments/2-6708/index.html'), 'utf8');
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
