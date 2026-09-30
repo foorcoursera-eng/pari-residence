@@ -31,9 +31,34 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
       <div class="mdlg_l">
         <p class="a2 mdlg_script" aria-hidden="true">{form.script}</p>
         <div class="mdlg_mark" aria-hidden="true">
-          <!-- контур рамки-арабески вокруг знака, срезанный краями карточки (гайдбук с. 15–17, §6.2) -->
-          <svg class="mdlg_frame" viewBox={brand.frameBox}><path d={brand.frameOuter} /></svg>
-          <svg viewBox={MARK_BOX}>{brand.pari.map((d) => <path d={d} />)}<path d={brand.samarkand} /></svg>
+          <!-- контур рамки-арабески вокруг знака, срезанный краями карточки (гайдбук с. 15–17, §6.2), золотом фольги -->
+          <svg class="mdlg_frame" viewBox={brand.frameBox}>
+            <defs>
+              <linearGradient id="mdlgFoilFrame" gradientUnits="userSpaceOnUse" x1="51" y1="52" x2="627" y2="605">
+                <stop offset="0" stop-color="#9E7430" /><stop offset=".3" stop-color="#D9B56A" /><stop offset=".45" stop-color="#F1DFAE" />
+                <stop offset=".6" stop-color="#C39545" /><stop offset=".8" stop-color="#E2C27E" /><stop offset="1" stop-color="#A87C32" />
+              </linearGradient>
+            </defs>
+            <path d={brand.frameOuter} />
+          </svg>
+          <!-- знак — горячее тиснение золотой фольгой, как на визитке из гайдбука (с. 30): металлический перелив
+               на основе цвета знака #B3832B, лёгкий рельеф и блик, который пробегает по фольге после открытия окна -->
+          <svg class="mdlg_foil" viewBox={MARK_BOX}>
+            <defs>
+              <linearGradient id="mdlgFoil" gradientUnits="userSpaceOnUse" x1="130" y1="249" x2="537" y2="431">
+                <stop offset="0" stop-color="#7E5B22" /><stop offset=".16" stop-color="#B3832B" /><stop offset=".34" stop-color="#E3C685" />
+                <stop offset=".44" stop-color="#F4E4B8" /><stop offset=".56" stop-color="#C49746" /><stop offset=".74" stop-color="#9C722E" />
+                <stop offset=".88" stop-color="#D6B064" /><stop offset="1" stop-color="#A67A31" />
+              </linearGradient>
+              <linearGradient id="mdlgSheen" gradientUnits="userSpaceOnUse" x1="130" y1="249" x2="270" y2="431" gradientTransform="translate(-320 0)">
+                <stop offset="0" stop-color="#FFF9E8" stop-opacity="0" /><stop offset=".5" stop-color="#FFF9E8" stop-opacity=".95" /><stop offset="1" stop-color="#FFF9E8" stop-opacity="0" />
+                <animateTransform attributeName="gradientTransform" type="translate" from="-320 0" to="560 0" dur="1.8s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .25 1" data-foil-sheen />
+              </linearGradient>
+              <g id="mdlgMarkG">{brand.pari.map((d) => <path d={d} />)}<path d={brand.samarkand} /></g>
+            </defs>
+            <use href="#mdlgMarkG" fill="url(#mdlgFoil)" />
+            <use href="#mdlgMarkG" fill="url(#mdlgSheen)" />
+          </svg>
         </div>
       </div>
 
@@ -83,7 +108,9 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
     position:relative;pointer-events:auto;box-sizing:border-box;
     width:min(calc(1280rem/var(--s)),100%,calc((100svh - 48rem/var(--s)) * 2));aspect-ratio:2;
     display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr);
-    background:var(--brand);overflow:clip;
+    /* молочная поверхность с едва заметным зерном бумаги (как у визитки): шум — крошечный SVG, без картинок */
+    background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .16 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    overflow:clip;
     transform-origin:50% 50%;
   }
 
@@ -96,17 +123,22 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
   /* левая панель — от края карточки до золотой вертикали: её края кадрируют контур рамки (§6.2).
      Каллиграфия — у левого верхнего угла с наклоном, как «Book a call» у ERA; знак — в середине */
   .mdlg_l{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:clip;padding:calc(64rem/var(--s)) calc(48rem/var(--s)) calc(64rem/var(--s)) calc(64rem/var(--s))}
-  .mdlg_script{position:absolute;z-index:1;left:calc(40rem/var(--s));top:calc(84rem/var(--s));margin:0;color:var(--accent);font-size:calc(104rem/var(--s));transform:rotate(-12deg);transform-origin:0 100%;white-space:nowrap;pointer-events:none}
-  .mdlg_mark{position:relative;align-self:center;width:calc(280rem/var(--s));margin-top:calc(48rem/var(--s));color:#B3832B}
-  .mdlg_mark svg{position:relative;display:block;width:100%;height:auto;fill:currentColor;overflow:visible}
-  .mdlg_mark .mdlg_frame{position:absolute;left:50%;top:50%;width:250%;max-width:none;transform:translate(-50%,-50%);fill:none;stroke:var(--accent);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.55}
+  /* каллиграфия — тем же золотом фольги, что знак (перелив по буквам) */
+  .mdlg_script{position:absolute;z-index:1;left:calc(40rem/var(--s));top:calc(84rem/var(--s));margin:0;font-size:calc(104rem/var(--s));transform:rotate(-12deg);transform-origin:0 100%;white-space:nowrap;pointer-events:none;
+    color:#B3832B;background:linear-gradient(100deg,#8E6628 0%,#C39545 24%,#EBD39A 42%,#C49746 58%,#9C722E 76%,#D6B064 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .mdlg_mark{position:relative;align-self:center;width:calc(280rem/var(--s));margin-top:calc(48rem/var(--s))}
+  .mdlg_mark svg{position:relative;display:block;width:100%;height:auto;overflow:visible}
+  /* рельеф тиснения: фольга чуть выше бумаги — тонкая светлая кромка сверху и мягкая тень снизу */
+  .mdlg_foil{filter:drop-shadow(0 -.5px 0 rgba(255,251,240,.7)) drop-shadow(0 1px .6px rgba(92,64,22,.28))}
+  .mdlg_mark .mdlg_frame{position:absolute;left:50%;top:50%;width:250%;max-width:none;transform:translate(-50%,-50%);fill:none;stroke:url(#mdlgFoilFrame);stroke-width:1.3;opacity:.9}
   .mdlg_frame path{vector-effect:non-scaling-stroke}
   .mdlg_title{text-transform:uppercase;max-width:calc(440rem/var(--s))}
 
   /* по центру: золотая вертикаль с ромбом — как на обороте визитки PARI */
   .mdlg_c{display:flex;flex-direction:column;align-items:center;gap:calc(20rem/var(--s));padding-block:calc(40rem/var(--s))}
-  .mdlg_line{flex:1;width:1px;background:var(--accent);opacity:.7}
-  .mdlg_rhomb{flex:none;width:calc(10rem/var(--s));height:calc(10rem/var(--s));min-width:7px;min-height:7px;border:1px solid var(--accent);transform:rotate(45deg)}
+  .mdlg_line{flex:1;width:1px;background:linear-gradient(#C39545,#EBD39A 45%,#B3832B)}
+  .mdlg_line+.mdlg_rhomb+.mdlg_line{background:linear-gradient(#B3832B,#E2C27E 55%,#A87C32)}
+  .mdlg_rhomb{flex:none;width:calc(10rem/var(--s));height:calc(10rem/var(--s));min-width:7px;min-height:7px;border:1px solid #C39545;background:linear-gradient(135deg,#F1DFAE,#C39545);transform:rotate(45deg)}
 
   /* справа: поля строками (подпись на линии слева, ввод правее), внизу — согласие и кнопка */
   .mdlg_form{display:flex;flex-direction:column;justify-content:space-between;gap:calc(32rem/var(--s));min-width:0;padding:calc(88rem/var(--s)) calc(64rem/var(--s)) calc(64rem/var(--s)) calc(48rem/var(--s))}

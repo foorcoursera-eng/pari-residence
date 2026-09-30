@@ -181,7 +181,8 @@ if (menuBtn && menuNav) {
        Средствами браузера (WAAPI), без GSAP. «Меньше движения» — окно открывается и закрывается сразу. */
     const pose = (y, r, rx, s) => `perspective(1000px) translate3d(0,${y}%,0) rotate(${r}deg) rotateX(${rx}deg) scale(${s})`;
     const OUT = 'cubic-bezier(.25,1,.5,1)', IN = 'cubic-bezier(.5,0,.75,0)';
-    let opener = null, sending = false, anims = [], closing = false;
+    const sheen = dlg.querySelector('[data-foil-sheen]');
+    let opener = null, sending = false, anims = [], closing = false, tSheen = 0;
     const stop = () => { anims.forEach((a) => a.cancel()); anims = []; };
     const open = (from) => {
       if (dlg.open && !closing) return;
@@ -198,6 +199,9 @@ if (menuBtn && menuNav) {
           card.animate([{ transform: pose(-100, -25, -90, 0) }, { transform: pose(0, 0, 0, 1) }], { duration: 1200, easing: OUT, fill: 'both' }),
           over.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: OUT, fill: 'both' }),
         ];
+        /* карточка почти легла — по золотой фольге знака один раз пробегает блик (SVG, components/MeetingDialog.astro) */
+        clearTimeout(tSheen);
+        tSheen = setTimeout(() => { if (dlg.open && !closing && sheen && sheen.beginElement) sheen.beginElement(); }, 850);
       }
       $('#lead-name', dlg)?.focus();
     };
