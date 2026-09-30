@@ -12,6 +12,7 @@
 import { animate } from 'motion';
 import { initSelect } from './select.js';
 import { onFrame, wake, desktop } from './ticker.js';
+import { listHTML, fill } from './acard.js';
 
 const root = document.querySelector('[data-apts]');
 const dataEl = document.getElementById('apts-data');
@@ -30,9 +31,6 @@ if (root && dataEl) {
   /* загрузочный экран ещё закрывает страницу — въезд карточек пройдёт за ним и не мигнёт */
   const veiled = () => !!document.querySelector('[data-preloader]') && !html_.classList.contains('is-revealed') && !html_.classList.contains('pre-skip');
 
-  const fill = (str, v) => String(str).replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''));
-  const area = (a) => { const x = (Math.round(a * 100) / 100).toFixed(2); return S.lang === 'en' ? x : x.replace('.', ','); };
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- состояние: только допустимые значения (неверный адрес — как без фильтра) ---------- */
   const DEF = { type: '', ent: '', sort: 'rel' };
@@ -54,42 +52,8 @@ if (root && dataEl) {
     return r;
   };
 
-  /* ---------- разметка карточки (та же, что в ApartmentsView.astro) ---------- */
-  const cardHTML = (r) => {
-    let img;
-    if (r.p) img = `<img src="/img/plans/${r.p}-800.webp" alt="${esc(fill(S.alt, { type: S.types[r.t], area: area(r.a) }))}" loading="lazy" decoding="async" />`;
-    else if (r.poly) img = `<div class="acard_floor"><img src="/img/floors/p${r.e}-f${r.f}.webp" alt="${esc(fill(S.altFloor, { floor: r.f, ent: r.e }))}" loading="lazy" decoding="async" /><svg viewBox="${r.poly.box}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${r.poly.d}" /></svg></div>`;
-    else img = '<div class="acard_none" aria-hidden="true"></div>';
-    return `<a class="acard" href="${S.base}${r.l}/?flat=${r.id}" data-id="${r.id}">
-      <div class="decor" aria-hidden="true"><div class="decor_line"></div><div class="decor_fill"></div></div>
-      <div class="acard_shadow" aria-hidden="true"></div>
-      <div class="acard_c">
-        <div class="acard_t"><h2 class="l2 a-center">${esc(S.types[r.t])}</h2><div class="u-4"></div><p class="l2 reg a-center">${esc(S.finish)}</p></div>
-        <div class="acard_img">${img}</div>
-        <div class="acard_b">
-          <p class="acard_data l2 reg"><span>${esc(fill(S.noFmt, { n: r.n }))}</span><i></i><span>${esc(fill(S.entFmt, { n: r.e }))}</span><i></i><span>${esc(fill(S.floorFmt, { n: r.f }))}</span></p>
-          <div class="u-16"></div>
-          <p class="acard_info h5"><span>${esc(S.roomsShort[r.t])}</span><span class="acard_sl">/</span><span>${area(r.a)} ${esc(S.m2)}</span></p>
-          <div class="u-16"></div>
-          <p class="acard_add l1">${r.c > 1 ? esc(fill(S.same, { n: r.c - 1 })) : '&nbsp;'}</p>
-        </div>
-      </div>
-    </a>`;
-  };
-  /* та же разметка, что в components/apts/Benefit.astro */
-  const benefitHTML = (b) => {
-    const src = (w) => `/img/scenes/${b.img}-${w}.webp`;
-    return `<div class="abenefit theme_on-color"><div class="abenefit_bg"><div class="abenefit_par"><img src="${src(700)}" srcset="${src(700)} 700w, ${src(1100)} 1100w" sizes="(max-width: 991px) 92vw, 28vw" alt="" loading="lazy" decoding="async" width="700" height="1296" /></div><div class="abenefit_grad"></div></div><div class="abenefit_info"><h3 class="h5">${esc(b.title)}</h3><div class="u-12"></div><p class="p1">${esc(b.text)}</p></div></div>`;
-  };
-  /* вставки — в ячейки 5, 12, 20 (первая страница: ряды 2, 5, 7) и 27, 35 (после «Показать ещё»: ряды 10, 12),
-     поочерёдно справа и слева (как SLOTS в ApartmentsView.astro) */
-  const BEFORE = { 5: 0, 11: 1, 18: 2, 24: 3, 31: 4 };
-
-  const html = (items, from) => items.map((r, k) => {
-    const i = from + k;
-    const b = BEFORE[i] !== undefined && S.benefits[BEFORE[i]] ? benefitHTML(S.benefits[BEFORE[i]]) : '';
-    return b + cardHTML(r);
-  }).join('');
+  /* ---------- разметка карточек и вставок — scripts/acard.js (та же функция рисует их в HTML на сервере) ---------- */
+  const html = (items, from) => listHTML(items, from, S);
 
   const enter = (els) => {
     if (!MOTION) return;
@@ -111,8 +75,12 @@ if (root && dataEl) {
     const st = { ...(history.state || {}), apts: { shown, y: Math.round(window.scrollY) } };
     history.replaceState(st, '', location.href);
   };
+  /* в адресе меняются только параметры каталога; остальные (utm_*, yclid, gclid и т. п.) остаются на месте:
+     раньше каталог при открытии переписывал адрес без них — до того, как визит запоминал метки для заявки
+     (scripts/ui.js) и до загрузки счётчиков, и переход по рекламе в каталог терял источник */
   const sync = () => {
-    const p = new URLSearchParams();
+    const p = new URLSearchParams(location.search);
+    ['type', 'ent', 'sort'].forEach((k) => p.delete(k));
     if (state.type) p.set('type', state.type);
     if (state.ent) p.set('ent', state.ent);
     if (state.sort !== 'rel') p.set('sort', state.sort);

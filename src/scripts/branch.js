@@ -14,7 +14,7 @@
    цикл кадров спит. Нет WebGL или «меньше движения» — неподвижная картинка с CSS-покачиванием.
    Картинки и точки срыва — renders/make-branch.py (src/data/branch.json).
    ========================================================================== */
-import { onFrame, hold, release, desktop } from './ticker.js';
+import { onFrame, hold, release, desktop, lowPower, onLowPower } from './ticker.js';
 import { windNow } from './blossom.js';
 import data from '../data/branch.json';
 
@@ -90,10 +90,12 @@ if (MOTION && els.length) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('branch shader');
     return p;
   };
+  /* картинка раскодируется заранее (decode — вне главного потока), в текстуру уходит готовая:
+     раньше раскодирование шло внутри texImage2D — разовая задача ~80 мс под замедлением ×4 посреди прокрутки */
   const texture = (src, done) => {
     const img = new Image();
     img.decoding = 'async';
-    img.onload = () => {
+    img.onload = () => (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => {
       if (!gl) return;
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -105,19 +107,19 @@ if (MOTION && els.length) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       done(t);
-    };
-    img.onerror = () => { failed = true; };
+    });
+    img.onerror = fail;
     img.src = src;
   };
   const setup = (bigW) => {
     if (gl || failed) return;
     glc = document.createElement('canvas');
     gl = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
-    if (!gl) { failed = true; return; }
+    if (!gl) { fail(); return; }
     try {
       progB = compile(VS_B, FS_B);
       progP = compile(VS_P, FS_P);
-    } catch (e) { failed = true; gl = null; return; }
+    } catch (e) { gl = null; fail(); return; }
     quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -132,15 +134,26 @@ if (MOTION && els.length) {
     texW = bigW > 900 ? 2048 : 1024;
     texture(`/img/scenes/branch-tex-${texW}.webp`, (t) => { texB = t; });
     texture('/img/scenes/petals.webp', (t) => { texP = t; });
-    glc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); failed = true; items.forEach((it) => it.el.classList.remove('is-gl')); });
+    glc.addEventListener('webglcontextlost', fail);
   };
+  /* нет текстуры или видеокарта потеряла контекст: ветки возвращаются к картинке с покачиванием в CSS,
+     холсты убираются, цикл кадров отпускается */
+  function fail() {
+    if (failed) return;
+    failed = true;
+    items.forEach((it) => { it.el.classList.remove('is-gl'); if (it.cv) { it.cv.remove(); it.cv = it.ctx = null; } });
+    release(key);
+  }
 
   /* ---------- размеры: ветка — рамка .flower, холст шире на запасы PAD ---------- */
-  const dpr = () => Math.min(window.devicePixelRatio || 1, desktop() ? 2 : 1.5);
+  const dpr = () => Math.min(window.devicePixelRatio || 1, lowPower() ? 1 : desktop() ? 2 : 1.5);
   const measure = (it) => {
     const w = it.el.offsetWidth, h = it.el.offsetHeight;
     if (!w || !h) return false;
     const k = dpr();
+    /* масштаб холста сменился (размер окна, облегчённый режим) — летящие лепестки пересчитываются в новые пиксели */
+    const s = it.bw ? (w * k) / it.bw : 1;
+    if (s !== 1) it.petals.forEach((p) => { p.x *= s; p.y *= s; p.size *= s; p.vx *= s; p.vy *= s; p.sw *= s; });
     it.bw = w * k; it.bh = h * k;
     it.cw = Math.round(w * (1 + 2 * PAD.x) * k);
     it.ch = Math.round(h * (1 + PAD.top + PAD.bottom) * k);
@@ -156,6 +169,7 @@ if (MOTION && els.length) {
     return true;
   };
   window.addEventListener('resize', () => items.forEach((it) => { it.dirty = true; }));
+  onLowPower(() => items.forEach((it) => { it.dirty = true; }));
 
   /* ---------- лепестки: срываются с цветков (точки из make-branch.py), падают, кувыркаются ---------- */
   const R = (a, b) => a + Math.random() * (b - a);
@@ -252,21 +266,35 @@ if (MOTION && els.length) {
   /* ---------- видимость: рисуются только ветки у экрана ---------- */
   const key = {};
   let active = 0;
+  /* WebGL и текстуры — не раньше, чем раскрыт первый экран и браузер свободен: в каталоге ветка видна сразу,
+     и контекст, шейдеры и 150–420 КБ текстур делили старт с первой планировкой. До этого ветка — картинка
+     с покачиванием в CSS, потом холст проявляется поверх неё (styles/global.css) */
+  let armed = false;
+  const bigW = () => Math.max(...items.map((x) => x.el.offsetWidth * dpr()));
+  Promise.resolve(window.__pariLoader).then(() => (window.requestIdleCallback || setTimeout)(() => {
+    armed = true;
+    if (active > 0 && !gl && !failed) setup(bigW());
+  }, { timeout: 1200 }));
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const it = items.find((x) => x.el === e.target);
     if (!it || it.on === e.isIntersecting) return;
     it.on = e.isIntersecting;
     active += it.on ? 1 : -1;
     if (it.on) {
-      if (!gl && !failed) setup(Math.max(...items.map((x) => x.el.offsetWidth * dpr())));
+      if (armed && !gl && !failed) setup(bigW());
       if (!it.petals.length && measure(it)) for (let k = 0; k < 4; k++) spawn(it, true);   /* в воздухе уже есть лепестки */
     }
     if (active > 0 && !failed) hold(key); else release(key);
   }), { rootMargin: '15% 0px 15% 0px' });
   items.forEach((it) => io.observe(it.el));
 
+  /* облегчённый режим (scripts/ticker.js: устройство не успевает) — ветка обновляется через кадр */
+  let odd = false, acc = 0;
   onFrame('write', (now, dt) => {
     if (!active || failed || !gl || !texB) return;
-    items.forEach((it) => { if (it.on) draw(it, now, dt); });
+    acc += dt;
+    if (lowPower() && (odd = !odd)) return;
+    items.forEach((it) => { if (it.on) draw(it, now, acc); });
+    acc = 0;
   });
 }

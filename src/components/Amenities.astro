@@ -5,7 +5,10 @@
    круглая кнопка «Book a call». Смена вкладки — по нажатию: кадр входит «косой
    шторкой» справа по краю уходящего, текст сменяется (scripts/switch.js). */
 import { t as tr, href } from '../i18n/index.js';
-const { lang = 'ru' } = Astro.props;
+/* level — уровень заголовков вкладок: на главной блок идёт под h2 других сцен (h3/h4), на странице
+   планировки — сразу после h1, там h2/h3 (иначе порядок заголовков рвётся; вид задают классы) */
+const { lang = 'ru', level = 3 } = Astro.props;
+const H = `h${level}`, H2 = `h${level + 1}`;
 const { amenities } = tr(lang);
 const u = tr(lang).ui;
 import BtnCircle from './BtnCircle.astro';
@@ -25,7 +28,7 @@ import BtnCircle from './BtnCircle.astro';
       <span class="amen_line" aria-hidden="true"><span class="amen_mark" data-tab-mark></span></span>
       <ul class="amen_list" role="tablist" aria-label={u.lifeLabel}>
         {amenities.map((a, i) => (
-          <li><button class={`h5 amen_tab ${i === 0 ? 'is-active' : ''}`} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-tab>{a.name}</button></li>
+          <li role="presentation"><button class={`h5 amen_tab ${i === 0 ? 'is-active' : ''}`} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-tab>{a.name}</button></li>
         ))}
       </ul>
     </div>
@@ -33,9 +36,9 @@ import BtnCircle from './BtnCircle.astro';
       <div class="amen_texts">
         {amenities.map((a, i) => (
           <div class={`amen_text ${i === 0 ? 'is-active' : ''}`} data-tab-text role="tabpanel">
-            <h3 class="l1">{a.name}</h3>
+            <H class="l1">{a.name}</H>
             <div class="u-24"></div>
-            <h4 class="h5">{a.head}</h4>
+            <H2 class="h5">{a.head}</H2>
             {a.text && <p class="p1 amen_p">{a.text}</p>}
           </div>
         ))}

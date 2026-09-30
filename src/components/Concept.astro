@@ -54,7 +54,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
       </div>
       <!-- барельеф (гайдбук §8; «Этап 1»: небольшой фрагмент в блоке концепции) — сбоку от текста, не под ним -->
       <figure class="concept-relief" data-depth="0.12">
-        <div class="concept-relief_img"><img src="/img/brand/relief-800.webp" srcset="/img/brand/relief-800.webp 800w, /img/brand/relief-1400.webp 1400w" sizes="(max-width: 991px) 70vw, 22vw" alt={u.alt.relief} loading="lazy" decoding="async" width="800" height="477" /></div>
+        <!-- кадр заранее обрезан в 3:4 ровно так, как его показывал object-fit (renders/make-perf-variants.py):
+             горизонтальный файл 800×477 грузился целиком, а по высоте давал экрану меньше пикселей, чем нужно.
+             Ширина показа: телефон — 70 % ленты (≈62vw), ПК — 280 из 1600 (17,5vw) -->
+        <div class="concept-relief_img"><img src="/img/brand/relief-c-480.webp" srcset="/img/brand/relief-c-480.webp 480w, /img/brand/relief-c-640.webp 640w" sizes="(max-width: 991px) 62vw, 18vw" alt={u.alt.relief} loading="lazy" decoding="async" width="480" height="640" /></div>
       </figure>
 
       <!-- панель 2: район -->

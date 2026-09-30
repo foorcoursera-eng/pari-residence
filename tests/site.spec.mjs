@@ -2,7 +2,7 @@
    Заявки не уходят никуда: ответ /api/lead/ подменяется в браузере, сервер тестов на /api/* отвечает 503.
    Счётчики (GA, Метрика) в тестах отключены. */
 import { test, expect } from '@playwright/test';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const MOBILE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
@@ -197,6 +197,46 @@ test.describe('каталог', () => {
       await open(page, '/apartments/');
       await expect(page.locator('[data-apts-count]')).toBeInViewport({ ratio: 1 });
     });
+
+    /* 29.09: сразу и с высоким приоритетом грузится только чертёж первой карточки (на телефоне — единственной
+       на первом экране); раньше eager были первые шесть, все по 900 px */
+    test('картинки карточек: первая — сразу и с приоритетом, остальные — лениво, размер по ширине', async ({ page }) => {
+      await open(page, '/apartments/');
+      const imgs = page.locator('.acard_img img');
+      await expect(imgs.first()).toHaveAttribute('fetchpriority', 'high');
+      await expect(imgs.first()).toHaveAttribute('loading', 'eager');
+      expect(await imgs.evaluateAll((a) => a.slice(1).every((i) => i.loading === 'lazy' && !i.hasAttribute('fetchpriority')))).toBe(true);
+      const first = await imgs.first().evaluate((i) => ({ src: i.currentSrc, w: i.getBoundingClientRect().width, dpr: devicePixelRatio }));
+      expect(first.src).toMatch(/-(480|640|800)\.webp$/);
+      expect(first.w).toBeGreaterThan(250);
+    });
+  });
+
+  /* 29.09: разметка карточек в HTML и после перестройки списка — одна функция (scripts/acard.js) */
+  test('карточка после фильтра и сброса — та же разметка, что в HTML', async ({ page }) => {
+    await open(page, '/apartments/');
+    const ssr = await page.locator('.acard').nth(3).evaluate((a) => a.outerHTML.replace(/\sstyle="[^"]*"|\s?is-in/g, ''));
+    await page.locator('[data-select="type"] [data-select-btn]').click();
+    await page.locator('[data-select="type"] [data-select-item="2"]').click();
+    await expect(page).toHaveURL(/type=2/);
+    await page.locator('[data-apts-reset]').click();
+    await expect(page.locator('.acard')).toHaveCount(24);
+    await expect.poll(() => page.locator('.acard').nth(3).evaluate((a) => a.outerHTML.replace(/\sstyle="[^"]*"|\s?is-in/g, ''))).toBe(ssr);
+  });
+
+  /* 29.09: каталог при открытии переписывал адрес без utm_*, yclid, gclid — источник рекламы терялся
+     и в заявке, и для счётчиков */
+  test('метки рекламы остаются в адресе и попадают в контекст визита', async ({ page }) => {
+    await open(page, '/apartments/?utm_source=ya&utm_campaign=test&yclid=123&type=2');
+    await expect(page).toHaveURL(/utm_source=ya/);
+    await expect(page).toHaveURL(/yclid=123/);
+    await page.locator('[data-select="ent"] [data-select-btn]').click();
+    await page.locator('[data-select="ent"] [data-select-item="4"]').click();
+    await expect(page).toHaveURL(/ent=4/);
+    await expect(page).toHaveURL(/utm_campaign=test/);
+    const visit = await page.evaluate(() => JSON.parse(sessionStorage.getItem('pari-visit')));
+    expect(visit.utm_source).toBe('ya');
+    expect(visit.landing_page).toContain('yclid=123');
   });
 });
 
@@ -272,6 +312,47 @@ test.describe('главная', () => {
     await page.evaluate(() => { const s = document.querySelector('.statement'); scrollTo(0, s.getBoundingClientRect().top + scrollY - 100); });
     await expect(page.locator('.statement .flower')).toHaveClass(/is-gl/, { timeout: 10_000 });
     await expect(page.locator('.statement .flower canvas.flower_gl')).toHaveCount(1);
+  });
+
+  /* 29.09: скрытые в раскладке холсты лепестков (display:none) давали нулевой прямоугольник в 0,0 и считались
+     видимыми — лепестки рисовались в пустоту, и цикл кадров главной не засыпал никогда, даже вверху страницы */
+  for (const [name, use] of [['ПК', {}], ['телефон', MOBILE]]) {
+    test.describe(name, () => {
+      test.use(use);
+      test('вверху главной в покое кадры не рисуются', async ({ page }) => {
+        await page.addInitScript(() => {
+          const raf = window.requestAnimationFrame.bind(window);
+          window.__frames = 0;
+          window.requestAnimationFrame = (cb) => raf((t) => { window.__frames++; cb(t); });
+        });
+        await open(page, '/');
+        await page.waitForTimeout(3500);                              /* появление первого экрана закончилось */
+        const n0 = await page.evaluate(() => window.__frames);
+        await page.waitForTimeout(1500);
+        const n1 = await page.evaluate(() => window.__frames);
+        expect(n1 - n0).toBeLessThan(5);
+      });
+    });
+  }
+
+  /* 29.09: каллиграфия — подмножество 10 КБ вместо полного набора 39 КБ; диапазоны файлов не пересекаются,
+     иначе Chrome качает оба */
+  test('каллиграфия: грузится только подмножество с буквами надписей', async ({ page }) => {
+    const fonts = [];
+    page.on('request', (r) => { if (/pinyon/.test(r.url())) fonts.push(r.url().split('/').pop()); });
+    await open(page, '/');
+    await page.waitForTimeout(1500);
+    expect(fonts).toEqual(['pinyon-script-site.woff2']);
+  });
+
+  /* 29.09: библиотеки счётчиков загружаются после раскрытия первого экрана, а не в <head> */
+  test('счётчики: библиотеки подключаются после раскрытия, очереди команд — сразу', async ({ page }) => {
+    const html = await (await page.request.get('/')).text();
+    expect(html).not.toMatch(/<script[^>]+src="https:\/\/(www\.googletagmanager\.com|mc\.yandex\.ru)/);
+    expect(html).toContain("ym(112092528,'init'");
+    await open(page, '/');
+    await expect.poll(() => page.evaluate(() => [...document.scripts].filter((s) => /googletagmanager\.com\/gtag\/js|mc\.yandex\.ru\/metrika\/tag\.js/.test(s.src)).length)).toBe(2);
+    expect(await page.evaluate(() => typeof window.ym === 'function' && Array.isArray(window.dataLayer))).toBe(true);
   });
 
   test('вкладки удобств переключаются стрелками', async ({ page }) => {
@@ -361,8 +442,57 @@ test.describe('готовые файлы', () => {
     /* переключатель языка на 404 — на главные страницы языков, а не на /en/404/ (такой страницы нет) */
     expect(html).not.toMatch(/href="\/(?:uz\/|en\/|fr\/)?404\/"/);
   });
-  test('в sitemap нет даты сборки вместо даты изменения', () => {
-    expect(readFileSync(dist('sitemap.xml'), 'utf8')).not.toContain('<lastmod>');
+  /* 29.09: lastmod — дата изменения содержания страницы (src/data/lastmod.json), а не дата сборки;
+     в карте — только индексируемые страницы с каноническим адресом на себя */
+  test('sitemap: канонические адреса и lastmod по изменению содержания', () => {
+    const xml = readFileSync(dist('sitemap.xml'), 'utf8');
+    const state = JSON.parse(readFileSync(new URL('../src/data/lastmod.json', import.meta.url), 'utf8'));
+    const urls = [...xml.matchAll(/<url>\s*<loc>https:\/\/pari-residence\.uz([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
+    expect(urls.length).toBe((xml.match(/<url>/g) || []).length);
+    expect(urls.length).toBe(256);
+    for (const [, path, date] of urls) {
+      expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (!process.env.DIST) expect(date).toBe(state[path].d);
+      const html = readFileSync(dist(path.slice(1) + 'index.html'), 'utf8');
+      expect(html).toContain(`<link rel="canonical" href="https://pari-residence.uz${path}"`);
+      expect(html).not.toContain('noindex');
+    }
+  });
+
+  /* 29.09: структурированные данные — только видимое и подтверждённое: без цен, наличия, рейтингов и отзывов */
+  test('структурированные данные: разбираются и без выдуманных сведений', () => {
+    const ld = (p) => [...readFileSync(dist(p), 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const home = ld('index.html');
+    expect(home.map((x) => x['@type'])).toEqual(['WebSite', 'Organization']);
+    expect(home[1].telephone).toBe('+998557050505');
+    const crumbs = ld('apartments/2-6708/index.html');
+    expect(crumbs[0]['@type']).toBe('BreadcrumbList');
+    expect(crumbs[0].itemListElement.map((i) => i.item)).toEqual(['https://pari-residence.uz/', 'https://pari-residence.uz/apartments/', 'https://pari-residence.uz/apartments/2-6708/']);
+    for (const p of ['index.html', 'en/index.html', 'apartments/index.html', 'fr/apartments/2-6708/index.html']) {
+      const s = JSON.stringify(ld(p));
+      expect(s).not.toMatch(/offers|price|aggregateRating|review|availability/i);
+    }
+  });
+
+  /* 29.09: 19 из 62 планировок (почти все 3- и 4-комнатные) были доступны поисковику только через карту сайта */
+  test('все страницы планировок достижимы по ссылкам из каталога', () => {
+    const links = (p) => {
+      const main = (readFileSync(dist(p), 'utf8').match(/<main[\s\S]*<\/main>/) || [''])[0].replace(/<script[\s\S]*?<\/script>/g, '');
+      return [...main.matchAll(/href="\/apartments\/([^"?#/]+)\/(?:\?[^"]*)?"/g)].map((m) => m[1]);
+    };
+    const seen = new Set(links('apartments/index.html'));
+    const q = [...seen];
+    while (q.length) { for (const v of links(`apartments/${q.shift()}/index.html`)) if (!seen.has(v)) { seen.add(v); q.push(v); } }
+    const all = readdirSync(dist('apartments/')).filter((d) => existsSync(dist(`apartments/${d}/index.html`)));
+    expect(all.length).toBe(62);
+    expect(all.filter((d) => !seen.has(d))).toEqual([]);
+  });
+
+  test('страница планировки: h1 с типом квартиры, заголовок с городом', () => {
+    const html = readFileSync(dist('apartments/2-6708/index.html'), 'utf8');
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    expect(h1).toMatch(/№ \d+ 2-комнатная/);
+    expect(html).toContain('<title>2-комнатная квартира 67,08 м² в Самарканде — PARI Residence</title>');
   });
   test('нет ссылок на страницы, которых нет (политика, согласие)', () => {
     for (const page of ['index.html', 'en/index.html', 'apartments/index.html']) {

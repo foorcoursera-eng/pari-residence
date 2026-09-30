@@ -138,9 +138,10 @@ export const form = {
 export const meta = {
   home: { title: 'PARI Residence — Samarqanddagi premium-klass turar-joy kvartali',
     description: 'Parij nafosati. Samarqand ruhi. Samarqanddagi premium-klass turar-joy majmuasi: yorugʻ arxitektura, arkalar va yashil hovli.' },
-  apartments: { title: 'Xonadon tanlash — PARI Residence, Samarqand',
+  apartments: { title: 'Samarqanddagi xonadonlar, 27–95 m² — PARI Residence',
     description: 'Oʻn uchta podyezdda 1186 ta xonadon: studiyalar, bir, ikki, uch va toʻrt xonali xonadonlar, maydoni 27 dan 95 m² gacha. Xonalar soni va podyezd boʻyicha tarh tanlang.' },
-  flat: { title: '{type} xonadon, {area} m² — PARI Residence',
+  typesFull: { s: 'Studiya xonadon', 1: 'Bir xonali xonadon', 2: 'Ikki xonali xonadon', 3: 'Uch xonali xonadon', 4: 'Toʻrt xonali xonadon' },
+  flat: { title: '{typeFull}, {area} m², Samarqand — PARI Residence',
     description: 'PARI Residence, Samarqand: {area} m² maydonli {type} xonadon — tarh, qavat rejasi va podyezd hamda qavatlar boʻyicha shu turdagi xonadonlar.' },
 };
 

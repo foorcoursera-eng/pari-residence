@@ -10,7 +10,8 @@ const u = tr(lang).ui;
 ---
 <section class="section clip theme_on-color masterplan" id="masterplan" data-ui="dark" data-masterplan>
   <div class="masterplan_drag" data-drag>
-    <img class="masterplan_img" src="/img/scenes/masterplan-1600.webp" srcset="/img/scenes/masterplan-1600.webp 1600w, /img/scenes/masterplan-2400.webp 2400w" sizes="115vw"
+    <!-- ширина кадра: ПК — 1840 из 1600 (115vw), телефон — 180vw (кадр шире экрана, его тянут пальцем) -->
+    <img class="masterplan_img" src="/img/scenes/masterplan-1600.webp" srcset="/img/scenes/masterplan-1600.webp 1600w, /img/scenes/masterplan-2400.webp 2400w" sizes="(max-width: 991px) 180vw, 115vw"
       alt={u.alt.masterplan} loading="lazy" decoding="async" width="1600" height="1400" draggable="false" />
   </div>
   <div class="masterplan_clouds" aria-hidden="true" data-clouds data-src-desk="/video/clouds-1920.mp4" data-src-mid="/video/clouds-1280.mp4" data-src-mob="/video/clouds-640.mp4">

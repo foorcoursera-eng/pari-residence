@@ -137,10 +137,11 @@ export const form = {
 export const meta = {
   home: { title: 'PARI Residence — a premium residential quarter in Samarkand',
     description: 'Parisian charm. Samarkand soul. A premium residential complex in Samarkand: light architecture, arches and a green courtyard.' },
-  apartments: { title: 'Select an apartment — PARI Residence, Samarkand',
+  apartments: { title: 'Apartments in Samarkand from 27 to 95 m² — PARI Residence',
     description: '1,186 apartments in thirteen entrances: studios and one- to four-room apartments from 27 to 95 m². Choose a layout by rooms and entrance.' },
-  flat: { title: '{type} apartment, {area} m² — PARI Residence',
-    description: '{type} apartment of {area} m² at PARI Residence, Samarkand: layout, floor plan and apartments of this type by entrance and floor.' },
+  typesFull: { s: 'Studio apartment', 1: '1-room apartment', 2: '2-room apartment', 3: '3-room apartment', 4: '4-room apartment' },
+  flat: { title: '{typeFull}, {area} m², Samarkand — PARI Residence',
+    description: '{typeFull} of {area} m² at PARI Residence, Samarkand: layout, floor plan and apartments of this type by entrance and floor.' },
 };
 
 export const ui = {

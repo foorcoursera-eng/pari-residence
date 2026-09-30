@@ -14,8 +14,9 @@ import Scrollbar from '../components/Scrollbar.astro';
 import MeetingDialog from '../components/MeetingDialog.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { t, href, LANGS } from '../i18n/index.js';
-interface Props { title: string; description: string; lang?: string; path?: string; crumbs?: { t: string; href?: string }[]; scrollbar?: boolean; noindex?: boolean }
-const { title, description, lang = 'ru', path = '/', crumbs, scrollbar = true, noindex = false } = Astro.props;
+interface Props { title: string; description: string; lang?: string; path?: string; crumbs?: { t: string; href?: string }[]; scrollbar?: boolean; noindex?: boolean; jsonld?: object[] }
+/* jsonld — структурированные данные страницы (data/seo.js): только видимое и подтверждённое */
+const { title, description, lang = 'ru', path = '/', crumbs, scrollbar = true, noindex = false, jsonld = [] } = Astro.props;
 const d = t(lang);
 const origin = 'https://pari-residence.uz';
 const canonical = new URL(href(lang, path), origin).href;
@@ -50,23 +51,43 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
     <meta property="og:locale" content={d.ui.locale} />
     <meta name="theme-color" content="#F9F8F6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!noindex && jsonld.map((j) => <script is:inline type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
 
     <!-- шрифты первого экрана — со своего домена и сразу (правила @font-face — в styles/global.css);
          на русских страницах нужны и кириллица, и латиница (цифры, PARI), на остальных — латиница -->
     {fontPreload.map((f) => <link rel="preload" as="font" type="font/woff2" href={`/fonts/${f}.woff2`} crossorigin />)}
 
-    <!-- счётчики — те же, что на прежнем сайте pari-residence.uz: статистика продолжается без разрыва -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-MM3J82QQXB"></script>
+    <!-- счётчики — те же, что на прежнем сайте pari-residence.uz: статистика продолжается без разрыва.
+         Очереди команд (gtag, ym) и время начала визита создаются сразу, как в стандартных кодах счётчиков;
+         сами библиотеки (GA 173 КБ, Метрика 94 КБ) загружаются, когда первый экран раскрыт (событие
+         pari:reveal загрузочного экрана), при первом касании, клавише или прокрутке — или через 4 с.
+         Раньше они делили медленную сеть с фото и шрифтами, которых ждёт загрузочный экран, и выполнялись
+         (три задачи по 90–220 мс под замедлением ×4) во время его раскрытия. При переходах внутри сайта
+         экрана нет — библиотеки грузятся сразу. Параметры счётчиков, цели и webvisor не менялись. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(arguments); }
       gtag('js', new Date()); gtag('config', 'G-MM3J82QQXB');
       window.PARI_ANALYTICS = { metrika: 112092528 };
-      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-      m[i].l=1*new Date();
-      for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
-      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-      (window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=112092528','ym');
+      (function(m,e,t,r,i){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=112092528','ym');
       ym(112092528,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});
+      (function (d, w) {
+        var done = false, ev = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+        var add = function (src) {
+          for (var j = 0; j < d.scripts.length; j++) if (d.scripts[j].src === src) return;
+          var s = d.createElement('script'); s.async = true; s.src = src; d.head.appendChild(s);
+        };
+        var load = function () {
+          if (done) return; done = true;
+          ev.forEach(function (e) { w.removeEventListener(e, load, true); });
+          add('https://mc.yandex.ru/metrika/tag.js?id=112092528');
+          add('https://www.googletagmanager.com/gtag/js?id=G-MM3J82QQXB');
+        };
+        w.__pariAnalytics = load;
+        d.addEventListener('pari:reveal', load);
+        ev.forEach(function (e) { w.addEventListener(e, load, { capture: true, passive: true }); });
+        setTimeout(load, 4000);
+      })(document, window);
     </script>
     <script is:inline>
       /* До первой отрисовки: has-motion — анимации включены (при reduced-motion страница статична);
@@ -91,8 +112,8 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
     </main>
     <MeetingDialog lang={lang} />
     <script>
-      import '../scripts/motion.js';
-      import '../scripts/scenes.js';
+      /* общий код страниц; сцены подключают свои компоненты (см. scripts/site.js) */
+      import '../scripts/site.js';
     </script>
   </body>
 </html>

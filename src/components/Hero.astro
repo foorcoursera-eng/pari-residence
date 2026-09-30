@@ -13,6 +13,8 @@
    поисковиков и экранных дикторов. */
 /* dayBase / nightBase — префикс нарезки из renders/make-hero-pair.py (…-800 … -2560.webp и -m-720/1080.webp).
    Пока вечернего кадра нет, переключатель скрыт (документ «Этап 1»: только при паре одной камеры). */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import brand from '../data/logo-brand.json';
 import { t, href } from '../i18n/index.js';
 interface Props { dayBase?: string; nightBase?: string; lang?: string }
@@ -20,7 +22,11 @@ const { dayBase = '/img/hero-facade', nightBase, lang = 'ru' } = Astro.props;
 const d = t(lang);
 const u = d.ui;
 const deskSet = (b: string) => [800, 1280, 1600, 1920, 2560].map((w) => `${b}-${w}.webp ${w}w`).join(', ');
-const mobSet = (b: string) => `${b}-m-720.webp 720w, ${b}-m-1080.webp 1080w`;
+/* телефон: кадр 100vw, при прокрутке первого экрана он увеличивается до 1.2 (scripts/motion.js) — поэтому
+   sizes 120vw: браузер берёт файл с запасом на увеличение и кадр не мылится в конце сцены. 900 — для DPR ~1,75–2
+   (412 × 1,75 × 1,2 ≈ 865 px), где 720 мало, а 1080 избыточен (renders/make-perf-variants.py) */
+const has900 = (b: string) => existsSync(join(process.cwd(), 'public', `${b}-m-900.webp`));
+const mobSet = (b: string) => `${b}-m-720.webp 720w, ${has900(b) ? `${b}-m-900.webp 900w, ` : ''}${b}-m-1080.webp 1080w`;
 const tabSet = (b: string) => `${b}-m-1080.webp 1080w, ${b}-m-1536.webp 1536w`;   /* планшет: вертикаль крупнее, телефону хватает 1080 */
 
 /* буквы знака PARI (P, A, R, ствол i, точка i) в долях габарита надписи */
@@ -90,7 +96,7 @@ const pins = [
                 <div class="img-w h-auto">
                   <picture>
                     <source media="(min-width: 600px) and (max-width: 991px) and (orientation: portrait)" srcset={tabSet(dayBase)} sizes="100vw" width="720" height="1560" />
-                    <source media="(max-width: 991px) and (orientation: portrait)" srcset={mobSet(dayBase)} sizes="100vw" width="720" height="1560" />
+                    <source media="(max-width: 991px) and (orientation: portrait)" srcset={mobSet(dayBase)} sizes="120vw" width="720" height="1560" />
                     <img class="img h-auto hero-img" src={`${dayBase}-1920.webp`} srcset={deskSet(dayBase)}
                       sizes="100vw" width="1920" height="1340" alt={u.alt.hero} fetchpriority="high" decoding="async" data-critical />
                   </picture>

@@ -54,21 +54,22 @@ document.querySelectorAll('[data-clouds]').forEach((box) => {
     target = !desktop() ? clamp01((p - .3) / .45) : clamp01((p - .38) / .4);
   };
 
-  /* ---------- WebGL ---------- */
-  let gl = null, prog, tex, uMap, uT, video = null, ready = false, frameNew = false;
-  if (canvas) {
+  /* ---------- WebGL ----------
+     Контекст и шейдер создаются, когда сцена подходит к экрану (раньше — при открытии главной:
+     ~30 мс создания контекста и компиляции под замедлением ×4 в стартовой задаче). Потеря контекста
+     (видеокарта сброшена, вкладку выгрузили из памяти) — постер снова на месте; вернулся — собираем заново. */
+  let gl = null, lost = false, prog, tex, uMap, uT, video = null, ready = false, frameNew = false;
+  const initGL = () => {
+    if (gl || lost || !canvas) return;
     gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }) ||
          canvas.getContext('experimental-webgl', { premultipliedAlpha: true, alpha: true });
-  }
-  if (gl) {
+    if (!gl) return;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) gl = null;
-  }
-  if (gl) {
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return; }
     gl.useProgram(prog);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -84,15 +85,28 @@ document.querySelectorAll('[data-clouds]').forEach((box) => {
     uMap = gl.getUniformLocation(prog, 'map');
     uT = gl.getUniformLocation(prog, 't');
     gl.clearColor(0, 0, 0, 0);
+    cw0 = ch0 = -1;
+    size();
+  };
+  if (canvas) {
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();                                      /* разрешаем браузеру вернуть контекст */
+      lost = true; gl = null; shown = false; frameNew = true;
+      if (poster) poster.classList.remove('is-hidden');
+    });
+    canvas.addEventListener('webglcontextrestored', () => { lost = false; if (near) initGL(); });
   }
 
-  /* облака мягкие — плотность пикселей 1 на глаз не отличить, а шейдеру вдвое меньше работы */
+  /* облака мягкие — плотность пикселей 1 на глаз не отличить, а шейдеру вдвое меньше работы.
+     Буфер перевыделяется, только если размер правда изменился (на телефоне resize идёт от адресной строки) */
+  let cw0 = -1, ch0 = -1;
   const size = () => {
     if (!gl) return;
-    const dpr = 1;
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    const w = Math.round(canvas.clientWidth), h = Math.round(canvas.clientHeight);
+    if (w === cw0 && h === ch0) return;
+    cw0 = w; ch0 = h;
+    canvas.width = w; canvas.height = h;
+    gl.viewport(0, 0, w, h);
   };
 
   const startVideo = () => {
@@ -114,11 +128,16 @@ document.querySelectorAll('[data-clouds]').forEach((box) => {
   const key = {};
   new IntersectionObserver((es) => {
     near = es[0].isIntersecting;
-    if (near) { startVideo(); if (video && video.paused) video.play().catch(() => {}); hold(key); }
+    if (near) { initGL(); startVideo(); if (video && video.paused && !document.hidden) video.play().catch(() => {}); hold(key); }
     else { if (video) video.pause(); release(key); }
   }, { rootMargin: '50% 0px' }).observe(sec);
+  /* скрытая вкладка: кадры не рисуются, видео тоже не нужно декодировать */
+  document.addEventListener('visibilitychange', () => {
+    if (!video) return;
+    if (document.hidden) video.pause();
+    else if (near && ready) video.play().catch(() => {});
+  });
 
-  size();
   window.addEventListener('resize', size);
 
   let t0 = performance.now(), shown = false, sT = '', sO = '';

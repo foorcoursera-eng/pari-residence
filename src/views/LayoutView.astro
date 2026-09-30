@@ -9,13 +9,14 @@
 import '../styles/apts.css';
 import Base from '../layouts/Base.astro';
 import Select from '../components/apts/Select.astro';
-import Decor from '../components/apts/Decor.astro';
 import Amenities from '../components/Amenities.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
 import { layouts, FLOORS } from '../data/flats.js';
 import { t, href, fill, fmtArea, plural } from '../i18n/index.js';
 import { webpSize } from '../data/imagesize.js';
+import { cardHTML } from '../scripts/acard.js';
+import { breadcrumbLd } from '../data/seo.js';
 
 interface Props { lang: string; id: string }
 const { lang, id } = Astro.props;
@@ -26,12 +27,29 @@ const L = all.find((x) => x.id === id)!;
 const flats = [...L.flats].sort((a, b) => a.ent - b.ent || a.floor - b.floor || a.num - b.num);
 const f0 = flats[0];
 const typeName = A.types[L.type];
+const typeFull = (d.meta.typesFull && d.meta.typesFull[L.type]) || typeName;
 const area = fmtArea(lang, L.area);
 
 /* похожие: та же комнатность, ближайшие площади; не хватает — соседние типы */
 const near = all.filter((x) => x.id !== L.id).sort((a, b) =>
   (a.type === L.type ? 0 : 1) - (b.type === L.type ? 0 : 1) || Math.abs(a.area - L.area) - Math.abs(b.area - L.area) || (b.plan ? 1 : 0) - (a.plan ? 1 : 0));
-const similar = near.slice(0, 3);
+/* среди похожих всегда есть следующая по площади планировка (список отсортирован по комнатам и площади; у самой
+   большой планировки типа это наименьшая следующего типа): так по обычным ссылкам доступны все 62 страницы.
+   Раньше похожие вели только внутрь своего типа, а первая страница каталога — это студии, 1- и 2-комнатные,
+   и 19 страниц (почти все 3- и 4-комнатные) поисковик находил только по карте сайта */
+const next = all[all.findIndex((x) => x.id === L.id) + 1];
+const similar = next && !near.slice(0, 3).includes(next) ? [...near.slice(0, 2), next] : near.slice(0, 3);
+/* карточки похожих — той же функцией, что каталог (scripts/acard.js), с заголовком h3 под h2 блока */
+const cardS = {
+  types: A.types, roomsShort: A.roomsShort, finish: A.finish, noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt,
+  same: A.same, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, alt: d.ui.alt.plan, altFloor: d.ui.alt.floor,
+  pd: Object.fromEntries(similar.filter((s) => s.plan).map((s) => { const z = webpSize(`/img/plans/${s.plan}-800.webp`); return [s.plan, z ? [z.w, z.h] : [900, 900]]; })),
+};
+const simHTML = similar.map((s) => {
+  const f = s.flats[0];
+  /* номер 1 — чтобы ни одна не грузилась сразу: блок далеко внизу страницы */
+  return cardHTML({ id: f.id, e: f.ent, f: f.floor, n: f.num, t: s.type, a: s.area, l: s.id, p: s.plan, c: s.flats.length, poly: null }, 1, cardS, 'h3');
+}).join('');
 
 const opts = flats.map((f) => ({ v: f.id, t: `${fill(A.entFmt, { n: f.ent })} · ${fill(A.floorFmt, { n: f.floor })} · ${fill(A.noFmt, { n: f.num })}` }));
 /* лист планировки: полный вариант (-1400, 1600 px: чертёж, экспликация, роза ветров, схема) и он же
@@ -52,11 +70,12 @@ const data = {
 /* интерьеры 25.09.2026: гостиная, спальня с барельефом, гостиная с текстилем; семейным — ещё детская */
 const gallery = ['live-1', 'live-3', 'live-2', ...(L.rooms >= 3 && !L.studio ? ['live-4'] : [])];
 const catalog = href(lang, '/apartments/');
+const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: catalog }, { t: `${typeName}, ${area} ${d.ui.m2}` }];
 ---
 <Base lang={lang} path={`/apartments/${L.id}/`}
-  title={fill(d.meta.flat.title, { type: typeName, area })}
-  description={fill(d.meta.flat.description, { type: typeName, area })}
-  crumbs={[{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: catalog }, { t: `${typeName}, ${area} ${d.ui.m2}` }]} scrollbar={false}>
+  title={fill(d.meta.flat.title, { type: typeName, typeFull, area })}
+  description={fill(d.meta.flat.description, { type: typeName, typeFull, area })}
+  crumbs={crumbs} jsonld={[breadcrumbLd(crumbs, `/apartments/${L.id}/`, lang)]} scrollbar={false}>
 
   <section class="section apt" data-ui="light" data-flat data-lead-type={typeName} data-lead-area={`${area} ${d.ui.m2}`}>
     <div class="container">
@@ -84,15 +103,19 @@ const catalog = href(lang, '/apartments/');
             <p class="p1 apt_floor-none" data-floor-none hidden>{F.floorNone}</p>
           </figure>
           {gallery.map((g) => (
-            <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={d.ui.alt.interior} loading="lazy" decoding="async" width="1200" height="750" /></div>
+            <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-700.webp 700w, /img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={d.ui.alt.interior} loading="lazy" decoding="async" width="1200" height="750" /></div>
           ))}
         </div>
 
         <!-- справа: закреплённая колонка -->
         <aside class="apt_info" data-reveal-w>
-          <h1 class="h3 apt_no" data-flat-no data-no-reveal>{fill(A.noFmt, { n: f0.num })}</h1>
-          <div class="u-16"></div>
-          <p class="l2">{typeName}</p>
+          <!-- заголовок страницы — номер и тип квартиры («№ 3 · 2-комнатная»): раньше в h1 был только номер,
+               а страница — о планировке; вид тот же (строки — блоки со своими классами) -->
+          <h1 class="apt_head">
+            <span class="h3 apt_no" data-flat-no data-no-reveal>{fill(A.noFmt, { n: f0.num })}</span>
+            <span class="u-16"></span>
+            <span class="l2">{typeName}</span>
+          </h1>
           <div class="u-4"></div>
           <p class="l2 reg">{A.finish}</p>
           <div class="u-48"></div>
@@ -124,7 +147,7 @@ const catalog = href(lang, '/apartments/');
     </div>
   </section>
 
-  <Amenities lang={lang} />
+  <Amenities lang={lang} level={2} />
 
   <!-- похожие варианты (ERA: арка «Similar options») -->
   <section class="section arch clip apt-sim" data-ui="light" style="--arch-bg:var(--base-0)">
@@ -135,28 +158,7 @@ const catalog = href(lang, '/apartments/');
       <div class="u-24"></div>
       <p class="l1 a-center apt-sim_lead">{F.similarLead}</p>
       <div class="u-48"></div>
-      <div class="apt-sim_list">
-        {similar.map((s) => {
-          const f = s.flats[0];
-          return (
-            <a class="acard" href={href(lang, `/apartments/${s.id}/`) + `?flat=${f.id}`}>
-              <Decor />
-              <div class="acard_shadow" aria-hidden="true"></div>
-              <div class="acard_c">
-                <div class="acard_t"><h3 class="l2 a-center">{A.types[s.type]}</h3><div class="u-4"></div><p class="l2 reg a-center">{A.finish}</p></div>
-                <div class="acard_img">{s.plan ? <img src={`/img/plans/${s.plan}-800.webp`} alt={fill(d.ui.alt.plan, { type: A.types[s.type], area: fmtArea(lang, s.area) })} loading="lazy" decoding="async" /> : <div class="acard_none" aria-hidden="true"></div>}</div>
-                <div class="acard_b">
-                  <p class="acard_data l2 reg"><span>{fill(A.noFmt, { n: f.num })}</span><i></i><span>{fill(A.entFmt, { n: f.ent })}</span><i></i><span>{fill(A.floorFmt, { n: f.floor })}</span></p>
-                  <div class="u-16"></div>
-                  <p class="acard_info h5"><span>{A.roomsShort[s.type]}</span><span class="acard_sl">/</span><span>{fmtArea(lang, s.area)} {d.ui.m2}</span></p>
-                  <div class="u-16"></div>
-                  <p class="acard_add l1">{s.flats.length > 1 ? fill(A.same, { n: s.flats.length - 1 }) : ' '}</p>
-                </div>
-              </div>
-            </a>
-          );
-        })}
-      </div>
+      <div class="apt-sim_list" set:html={simHTML}></div>
       <div class="u-48"></div>
       <div class="apt-sim_btn"><a class="pill l1" href={catalog + '?type=' + L.type}>{F.all}</a></div>
     </div>
@@ -167,6 +169,7 @@ const catalog = href(lang, '/apartments/');
   <script type="application/json" id="flat-data" set:html={JSON.stringify(data)}></script>
   <script>
     import '../scripts/flat.js';
+    import '../scripts/slides.js';   /* вкладки удобств */
   </script>
 </Base>
 
@@ -197,6 +200,8 @@ const catalog = href(lang, '/apartments/');
   .apt_img{overflow:hidden;aspect-ratio:1.6}
   .apt_img img{width:100%;height:100%;object-fit:cover}
   .apt_no{text-transform:none}
+  .apt_head{margin:0;font:inherit;display:flex;flex-direction:column}
+  .apt_head>span{display:block}
   .apt_params{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(24rem/var(--s)) calc(16rem/var(--s))}
   .apt_params div{display:flex;flex-direction:column;gap:calc(6rem/var(--s))}
   .apt_params dd{margin:0}

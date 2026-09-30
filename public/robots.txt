@@ -7,5 +7,11 @@ User-agent: Yandex
 Allow: /
 Disallow: /api/
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid&fbclid&from&_openstat /
+# фильтры и сортировка каталога и выбранная квартира на странице планировки: HTML страницы тот же,
+# что без параметров (канонический адрес — без них), отдельных страниц из них не нужно
+Clean-param: type&ent&sort /apartments/
+Clean-param: type&ent&sort /*/apartments/
+Clean-param: flat /apartments/
+Clean-param: flat /*/apartments/
 
 Sitemap: https://pari-residence.uz/sitemap.xml

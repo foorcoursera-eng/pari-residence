@@ -137,10 +137,11 @@ export const form = {
 export const meta = {
   home: { title: 'PARI Residence — résidence haut de gamme à Samarcande',
     description: 'Le charme de Paris. L’âme de Samarcande. Résidence haut de gamme à Samarcande : architecture claire, arches et cour verdoyante.' },
-  apartments: { title: 'Choisir un appartement — PARI Residence, Samarcande',
+  apartments: { title: 'Appartements à Samarcande de 27 à 95 m² — PARI Residence',
     description: '1 186 appartements dans treize entrées : studios et appartements de 1 à 4 pièces, de 27 à 95 m². Choisissez un plan par nombre de pièces et par entrée.' },
-  flat: { title: '{type}, {area} m² — PARI Residence',
-    description: '{type} de {area} m² à PARI Residence, Samarcande : plan, plan d’étage et appartements de ce type par entrée et par étage.' },
+  typesFull: { s: 'Studio', 1: 'Appartement 1 pièce', 2: 'Appartement 2 pièces', 3: 'Appartement 3 pièces', 4: 'Appartement 4 pièces' },
+  flat: { title: '{typeFull} de {area} m² à Samarcande — PARI Residence',
+    description: '{typeFull} de {area} m² à PARI Residence, Samarcande : plan, plan d’étage et appartements de ce type par entrée et par étage.' },
 };
 
 export const ui = {

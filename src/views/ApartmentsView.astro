@@ -14,12 +14,14 @@ import '../styles/apts.css';
 import Base from '../layouts/Base.astro';
 import Select from '../components/apts/Select.astro';
 import Decor from '../components/apts/Decor.astro';
-import Benefit from '../components/apts/Benefit.astro';
 import Flower from '../components/Flower.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
-import { allFlats, layouts, TYPES, ENTRANCES, hasFloor } from '../data/flats.js';
-import { t, href, fill, fmtArea } from '../i18n/index.js';
+import { allFlats, layouts, TYPES, ENTRANCES, hasFloor, PLANS } from '../data/flats.js';
+import { t, href, fill } from '../i18n/index.js';
+import { webpSize } from '../data/imagesize.js';
+import { listHTML } from '../scripts/acard.js';
+import { breadcrumbLd } from '../data/seo.js';
 
 interface Props { lang: string }
 const { lang } = Astro.props;
@@ -68,20 +70,19 @@ const entOpts = [{ v: '', t: A.all }, ...ENTRANCES.map((n) => ({ v: String(n), t
 const sortOpts = [{ v: 'rel', t: A.sort.rel }, { v: 'asc', t: A.sort.asc }, { v: 'desc', t: A.sort.desc }];
 
 const PAGE = 24;
-/* вставки: перед карточкой с этим номером — вставка с этим номером. На первой странице три
-   (ряды 2, 5 и 7 сетки в три колонки: справа, слева, справа — 24 карточки + 3 вставки = 9 полных рядов),
-   ещё две — после «Показать ещё» (ряды 10 слева и 12 справа). Те же места — в scripts/apartments.js (BEFORE). */
-const SLOTS = { 5: 0, 11: 1, 18: 2, 24: 3, 31: 4 };
-const first = rows.slice(0, PAGE);
-const flatHref = (r: any) => href(lang, `/apartments/${r.l}/`) + `?flat=${r.id}`;
+/* размеры чертежей (для width/height у картинок карточек) */
+const pd = Object.fromEntries([...PLANS].map((p) => { const s = webpSize(`/img/plans/${p}-800.webp`); return [p, s ? [s.w, s.h] : [900, 900]]; }));
 const strings = {
   types: A.types, roomsShort: A.roomsShort, finish: A.finish, noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt,
   same: A.same, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, benefits: A.benefits, empty: A.empty, found: A.found,
-  alt: d.ui.alt.plan, altFloor: d.ui.alt.floor,
+  alt: d.ui.alt.plan, altFloor: d.ui.alt.floor, pd,
 };
+/* первые 24 карточки и вставки — в HTML (страница видна без JS); та же функция рисует их в браузере */
+const firstHTML = listHTML(rows.slice(0, PAGE), 0, strings);
 const title = A.title;
+const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
 ---
-<Base lang={lang} path="/apartments/" title={d.meta.apartments.title} description={d.meta.apartments.description} crumbs={[{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }]} scrollbar={false}>
+<Base lang={lang} path="/apartments/" title={d.meta.apartments.title} description={d.meta.apartments.description} crumbs={crumbs} jsonld={[breadcrumbLd(crumbs, '/apartments/', lang)]} scrollbar={false}>
   <section class="section apts" data-ui="light" data-apts>
     <Flower side="r" style="left:calc(1010rem/var(--s));top:calc(-20rem/var(--s));width:calc(620rem/var(--s))" />
     <div class="container">
@@ -109,32 +110,7 @@ const title = A.title;
             </div>
           </div>
           <div class="u-16"></div>
-          <div class="apts_list" data-apts-list>
-            {first.map((r, i) => (
-              <>
-                {SLOTS[i] !== undefined && A.benefits[SLOTS[i]] && <Benefit b={A.benefits[SLOTS[i]]} />}
-                <a class="acard" href={flatHref(r)} data-id={r.id}>
-                  <Decor />
-                  <div class="acard_shadow" aria-hidden="true"></div>
-                  <div class="acard_c">
-                    <div class="acard_t"><h2 class="l2 a-center">{A.types[r.t]}</h2><div class="u-4"></div><p class="l2 reg a-center">{A.finish}</p></div>
-                    <div class="acard_img">
-                      {r.p ? <img src={`/img/plans/${r.p}-800.webp`} alt={fill(d.ui.alt.plan, { type: A.types[r.t], area: fmtArea(lang, r.a) })} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
-                        : r.poly ? <div class="acard_floor"><img src={`/img/floors/p${r.e}-f${r.f}.webp`} alt={fill(d.ui.alt.floor, { floor: r.f, ent: r.e })} loading="lazy" decoding="async" /><svg viewBox={r.poly.box} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d={r.poly.d} /></svg></div>
-                        : <div class="acard_none" aria-hidden="true"></div>}
-                    </div>
-                    <div class="acard_b">
-                      <p class="acard_data l2 reg"><span>{fill(A.noFmt, { n: r.n })}</span><i></i><span>{fill(A.entFmt, { n: r.e })}</span><i></i><span>{fill(A.floorFmt, { n: r.f })}</span></p>
-                      <div class="u-16"></div>
-                      <p class="acard_info h5"><span>{A.roomsShort[r.t]}</span><span class="acard_sl">/</span><span>{fmtArea(lang, r.a)} {d.ui.m2}</span></p>
-                      <div class="u-16"></div>
-                      <p class="acard_add l1">{r.c > 1 ? fill(A.same, { n: r.c - 1 }) : ' '}</p>
-                    </div>
-                  </div>
-                </a>
-              </>
-            ))}
-          </div>
+          <div class="apts_list" data-apts-list set:html={firstHTML}></div>
           <div class="apts_empty" data-apts-empty hidden>
             <p class="p1">{A.empty}</p>
             <button class="pill l1" type="button" data-apts-reset-empty>{A.reset}</button>
@@ -151,6 +127,7 @@ const title = A.title;
   <script type="application/json" id="apts-data" set:html={JSON.stringify({ rows, s: strings, page: PAGE })}></script>
   <script>
     import '../scripts/apartments.js';
+    import '../scripts/flora.js';   /* ветка над заголовком */
   </script>
 </Base>
 

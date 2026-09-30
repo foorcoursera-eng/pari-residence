@@ -95,6 +95,8 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
       if (revealed) return;
       revealed = true;
       window.__pariReveal = performance.now();
+      /* метки для замеров (Lighthouse «User Timing», трассы): когда первый экран фактически начал открываться */
+      try { performance.mark('pari:reveal'); } catch (e) { /* старый браузер */ }
       root.classList.add('is-revealed');
       try { sessionStorage.setItem('pari-preloaded', '1'); } catch (e) { /* приватный режим */ }
       resolve();
@@ -109,7 +111,10 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
 
     /* раскрытие окном рамки (CSS-переход --hole); без поддержки @property окно откроется сразу */
     var closed = false;
-    var finish = function () { if (closed) return; closed = true; el.classList.add('is-done'); el.setAttribute('aria-hidden', 'true'); };
+    var finish = function () {
+      if (closed) return; closed = true; el.classList.add('is-done'); el.setAttribute('aria-hidden', 'true');
+      try { performance.mark('pari:preloader-done'); } catch (e) { /* старый браузер */ }
+    };
     var open = function () {
       reveal();
       if (!MOTION) { finish(); return; }
@@ -139,7 +144,8 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
     var f = document.fonts;
     var sample = root.lang === 'ru' ? 'Aa Жж' : 'Aa';
     if (f && f.load) {
-      Promise.all([f.load('500 1em "Cormorant Garamond"', sample), root.hasAttribute('data-script-font') ? f.load('1em "Pinyon Script"', 'Aa') : null])
+      /* образец каллиграфии — буквы надписи (подмножество шрифта, styles/global.css): «A» потребовала бы полный набор */
+      Promise.all([f.load('500 1em "Cormorant Garamond"', sample), root.hasAttribute('data-script-font') ? f.load('1em "Pinyon Script"', 'Sa') : null])
         .then(function () { stage('fonts'); }, function () { stage('fonts'); });
     } else stage('fonts');
     /* фото первого экрана: загружено и раскодировано. Ищем его в каждом кадре, пока разбирается разметка;

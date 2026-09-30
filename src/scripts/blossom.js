@@ -13,7 +13,7 @@
    Кадры нужны, только пока ветки отыгрывают ветер или лепестки на экране (hold / wake):
    в покое вдали от сцены цикл спит.
    ========================================================================== */
-import { onFrame, wake, hold, release, desktop, viewRect } from './ticker.js';
+import { onFrame, wake, hold, release, desktop, viewRect, lowPower, onLowPower } from './ticker.js';
 import branchData from '../data/branch.json';
 
 const root = document.documentElement;
@@ -53,13 +53,21 @@ if (MOTION) {
     const [z0, z1] = layer === 'front' ? [.78, 1] : layer === 'back' ? [.3, .78] : [.35, 1];
     const n = layer === 'front' ? 12 : layer === 'back' ? 34 : (desktop() ? 22 : 14);
     const f = { cv, ctx, w: 0, h: 0, dpr: 1, petals: [], n };
+    /* холст пересоздаётся, только если размер правда изменился: на телефоне resize приходит при каждом
+       появлении адресной строки, а запись width/height (даже прежних) сбрасывает и перевыделяет холст */
     const size = () => {
-      f.dpr = Math.min(wide ? 1.5 : 2, window.devicePixelRatio || 1);
-      f.w = cv.clientWidth; f.h = cv.clientHeight;
-      cv.width = Math.round(f.w * f.dpr); cv.height = Math.round(f.h * f.dpr);
+      const dpr = Math.min(wide ? 1.5 : 2, window.devicePixelRatio || 1, lowPower() ? 1 : 2);
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (w === f.w && h === f.h && dpr === f.dpr) return;
+      const was = f.w * f.h;
+      f.dpr = dpr; f.w = w; f.h = h;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      if (!was && w && h && f.spawn) f.petals.forEach((p) => f.spawn(p, true));   /* поле было скрыто (поворот экрана) — лепестки по всему полю */
     };
+    f.size = size;
     size();
     window.addEventListener('resize', size);
+    onLowPower(size);
     const spawn = (p, anywhere) => {
       const z = p.z = z0 + Math.random() * (z1 - z0);
       p.s = (10 + 15 * z) * (wide ? 1.15 : 1);                /* размер, px */
@@ -88,11 +96,17 @@ if (MOTION) {
 
   /* лепестки — настоящие, из той же ветки (атлас renders/make-branch.py): кувыркаются и переворачиваются
      изнанкой; пока атлас не загрузился — нарисованная капля с вырезом, тон шампани */
+  /* атлас грузится, когда поле лепестков впервые на экране (раньше — сразу при открытии любой страницы
+     с веткой, в том числе каталога, где полей нет): до загрузки рисуется капля с вырезом */
   const atlas = new Image();
-  let atlasOk = false;
-  atlas.decoding = 'async';
-  atlas.onload = () => { atlasOk = true; };
-  atlas.src = '/img/scenes/petals.webp';
+  let atlasOk = false, atlasAsked = false;
+  const needAtlas = () => {
+    if (atlasAsked) return;
+    atlasAsked = true;
+    atlas.decoding = 'async';
+    atlas.onload = () => { atlasOk = true; };
+    atlas.src = '/img/scenes/petals.webp';
+  };
   const drawPetal = (ctx, p) => {
     if (atlasOk) {
       const c = Math.cos(p.flip), s2 = p.s * 1.9;
@@ -151,8 +165,11 @@ if (MOTION) {
     });
     fields.forEach((f, i) => {
       const r = f.cv.getBoundingClientRect();
-      const vis = !(r.right < 0 || r.left > W || r.bottom < 0 || r.top > H);
-      if (vis !== f.vis) { f.vis = vis; if (vis) hold('petals' + i); else release('petals' + i); }
+      /* скрытый в этой раскладке холст (display:none: на ПК — поле первой панели, на телефоне — поля во
+         весь экран) даёт нулевой прямоугольник в точке 0,0 — раньше он считался видимым, лепестки
+         рисовались в пустоту каждый кадр, и цикл кадров главной не засыпал никогда */
+      const vis = r.width > 0 && r.height > 0 && !(r.right < 0 || r.left > W || r.bottom < 0 || r.top > H);
+      if (vis !== f.vis) { f.vis = vis; if (vis) { needAtlas(); f.size(); hold('petals' + i); } else release('petals' + i); }
     });
   });
   /* лепестки видны с первого кадра (перезагрузка посреди сцены) — цикл должен знать об этом сразу */

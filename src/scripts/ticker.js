@@ -41,19 +41,47 @@ export function wake(ms = 200) {
 export function hold(key) { holds.add(key); wake(); }
 export function release(key) { holds.delete(key); }
 
+/* ---------- адаптивное качество декоративных слоёв ----------
+   Если устройство устойчиво не успевает рисовать, пока идут непрерывные эффекты (ветки, лепестки,
+   облака — hold), декоративные холсты переходят в облегчённый режим: плотность пикселей 1, живая ветка
+   обновляется через кадр. Признак — из последних 90 кадров не меньше 60 длиннее 25 мс (меньше 40 к/с).
+   Первые 3 с после раскрытия страницы и кадры сразу после пробуждения цикла не считаются (загрузка,
+   пауза). Решение — один раз за визит, без переключений туда-обратно; класс low-power на <html>. */
+const WIN = 90, SLOW = 25, NEED = 60;
+const ring = new Uint8Array(WIN);
+let ri = 0, rn = 0, slow = 0, low = false, judgeFrom = Infinity, fresh = true;
+const lowFns = new Set();
+Promise.resolve(window.__pariLoader).then(() => { judgeFrom = performance.now() + 3000; });
+export const lowPower = () => low;
+export function onLowPower(fn) { lowFns.add(fn); return () => lowFns.delete(fn); }
+const judge = (now, gap) => {
+  if (low || !holds.size || fresh || now < judgeFrom || document.hidden) return;
+  const s = gap > SLOW ? 1 : 0;
+  if (rn === WIN) slow -= ring[ri]; else rn++;
+  ring[ri] = s; slow += s; ri = (ri + 1) % WIN;
+  if (rn === WIN && slow >= NEED) {
+    low = true;
+    document.documentElement.classList.add('low-power');
+    lowFns.forEach((fn) => fn());
+  }
+};
+
 const tick = (now) => {
-  const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
+  const gap = now - last;
+  const dt = Math.min(.05, Math.max(0, gap / 1000));
   last = now;
+  judge(now, gap);
+  fresh = false;
   for (const k of ORDER) phases[k].forEach((fn) => fn(now, dt));
   if (holds.size || now < until) requestAnimationFrame(tick);
-  else running = false;
+  else { running = false; fresh = true; }
 };
 
 /* ввод и изменения раскладки будят цикл; прокрутка — на всё время движения */
 const opts = { passive: true, capture: true };
 ['scroll', 'wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown'].forEach((e) => window.addEventListener(e, () => wake(400), opts));
 window.addEventListener('resize', () => wake(600));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+document.addEventListener('visibilitychange', () => { fresh = true; if (!document.hidden) wake(); });
 
 /* ---------- прогресс прокрутки по прямоугольнику цели (как offset у Motion scroll) ----------
    'pin'  — ['start start', 'end end']: 0, когда верх цели у верха экрана, 1 — низ цели у низа;

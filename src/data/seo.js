@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Структурированные данные (schema.org, JSON-LD) — только то, что видно на странице и подтверждено:
+     WebSite       — название сайта для выдачи (главные страницы);
+     Organization  — название, логотип, телефон, офис продаж и ссылки из подвала (главные страницы);
+     BreadcrumbList — «хлебные крошки», которые показаны слева на каталоге и страницах планировок.
+   Цен, наличия, рейтингов, отзывов и сроков здесь нет и быть не должно: этих данных на сайте нет.
+   Разметка не обещает расширенный сниппет — решение за поисковой системой.
+   ========================================================================== */
+import { t, href } from '../i18n/index.js';
+
+export const ORIGIN = 'https://pari-residence.uz';
+const abs = (p) => new URL(p, ORIGIN).href;
+
+/* «хлебные крошки»: последняя — текущая страница (её адрес — канонический) */
+export function breadcrumbLd(crumbs, path, lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.t,
+      item: abs(c.href || href(lang, path)),
+    })),
+  };
+}
+
+export function homeLd(lang) {
+  const d = t(lang);
+  const c = d.contacts;
+  const [city, ...street] = c.address.split(', ');
+  const site = abs('/');
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': site + '#website',
+      name: 'PARI Residence',
+      url: site,
+      inLanguage: ['ru', 'uz', 'en', 'fr'],
+      publisher: { '@id': site + '#organization' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': site + '#organization',
+      name: 'PARI Residence',
+      url: site,
+      logo: abs('/img/pari-logo-vector.png'),                    /* утверждённый знак PARI SAMARKAND, 1860×1030 */
+      telephone: c.tel,
+      address: { '@type': 'PostalAddress', streetAddress: street.join(', '), addressLocality: city, addressCountry: 'UZ' },
+      contactPoint: { '@type': 'ContactPoint', telephone: c.tel, contactType: 'sales', areaServed: 'UZ' },
+      sameAs: [c.telegram, c.instagram],
+    },
+  ];
+}
