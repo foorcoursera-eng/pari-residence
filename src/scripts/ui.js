@@ -171,34 +171,67 @@ if (menuBtn && menuNav) {
     const form = $('[data-lead-form]', dlg);
     const status = $('[data-status]', form);
     const submit = $('[data-submit]', form);
-    let opener = null, sending = false, tClose = 0;
+    const card = $('[data-dialog-card]', dlg);
+    const over = $('[data-dialog-over]', dlg);
+    const MOTION = root.classList.contains('has-motion');
+    /* движение — как у ERA (initModalCta) один в один: карточка в перспективе 1000px влетает из
+       { scale 0, rotateX −90°, rotate −25°, yPercent −100 } за 1,2 с (Out 0.25,1,0.5,1), затемнение
+       0 → 1 так же; уходит к { rotateX 90°, rotate 25°, yPercent 200 } за 0,8 с (In 0.5,0,0.75,0).
+       Порядок преобразований — как у GSAP: перспектива, сдвиг, поворот, rotateX, масштаб.
+       Средствами браузера (WAAPI), без GSAP. «Меньше движения» — окно открывается и закрывается сразу. */
+    const pose = (y, r, rx, s) => `perspective(1000px) translate3d(0,${y}%,0) rotate(${r}deg) rotateX(${rx}deg) scale(${s})`;
+    const OUT = 'cubic-bezier(.25,1,.5,1)', IN = 'cubic-bezier(.5,0,.75,0)';
+    let opener = null, sending = false, anims = [], closing = false;
+    const stop = () => { anims.forEach((a) => a.cancel()); anims = []; };
     const open = (from) => {
-      clearTimeout(tClose);
-      if (dlg.open) return;
+      if (dlg.open && !closing) return;
+      closing = false;
       /* открыли из меню телефона: кнопка в меню спрячется, фокус потом вернётся на «Меню» */
       opener = from && from.closest('[data-mnav]') ? menuBtn : from;
       if (!sending) status.textContent = '';                       /* старое «Спасибо» или ошибка — от прошлого раза */
-      dlg.showModal();
+      if (!dlg.open) dlg.showModal();
       lockScroll(true);
       track('lead_form_open');
-      requestAnimationFrame(() => dlg.classList.add('is-open'));
+      if (MOTION) {
+        stop();
+        anims = [
+          card.animate([{ transform: pose(-100, -25, -90, 0) }, { transform: pose(0, 0, 0, 1) }], { duration: 1200, easing: OUT, fill: 'both' }),
+          over.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: OUT, fill: 'both' }),
+        ];
+      }
       $('#lead-name', dlg)?.focus();
     };
+    const done = () => {
+      stop();
+      if (dlg.open) dlg.close();
+      lockScroll(root.classList.contains('is-menu-open'));
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    };
     const close = () => {
-      dlg.classList.remove('is-open');
-      clearTimeout(tClose);
-      tClose = setTimeout(() => {
-        if (dlg.open) dlg.close();
-        lockScroll(root.classList.contains('is-menu-open'));
-        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-      }, 400);
+      if (!dlg.open || closing) return;
+      if (!MOTION) { done(); return; }
+      closing = true;
+      /* уход — от текущего положения (закрыли посреди влёта — продолжает из него, как gsap.to у ERA):
+         анимации открытия остаются под новыми, первый кадр берётся из них */
+      const prev = anims;
+      anims = [
+        card.animate({ transform: pose(200, 25, 90, 1) }, { duration: 800, easing: IN, fill: 'both' }),
+        over.animate({ opacity: 0 }, { duration: 800, easing: IN, fill: 'both' }),
+      ];
+      const mine = anims;
+      Promise.all(mine.map((a) => a.finished)).then(() => {
+        if (!closing || anims !== mine) return;                    /* пока уходило, окно открыли снова */
+        closing = false;
+        prev.forEach((a) => a.cancel());
+        done();
+      }, () => {});
     };
     document.addEventListener('click', (e) => {
       const t = e.target.closest('[data-open-dialog]');
       if (t) { e.preventDefault(); open(t); }
     });
     $('[data-close-dialog]', dlg)?.addEventListener('click', close);
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === over) close(); });
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
 
     /* ошибки полей: текст под полем связан с ним (aria-describedby), поле помечено aria-invalid */
