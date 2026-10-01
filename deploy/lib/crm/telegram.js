@@ -42,16 +42,28 @@ async function sendLead(lead) {
   if (lead.referrer) { lines.push(`${L.referrer}: ${lead.referrer}`); }
   if (lead.device) { lines.push(`${L.device}: ${lead.device}${lead.language ? ' · ' + lead.language : ''}`); }
 
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  const send = (to) => fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text: lines.join('\n'), disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: to, text: lines.join('\n'), disable_web_page_preview: true }),
   });
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Telegram ${res.status}: ${text.slice(0, 300)}`);
+  let res = await send(chatId);
+  if (res.ok) { return; }
+  let text = await res.text();
+
+  /* Обычную группу Телеграм может перевести в «супергруппу» (публичная ссылка, темы, история для новых
+     участников…) — у неё новый номер, старый перестаёт работать. Новый номер приходит в ответе:
+     отправляем туда же, а в лог пишем, на что заменить TG_CHAT_ID. */
+  let to = null;
+  try { to = JSON.parse(text).parameters.migrate_to_chat_id || null; } catch (e) { /* не JSON */ }
+  if (to) {
+    console.warn(`telegram: группа ${chatId} стала супергруппой — заявка ушла в ${to}; замените TG_CHAT_ID на ${to}`);
+    res = await send(to);
+    if (res.ok) { return; }
+    text = await res.text();
   }
+  throw new Error(`Telegram ${res.status}: ${text.slice(0, 300)}`);
 }
 
 module.exports = { sendLead };
