@@ -125,6 +125,42 @@ test.describe('заявка', () => {
     await expect(page.locator('[data-submit]')).toBeEnabled();
   });
 
+  /* 01.10: поле-ловушка звалось company и было лишь визуально скрыто — автозаполнение (Safari «Контакт»,
+     профиль Chrome с организацией) вписывало туда компанию, и форма молча ничего не отправляла */
+  test('ловушка для ботов не отрисована, заявка уходит и при заполненной ловушке — решает сервер', async ({ page }) => {
+    const bodies = [];
+    await page.route('**/api/lead/', async (r) => { bodies.push(JSON.parse(r.request().postData())); await r.fulfill({ status: 200, body: '{"ok":true}' }); });
+    await openForm(page);
+    const hp = page.locator('[data-lead-form] input[name="pari_hp"]');
+    await expect(hp).toBeHidden();
+    expect(await page.locator('[data-lead-form] input[name="company"]').count()).toBe(0);
+    await fill(page);
+    await hp.evaluate((el) => { el.value = 'ООО Ромашка'; });
+    await page.locator('[data-submit]').click();
+    const st = page.locator('[data-status]');
+    await expect(st).toHaveText(await st.getAttribute('data-ok'));
+    expect(bodies.map((b) => b.company)).toEqual(['ООО Ромашка']);
+  });
+
+  test('невысокий телефон: ответ под кнопкой прокручивается в поле зрения, в покое у карточки нет 3D', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 553 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.route(/googletagmanager\.com|google-analytics\.com|mc\.yandex\.ru/, (r) => r.abort());
+    await page.route('**/api/lead/', (r) => r.fulfill({ status: 200, body: '{"ok":true}' }));
+    await open(page, '/');
+    await page.locator('[data-menu-btn]').click();
+    await page.locator('.mnav [data-open-dialog]').click();
+    await expect(page.locator('#lead-name')).toBeFocused();
+    await expect.poll(() => page.locator('[data-dialog-card]').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+    await page.locator('[data-submit]').click();                       /* пусто — под полями ошибки, карточка выше экрана */
+    await fill(page);
+    await page.locator('[data-submit]').click();
+    const st = page.locator('[data-status]');
+    await expect(st).toHaveText(await st.getAttribute('data-ok'));
+    await expect.poll(() => st.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+    await ctx.close();
+  });
+
   test('со страницы квартиры уходит выбранная квартира (не текст разметки)', async ({ page }) => {
     let body = null;
     await page.route('**/api/lead/', async (r) => { body = JSON.parse(r.request().postData()); await r.fulfill({ status: 200, body: '{"ok":true}' }); });

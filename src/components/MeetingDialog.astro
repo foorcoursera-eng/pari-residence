@@ -79,7 +79,10 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
             <span class="l2 mdlg_err" id="lead-phone-err" data-err="phone">{form.phoneErr}</span>
           </div>
         </div>
-        <input type="text" name="company" tabindex="-1" autocomplete="off" class="visually-hidden" aria-hidden="true" />
+        {/* ловушка для ботов: поле не отрисовано (hidden) и с ничего не значащим именем — автозаполнение
+            браузера (Safari «Контакт», профиль Chrome с организацией) его не заполняет; раньше оно звалось
+            company и было лишь визуально скрыто, и заявка человека с автозаполнением молча не уходила */}
+        <div hidden><input type="text" name="pari_hp" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
         <div class="mdlg_b">
           <div class="mdlg_consent">
             <label class="mdlg_consent_l">

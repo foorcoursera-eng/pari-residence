@@ -195,10 +195,13 @@ if (menuBtn && menuNav) {
       track('lead_form_open');
       if (MOTION) {
         stop();
-        anims = [
+        const mine = anims = [
           card.animate([{ transform: pose(-100, -25, -90, 0) }, { transform: pose(0, 0, 0, 1) }], { duration: 1200, easing: OUT, fill: 'both' }),
           over.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: OUT, fill: 'both' }),
         ];
+        /* легла — снимаем анимации: в покое у карточки нет 3D-преобразования (Safari на iPhone
+           с ним ошибается в касаниях и прокрутке внутри), вид тот же — конечная поза единичная */
+        Promise.all(mine.map((a) => a.finished)).then(() => { if (anims === mine && !closing) stop(); }, () => {});
         /* карточка почти легла — по золотой фольге знака один раз пробегает блик (SVG, components/MeetingDialog.astro) */
         clearTimeout(tSheen);
         tSheen = setTimeout(() => { if (dlg.open && !closing && sheen && sheen.beginElement) sheen.beginElement(); }, 850);
@@ -218,8 +221,10 @@ if (menuBtn && menuNav) {
       /* уход — от текущего положения (закрыли посреди влёта — продолжает из него, как gsap.to у ERA):
          анимации открытия остаются под новыми, первый кадр берётся из них */
       const prev = anims;
+      /* из покоя — от явной позы с той же перспективой 1000px (из «none» перспектива нарастала бы по ходу) */
+      const from = prev.length ? [] : [{ transform: pose(0, 0, 0, 1) }];
       anims = [
-        card.animate({ transform: pose(200, 25, 90, 1) }, { duration: 800, easing: IN, fill: 'both' }),
+        card.animate([...from, { transform: pose(200, 25, 90, 1) }], { duration: 800, easing: IN, fill: 'both' }),
         over.animate({ opacity: 0 }, { duration: 800, easing: IN, fill: 'both' }),
       ];
       const mine = anims;
@@ -266,10 +271,18 @@ if (menuBtn && menuNav) {
     phoneEl.addEventListener('input', () => { phoneEl.value = fmtPhone(phoneEl.value); setError(phoneEl, false); });
     form.elements.name.addEventListener('input', () => setError(form.elements.name, false));
     form.elements.consent.addEventListener('change', () => setError(form.elements.consent, false));
+    /* сообщение под кнопкой («Отправляем…», «Спасибо», ошибка) — в поле зрения: на невысоком телефоне
+       карточка прокручивается и текст оказался бы ниже края экрана, будто кнопка ничего не сделала */
+    const say = (text) => {
+      status.textContent = text;
+      if (!text) return;
+      const r = status.getBoundingClientRect(), bottom = Math.min(card.getBoundingClientRect().bottom, innerHeight);
+      if (r.bottom > bottom) card.scrollBy({ top: r.bottom - bottom + 16, behavior: MOTION ? 'smooth' : 'auto' });
+    };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
-      const { name, phone, consent, company } = form.elements;
+      const { name, phone, consent, pari_hp: hp } = form.elements;
       const digits = phone.value.replace(/\D/g, '');
       const okName = name.value.trim().length >= 2;
       const okPhone = digits.length === 9 || (digits.length === 12 && digits.startsWith('998'));
@@ -282,11 +295,12 @@ if (menuBtn && menuNav) {
         track('lead_error', { reason: 'validation' });
         return;
       }
-      if (company.value) return;                                   /* ловушка для ботов */
+      /* ловушку для ботов проверяет сервер (ответит «принято» и никуда не отправит); здесь молча
+         не выходим — иначе при случайном заполнении кнопка «не работала» бы без единого слова */
       sending = true;
       submit.disabled = true;
       form.setAttribute('aria-busy', 'true');
-      status.textContent = status.dataset.sending;
+      say(status.dataset.sending);
       track('lead_form_submit');
       /* сервер не ответил за 15 с — не держим человека: сообщаем об ошибке, можно повторить или позвонить */
       const ctl = 'AbortController' in window ? new AbortController() : null;
@@ -294,15 +308,15 @@ if (menuBtn && menuNav) {
       try {
         const res = await fetch('/api/lead/', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name.value.trim(), phone: digits, company: company.value, ...leadContext() }),
+          body: JSON.stringify({ name: name.value.trim(), phone: digits, company: hp.value, ...leadContext() }),
           signal: ctl ? ctl.signal : undefined,
         });
         if (!res.ok) throw new Error(String(res.status));
-        status.textContent = status.dataset.ok;                    /* успех — только по ответу сервера */
+        say(status.dataset.ok);                                    /* успех — только по ответу сервера */
         trackNow('lead_success');
         form.reset();
       } catch (err) {
-        status.textContent = status.dataset.fail;
+        say(status.dataset.fail);
         trackNow('lead_error', { reason: err && err.name === 'AbortError' ? 'timeout' : 'network' });
       } finally {
         clearTimeout(tm);
