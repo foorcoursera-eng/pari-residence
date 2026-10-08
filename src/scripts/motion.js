@@ -9,7 +9,7 @@
    Загрузочный экран и его раскрытие — components/Preloader.astro (встроенный скрипт):
    здесь только появление первого экрана, когда экран начинает раскрываться.
    ========================================================================== */
-import { animate } from 'motion';
+import { animate, cubicBezier } from 'motion';
 import Lenis from 'lenis';
 import { onFrame, progress, wake, desktop, layoutVersion } from './ticker.js';
 
@@ -38,6 +38,28 @@ if (MOTION) {
   let clock = 1000;                                                      /* не ноль: 0 Lenis считает «времени ещё не было» */
   onFrame('scroll', (t, dt) => { clock += dt * 1000; lenis.raf(clock); if (lenis.isScrolling) wake(); });
   window.__lenis = lenis;                                     /* меню, окно записи и каталог останавливают и двигают прокрутку */
+
+  /* «защёлкивание» секций со слайдерами (ERA initSnapSections, 09.10): на ПК прокрутка затихла (40 мс без событий) —
+     если секция [data-snap] видна больше чем наполовину, она доводится ровно на экран за 1,2 с (кривая ERA Ease).
+     Секцию выше экрана не трогаем: иначе её низ было бы не дочитать */
+  const snaps = [...document.querySelectorAll('[data-snap]')];
+  const snapEase = cubicBezier(.25, .1, .25, 1);
+  let snapT = 0;
+  if (snaps.length) lenis.on('scroll', () => {
+    clearTimeout(snapT);
+    snapT = setTimeout(() => {
+      if (!desktop() || lenis.isStopped) return;
+      const vh = window.innerHeight;
+      let best = null, bestR = .5;
+      snaps.forEach((s) => {
+        const r = s.getBoundingClientRect();
+        if (r.height > vh * 1.1) return;
+        const ratio = (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.min(r.height, vh);
+        if (ratio > bestR) { bestR = ratio; best = s; }
+      });
+      if (best && Math.abs(best.getBoundingClientRect().top) > 1) lenis.scrollTo(best, { duration: DUR.l, easing: snapEase });
+    }, 40);
+  });
 }
 
 /* ---------- элементы ---------- */

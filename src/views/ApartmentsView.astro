@@ -68,7 +68,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
 ---
 <Base lang={lang} path="/apartments/" title={d.meta.apartments.title} description={d.meta.apartments.description} crumbs={crumbs} jsonld={[breadcrumbLd(crumbs, '/apartments/', lang)]} scrollbar={false}>
   <section class="section apts" data-ui="light" data-apts>
-    <Flower side="r" style="left:calc(1010rem/var(--s));top:calc(-20rem/var(--s));width:calc(620rem/var(--s))" />
+    <Flower side="r" style="left:calc(1420rem/var(--s));top:calc(-30rem/var(--s));width:calc(216rem/var(--s))" />
     <div class="container">
       <div class="u-48"></div>
       <div class="apts_top"></div>
@@ -111,13 +111,13 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
   <script type="application/json" id="apts-data" set:html={JSON.stringify({ rows, s: strings, page: PAGE })}></script>
   <script>
     import '../scripts/apartments.js';
-    import '../scripts/flora.js';   /* ветка над заголовком */
+    import '../scripts/flora.js';   /* розы над заголовком */
   </script>
 </Base>
 
 <style is:global>
   /* ---------- каталог (ERA .apart-s): отступ сверху 48 + 272, сетка 9 колонок из 10 ---------- */
-  /* по горизонтали обрезаем ветку у края экрана, по вертикали — нет: список фильтра при пустом
+  /* по горизонтали обрезаем куст у края экрана, по вертикали — нет: список фильтра при пустом
      или коротком результате выходит за низ секции и не должен обрезаться */
   .apts{padding-bottom:calc(160rem/var(--s));overflow-x:clip}
   .apts_top{height:calc(272rem/var(--s))}

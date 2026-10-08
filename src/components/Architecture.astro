@@ -1,9 +1,9 @@
 ---
-/* Сцена 10 ERA (arch-scroll-area): закреплённый кадр, ветки по бокам.
+/* Сцена 10 ERA (arch-scroll-area): закреплённый кадр, розы по нижним углам (как ERA arch-intro-l/r).
    Вступление (ERA arch-intro-s, 09.10): фасад виден через два окна в молочном поле —
    левое ниже, правое выше; окна выравниваются, зазор между ними закрывается, проём
-   растёт в 1,84 раза до размеров экрана, а кадр под ним — с 0,75 до 1; ветки уходят
-   в стороны и укрупняются. Дальше, как раньше: слово уходит, внизу слева появляется
+   растёт в 1,84 раза до размеров экрана, а кадр под ним — с 0,75 до 1; розы уходят
+   в стороны, укрупняются и гаснут. Дальше, как раньше: слово уходит, внизу слева появляется
    h5 + авторы l1 и круглая кнопка «Записаться». Движение — scripts/archi.js. */
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
@@ -24,10 +24,10 @@ import BtnCircle from './BtnCircle.astro';
         <h2 class="h1 a-center archi_word theme_on-color" style={`--chars:${architecture.title.length}`} data-archi-word>{architecture.title}</h2>
       </div>
     </div>
-    <!-- ветки в обёртках: обёртку двигает сцена, саму ветку — параллакс и WebGL (blossom.js, branch.js).
-         Левая — только во вступлении (слева внизу потом текст), правая остаётся над кадром -->
-    <div class="archi_fl" data-archi-fl="l"><Flower side="lb" style="left:calc(-40rem/var(--s));top:auto;bottom:calc(-24rem/var(--s));width:calc(600rem/var(--s))" /></div>
-    <div class="archi_fl" data-archi-fl="r"><Flower side="r" style="left:calc(1040rem/var(--s));top:calc(280rem/var(--s));width:calc(600rem/var(--s))" /></div>
+    <!-- розы в обёртках: обёртку двигает сцена, сам куст — параллакс и видео (blossom.js, rose.js).
+         Оба куста — из нижних углов, как у ERA; уходят за кадр, пока проём растёт -->
+    <div class="archi_fl" data-archi-fl="l"><Flower side="lb" style="left:calc(-56rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(440rem/var(--s))" /></div>
+    <div class="archi_fl" data-archi-fl="r"><Flower side="rb" style="left:auto;right:calc(-56rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(400rem/var(--s))" /></div>
     <div class="container archi_text theme_on-color" data-archi-text data-no-reveal>
       <div class="grid">
         <div class="archi_copy">

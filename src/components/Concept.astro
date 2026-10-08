@@ -38,11 +38,12 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     <canvas class="concept-petals-all" data-petals data-petals-wide="back" aria-hidden="true"></canvas>
     <div class="concept-track" data-hscroll-track>
 
-      <!-- панель 1 обрамлена двумя ветками: верхняя входит слева ниже знака в шапке (его охранное поле), нижняя — навстречу -->
-      <Flower side="l" depth={-0.22} style="left:calc(-40rem/var(--s));top:calc(200rem/var(--s));width:calc(580rem/var(--s))" />
-      <Flower side="lb" depth={-0.3} style="left:calc(-40rem/var(--s));top:auto;bottom:calc(-24rem/var(--s));width:calc(560rem/var(--s))" />
-      <Flower side="r" z={0} depth={0.1} style="left:calc(1905rem/var(--s));top:calc(560rem/var(--s));width:calc(560rem/var(--s))" />
-      <Flower side="r" depth={-0.18} style="left:calc(4330rem/var(--s));top:calc(-40rem/var(--s));width:calc(640rem/var(--s))" />
+      <!-- розы (срезы куста — за краем экрана или за фото): панель 1 — куст из левого нижнего угла;
+           панель 2 — поднимается снизу из-за кадра района (слой под ним); панель 3 — свисает в правом верхнем углу.
+           Раньше в панели 1 было два куста (ветки) — плотные розы сливались в стену, оставлен один -->
+      <Flower side="lb" depth={-0.3} style="left:calc(-56rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(400rem/var(--s))" />
+      <Flower side="rb" z={0} depth={0.1} style="left:calc(2010rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(380rem/var(--s))" />
+      <Flower side="r" depth={-0.18} style="left:calc(4640rem/var(--s));top:calc(-60rem/var(--s));width:calc(300rem/var(--s))" />
 
       <!-- панель 1: концепция -->
       <div class="concept-p1" data-reveal-w>
@@ -116,7 +117,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
   .concept-track>*{position:absolute}
 
   .concept-p1{left:0;top:0;width:100vw;height:100%;display:flex;flex-direction:column;align-items:center}
-  /* лепестки: над фоном и барельефом, под ветками (z 4) и под текстом */
+  /* лепестки: над фоном и барельефом, под розами (z 4) и под текстом */
   .concept-petals{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
   .concept-p1>:not(.concept-petals):not(.concept-symbol){position:relative;z-index:5}
   .concept-label{margin-top:calc(220rem/var(--s))}
@@ -177,8 +178,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-w{position:relative;height:auto;overflow:visible}
     .concept-track{width:100%;height:auto;display:flex;flex-direction:column;align-items:center;padding:calc(64rem/var(--s)) calc(24rem/var(--s));gap:calc(40rem/var(--s))}
     .concept-track>*{position:relative;left:auto!important;top:auto!important;bottom:auto!important}
-    .concept-track>:global(.flower){position:absolute!important;width:calc(250rem/var(--s))!important;left:calc(-24rem/var(--s))!important;top:calc(-40rem/var(--s))!important;bottom:auto!important;z-index:0}   /* ветка вытянута вбок (1520×793): срез уходит за верх секции, цветы — над подписью */
-    .concept-track>:global(.flower ~ .flower){display:none}
+    .concept-track>:global(.flower){display:none}
+    /* на телефоне — один небольшой куст, свисает в правом верхнем углу главы (срез — за верхом и правым краем):
+       внизу слева куст ложился на подписи пути */
+    .concept-track>:global(.flower.is-r){display:block;position:absolute!important;width:calc(130rem/var(--s))!important;left:auto!important;right:calc(-24rem/var(--s));top:calc(-40rem/var(--s))!important;bottom:auto!important;z-index:0}
     .concept-p1{width:100%;height:auto;min-height:80svh;justify-content:center}
     .concept-label{margin-top:0}
     .concept-title{width:100%}

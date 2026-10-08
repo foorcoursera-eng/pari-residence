@@ -340,8 +340,8 @@ test.describe('главная', () => {
     await expect(page.locator('[data-tab-text]').nth(1)).toHaveClass(/is-active/);
   });
 
-  /* 28.09: ветка вишни — WebGL (изгиб, дрожь цветков, падающие лепестки); без WebGL остаётся картинка */
-  test('ветка вишни оживает: холст вместо неподвижной картинки', async ({ page }) => {
+  /* 28.09: ветка вишни — WebGL; с 09.10 — живые розы (видео с прозрачностью в WebGL); без WebGL остаётся картинка */
+  test('розы оживают: холст вместо неподвижной картинки', async ({ page }) => {
     await open(page, '/');
     const gl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
     test.skip(!gl, 'в этом браузере нет WebGL — остаётся картинка');

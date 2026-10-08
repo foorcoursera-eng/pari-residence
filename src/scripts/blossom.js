@@ -1,17 +1,11 @@
 /* ==========================================================================
-   PARI Residence — ветки вишни: ветер, глубина и лепестки.
-   У ERA ветки бугенвиллеи — видео с лёгким движением. У PARI ветка — картинка,
-   поэтому движение собрано из трёх слоёв:
-     1. покой — медленное покачивание (CSS flowerSway на картинке);
-     2. ветер — прокрутка страницы гнёт ветку вокруг линии среза, после
-        остановки она упруго возвращается (пружина с лёгким перелётом);
-     3. глубина — ветки на переднем плане едут быстрее ленты / страницы,
-        ветки за фото и барельеф — медленнее (только ≥992, на телефоне параллакс
-        выключен по требованиям «Этапа 1»).
-   В сцене «Характер PARI» с веток падают лепестки (canvas); при быстрой
-   прокрутке их сдувает в сторону движения.
-   Кадры нужны, только пока ветки отыгрывают ветер или лепестки на экране (hold / wake):
-   в покое вдали от сцены цикл спит.
+   PARI Residence — глубина цветов и лепестки.
+   Цветы (живые розы — видео, scripts/rose.js) движутся сами — ветер в видео; здесь — только глубина,
+   как у ERA (xPercent/yPercent на прокрутке): кусты на переднем плане едут быстрее ленты / страницы,
+   за фото и барельеф — медленнее (только ≥992, на телефоне параллакс выключен по требованиям «Этапа 1»).
+   До 09.10.2026 ветки ещё и гнулись от прокрутки (пружина) — владельцу это движение не нравилось, снято.
+   В сцене «Характер PARI» падают лепестки (canvas); при быстрой прокрутке их сдувает в сторону движения.
+   Кадры нужны, только пока лепестки на экране или страница едет (hold / wake): в покое цикл спит.
    ========================================================================== */
 import { onFrame, wake, hold, release, desktop, viewRect, lowPower, onLowPower } from './ticker.js';
 import branchData from '../data/branch.json';
@@ -21,7 +15,7 @@ const MOTION = root.classList.contains('has-motion');
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ветер от прокрутки (−1…1): его же берут живые ветки и их лепестки (scripts/branch.js) */
+/* ветер от прокрутки (−1…1): сдувает лепестки */
 let wind = 0;
 export const windNow = () => wind;
 
@@ -29,16 +23,12 @@ if (MOTION) {
   /* ---------- скорость прокрутки (px/с), сглаженная ---------- */
   let lastY = window.scrollY, vy = 0;
 
-  /* ---------- ветки и слои глубины ---------- */
+  /* ---------- цветы и слои глубины ---------- */
   const layers = $$('[data-flower], [data-depth]').filter((el, i, a) => a.indexOf(el) === i).map((el) => ({
     el,
-    flower: el.hasAttribute('data-flower'),
     depth: parseFloat(el.dataset.depth || (el.hasAttribute('data-flower') ? '-0.12' : '0')),
-    sign: el.classList.contains('is-r') || el.classList.contains('is-rb') ? -1 : 1,
     track: el.closest('[data-hscroll-track]'),
-    a: 0, va: 0,
-    tx: 0, ty: 0, near: false, far: null, shown: '',
-    gain: .8 + Math.random() * .5,                          /* ветки гнутся по-разному */
+    tx: 0, ty: 0, near: false, shown: '',
   }));
 
   /* ---------- лепестки ----------
@@ -184,25 +174,11 @@ if (MOTION) {
     wind = clamp(vy / 1600, -1, 1);
     let busy = vy !== 0;
 
-    /* ветки: пружина к углу «ветра» + глубина; вдали от экрана и в покое стиль не трогаем */
+    /* цветы и слои глубины: сдвиг по прокрутке; вдали от экрана стиль не трогаем */
     layers.forEach((L) => {
-      if (L.flower && L.far !== !L.near) L.el.classList.toggle('is-far', L.far = !L.near);   /* покачивание — только рядом с экраном */
-      let tr = '';
-      if (L.flower) {
-        const target = L.sign * wind * 6 * L.gain;             /* до ±6° при быстрой прокрутке */
-        L.va += (48 * (target - L.a) - 6.5 * L.va) * dt;        /* недодемпфированная пружина: лёгкое «отыгрывание» */
-        L.a += L.va * dt;
-        if (Math.abs(L.a) < .002 && Math.abs(L.va) < .002 && Math.abs(target) < .002) { L.a = 0; L.va = 0; }
-        else busy = true;                                        /* ветка ещё отыгрывает — нужен следующий кадр */
-        if (!L.near) return;
-        /* живая ветка (WebGL, scripts/branch.js) гнётся сама: угол ветра уходит в изгиб, рамка только сдвигается */
-        if (L.el.classList.contains('is-gl')) { L.el.__bend = L.a; tr = `translate3d(${L.tx.toFixed(1)}px,${L.ty.toFixed(1)}px,0)`; }
-        else tr = `translate3d(${L.tx.toFixed(1)}px,${L.ty.toFixed(1)}px,0) rotate(${L.a.toFixed(2)}deg)`;
-      } else {
-        if (!(DESKTOP && L.depth)) { if (L.shown) L.el.style.transform = L.shown = ''; return; }   /* телефон: глубины нет, сдвиг снят */
-        if (!L.near) return;
-        tr = `translate3d(${L.tx.toFixed(1)}px,${L.ty.toFixed(1)}px,0)`;
-      }
+      if (!(DESKTOP && L.depth)) { if (L.shown) L.el.style.transform = L.shown = ''; return; }   /* телефон: глубины нет, сдвиг снят */
+      if (!L.near) return;
+      const tr = `translate3d(${L.tx.toFixed(1)}px,${L.ty.toFixed(1)}px,0)`;
       if (tr !== L.shown) L.el.style.transform = L.shown = tr;
     });
 

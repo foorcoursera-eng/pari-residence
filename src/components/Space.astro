@@ -1,14 +1,17 @@
 ---
 /* Сцена 9 ERA (section.arch, ~3000 px): светлая арка поднимается над кадром удобств;
    h1 в три строки + каллиграфия a1; коллаж: тёмный блок с вертикальным кадром
-   слева, горизонтальный кадр справа (ветку здесь убрали — гайдбук §5.1: один
-   визуальный центр на экране); h5 + p1 + l1 + круглая кнопка;
+   слева, горизонтальный кадр справа; h5 + p1 + l1 + круглая кнопка;
+   розы поверх кадра сада, как у ERA (interior: цветок над верхом фото сада, едет вверх быстрее страницы) —
+   09.10.2026 по просьбе владельца (раньше ветку здесь убрали по гайдбуку §5.1 «один визуальный центр»);
+   срез куста — сверху и слева, на тёмном блоке: тёмная листва уходит в тёмный фон;
    внизу слайдер интерьеров 1123×702 с пагинацией. */
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const { space } = tr(lang);
 const u = tr(lang).ui;
 import BtnCircle from './BtnCircle.astro';
+import Flower from './Flower.astro';
 ---
 <section class="section arch clip space" data-ui="light" style="--arch-bg:var(--base-0)">
   <div class="arch_shape" aria-hidden="true"></div>
@@ -19,6 +22,7 @@ import BtnCircle from './BtnCircle.astro';
     <div class="space_collage">
       <div class="space_block" aria-hidden="true"></div>
       <div class="space_garden" data-parallax="10"><img src="/img/scenes/garden2-700.webp" alt={u.alt.garden} loading="lazy" decoding="async" width="700" height="933" /></div>
+      <Flower side="l" depth={-0.16} style="left:calc(40rem/var(--s));top:calc(64rem/var(--s));width:calc(340rem/var(--s))" />
       <div class="space_terrace" data-parallax="-8"><img src="/img/scenes/terrace2-1200.webp" alt={u.alt.terrace} loading="lazy" decoding="async" width="1200" height="900" /></div>
     </div>
 
@@ -86,5 +90,6 @@ import BtnCircle from './BtnCircle.astro';
     .space_btn{display:flex;justify-content:center;margin-top:calc(40rem/var(--s))}
     .space_btn :global(.btn-circle.is-m){width:calc(172rem/var(--s));height:calc(172rem/var(--s))}
     .space_slider{margin-left:0;margin-top:calc(64rem/var(--s))}
+    .space_collage :global(.flower){display:none}
   }
 </style>

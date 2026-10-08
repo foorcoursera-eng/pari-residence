@@ -229,24 +229,14 @@ html:not(.has-motion) .bfly .bfly_wing{animation:none}
 .theme_on-color .pill:hover{background:var(--white);border-color:var(--white);color:var(--base-1000)}
 .pill[disabled]{opacity:.45;pointer-events:none}
 
-/* ---------- ветки вишни (ERA: видео бугенвиллеи) ----------
-   Картинка медленно покачивается и «дышит»; обёртку гнёт ветер от прокрутки
-   и сдвигает глубина (scripts/blossom.js). Обе оси вращения — на линии среза. */
-.flower{position:absolute;z-index:4;pointer-events:none;will-change:transform;transform-origin:var(--fo,0% 0%)}
-.flower img{width:100%;height:auto;display:block;transform-origin:var(--fo,0% 0%);animation:flowerSway 7s ease-in-out infinite alternate}
-.flower.is-r img,.flower.is-rb img{animation-duration:8.5s;animation-delay:-3s}
-.flower.is-far img{animation-play-state:paused}   /* вдали от экрана покачивание стоит (scripts/blossom.js) */
-/* живая ветка (scripts/branch.js): холст шире рамки — запас на изгиб (6 %) и падение лепестков (90 % высоты вниз) */
-.flower_gl{position:absolute;left:-6%;top:-6%;width:112%;height:196%;display:block;pointer-events:none;opacity:0;transition:opacity .9s var(--ease-out)}
-/* ветка оживает уже на виду (WebGL запускается после раскрытия страницы): холст проявляется, картинка
-   гаснет в той же позе (покачивание замирает, а не прыгает в начало), потом перестаёт рисоваться */
+/* ---------- живые розы (ERA: видео бугенвиллеи) ----------
+   Рамку сдвигает только глубина на прокрутке (scripts/blossom.js); движение — в самом видео (scripts/rose.js). */
+.flower{position:absolute;z-index:4;pointer-events:none;will-change:transform}
+.flower img{width:100%;height:auto;display:block}
+/* холст видео — ровно по рамке; проявляется поверх картинки, когда готов первый кадр */
+.flower_gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .9s var(--ease-out)}
 .flower.is-gl .flower_gl{opacity:1}
-.flower.is-gl img{opacity:0;visibility:hidden;animation-play-state:paused;transition:opacity .9s var(--ease-out),visibility 0s .9s}
-@keyframes flowerSway{
-  0%{transform:rotate(-1.6deg) skewY(0deg) scale(1)}
-  45%{transform:rotate(.4deg) skewY(-.5deg) scale(1.012)}
-  100%{transform:rotate(1.9deg) skewY(.3deg) scale(1)}
-}
+.flower.is-gl img{opacity:0;visibility:hidden;transition:opacity .9s var(--ease-out),visibility 0s .9s}
 
 /* ---------- арка (ERA section.arch): верх секции — дуга огромного круга ---------- */
 .section.arch{background:transparent!important}
