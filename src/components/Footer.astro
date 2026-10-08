@@ -1,8 +1,9 @@
 ---
-/* Сцена 13 ERA (theme_on-dark): знак, телефон крупно h2, «Sales office», адрес;
+/* Сцена 13 ERA: знак, телефон крупно h2, «Sales office», адрес;
    внизу слева бренд и юридическая строка, справа внешние ссылки; «To top» слева.
-   Фон — буквенный паттерн PARI (гайдбук §7.1: «digital-фоны»), золото на графите,
-   приглушён к центру, чтобы телефон и адрес читались. */
+   Фон — буквенный паттерн PARI (гайдбук §7.1: «digital-фоны»). С 08.10.2026 (выбор владельца) —
+   золотые буквы на молочном, как на листе паттернов; к центру и к нижней строке узор сходит на нет,
+   чтобы телефон, адрес и ссылки читались. Знак на светлом — золотой (гайдбук 2.5). */
 import parts from '../data/logo-parts.json';
 import { t as tr, href } from '../i18n/index.js';
 import { pageExists } from '../data/pages.js';
@@ -13,7 +14,7 @@ const year = new Date().getFullYear();
 /* политика конфиденциальности — ссылкой, когда страница появится (src/pages/privacy): адрес без страницы вёл на 404 */
 const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : null;
 ---
-<footer class="section theme_on-dark footer" data-ui="dark" id="contacts">
+<footer class="section theme_on-light footer" data-ui="light" id="contacts">
   <div class="footer_pattern" aria-hidden="true"></div>
   <div class="container footer_in" data-reveal-w>
     <div class="footer_symbol" aria-hidden="true"><svg viewBox={parts.viewBox} fill="currentColor" set:html={parts.script}></svg></div>
@@ -42,21 +43,32 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
 <style>
   .footer{min-height:100vh;position:relative;overflow:clip}
   .footer_pattern{
-    /* паттерн уже сведён на цвет подвала с прозрачностью .13 (renders/make-brand.py): 73 КБ вместо 1 МБ */
+    /* паттерн уже сведён на молочный фон подвала (renders/make-brand.py): без альфы в 3 раза легче исходника */
     position:absolute;inset:0;pointer-events:none;
     background:50% 0 / max(900px,calc(1100rem/var(--s))) auto repeat;
-    -webkit-mask:radial-gradient(62% 70% at 50% 50%,transparent 0,transparent 38%,#000 100%);
-    mask:radial-gradient(62% 70% at 50% 50%,transparent 0,transparent 38%,#000 100%);
+    /* без узора: окно вокруг знака, телефона и адреса (верхняя часть подвала), полоса под шапкой
+       и полоса нижней строки; в полную силу узор — по бокам и в пустой середине */
+    --m-win:radial-gradient(40% 30% at 50% 28%,transparent 0,transparent 70%,#000 100%);
+    --m-band:linear-gradient(transparent 0,transparent 12%,#000 30%,#000 68%,transparent 82%);
+    -webkit-mask:var(--m-win),var(--m-band);-webkit-mask-composite:source-in;
+    mask:var(--m-win),var(--m-band);mask-composite:intersect;
   }
-  .footer.is-near .footer_pattern{background-image:url(/img/brand/letter-pattern-dark-1400.webp)}   /* класс ставит scripts/scenes.js */
+  @media (max-width:991px){
+    .footer_pattern{
+      background-size:calc(560rem/var(--s)) auto;   /* на телефоне буквы мельче — как на листе паттернов */
+      --m-win:radial-gradient(60% 22% at 50% 24%,transparent 0,transparent 70%,#000 100%);
+      --m-band:linear-gradient(transparent 0,#000 10%,#000 56%,transparent 68%);
+    }
+  }
+  .footer.is-near .footer_pattern{background-image:url(/img/brand/letter-pattern-light-1400.webp)}   /* класс ставит scripts/ui.js */
   .footer_in{position:relative;z-index:1}
   .footer_in{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:calc(120rem/var(--s)) calc(48rem/var(--s))}
-  .footer_symbol{width:calc(56rem/var(--s));margin-bottom:calc(32rem/var(--s))}
+  .footer_symbol{width:calc(56rem/var(--s));margin-bottom:calc(32rem/var(--s));color:var(--gold)}
   .footer_symbol svg{width:100%;height:auto}
   .footer_phone{white-space:nowrap;transition:opacity var(--dur-m) var(--ease-out)}
   .footer_phone:hover{opacity:.6}
   .footer_office{margin-top:calc(32rem/var(--s));display:flex;flex-direction:column;gap:calc(4rem/var(--s))}
-  .footer_addr{text-decoration:underline;text-decoration-color:rgba(249,248,246,.3);text-underline-offset:3px}
+  .footer_addr{text-decoration:underline;text-decoration-color:rgba(26,26,26,.3);text-underline-offset:3px}
   .footer_bottom{width:100%;margin-top:auto;padding-top:calc(120rem/var(--s))}
   .footer_brand{grid-column:3 / 6;display:flex;flex-direction:column;gap:calc(4rem/var(--s))}
   .footer_social{grid-column:7 / 9;display:flex;flex-direction:column;align-items:flex-end;gap:calc(4rem/var(--s))}
