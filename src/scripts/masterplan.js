@@ -1,18 +1,32 @@
 /* ==========================================================================
-   PARI Residence — генплан: кадр перетаскивается, облака (scripts/clouds.js) расходятся на скролле.
+   PARI Residence — генплан: кадр перетаскивается; облака плывут лентами (только CSS, компонент
+   Masterplan) — здесь лишь пауза лент вдали от экрана; кадр при подъезде отъезжает 1,15 → 1
+   (ERA loc-w_bg_img: scale 1.15 от нижнего края, от «верх сцены у низа экрана» до «низ у низа»).
    Компонент Masterplan, главная.
    ========================================================================== */
-import { onLayout } from './ticker.js';
-import './clouds.js';
+import { onLayout, onFrame, viewRect } from './ticker.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const MOTION = document.documentElement.classList.contains('has-motion');
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const ease = (t) => 1 - Math.pow(1 - t, 2);
 
-/* ---------- генплан: облака расходятся на скролле, кадр перетаскивается ---------- */
+/* ---------- генплан: ленты облаков, отъезд кадра, перетаскивание ---------- */
 $$('[data-masterplan]').forEach((sec) => {
   const drag = $('[data-drag]', sec);
   const cursor = $('[data-drag-cursor]', sec);
-  /* облака — scripts/clouds.js (видео + WebGL) */
+  const img = $('.masterplan_img', sec);
+  let near = null, shown = '';
+  onFrame('read', () => {
+    const r = viewRect(sec), vh = window.innerHeight;
+    const n = r.top < 2 * vh && r.bottom > -vh;
+    if (n !== near) { near = n; sec.classList.toggle('is-near', n); }
+    if (!MOTION || !img || !n) return;
+    const s = 1.15 - .15 * ease(clamp01((vh - r.top) / Math.max(1, r.height)));
+    const t = `scale(${s.toFixed(4)})`;
+    if (t !== shown) { img.style.transform = shown = t; }
+  });
   if (!drag) return;
   let x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0, down = false;
   const bounds = () => {

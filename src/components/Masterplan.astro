@@ -1,12 +1,19 @@
 ---
-/* Сцена 5 ERA: облака над аэровидом расходятся на скролле и открывают квартал;
-   кадр больше экрана и перетаскивается («Drag to see more»); подпись места —
-   справа внизу. Облака — видео из футажа заказчика (renders/make-clouds-video.py),
-   собираются WebGL-шейдером (scripts/clouds.js); до запуска видео — кадр-постер. */
+/* Сцена 5 ERA (.loc-w): над верхом аэровида — облака тремя бегущими лентами, как у ERA
+   (09.10.2026: воздушные «островки» из фото Pexels, renders/make-clouds-bands.py; раньше —
+   видео с зелёного фона, плотная масса с резким краем). Ленты лежат одна на другой у верхней
+   кромки и заходят на сцену выше, у каждой своя высота облаков — разная скорость и глубина;
+   полный круг 32 с, чётные копии перевёрнуты (повтор не читается). Только CSS.
+   Кадр больше экрана и перетаскивается («Drag to see more»), при подъезде чуть отъезжает
+   1,15 → 1 (ERA loc-w_bg_img, scripts/masterplan.js); подпись места — справа внизу. */
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const { masterplan } = tr(lang);
 const u = tr(lang).ui;
+/* лента: картинка, высота и ширина файла 2x (make-clouds-bands.py), высота ленты в px макета ПК / телефона
+   (как в стилях ниже: rem/var(--s), --s = 16 на ПК и 4.16 на телефоне) — из них ширина для sizes */
+const CLOUDS = [['a', 1200, 1656, 600, 240], ['b', 960, 2029, 480, 190], ['c', 960, 1936, 480, 190]];
+const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991px) ${Math.round(w / h * hm / 4.16)}vw, ${Math.round(w / h * hd / 16)}vw`;
 ---
 <section class="section clip theme_on-color masterplan" id="masterplan" data-ui="dark" data-masterplan>
   <div class="masterplan_drag" data-drag>
@@ -14,10 +21,23 @@ const u = tr(lang).ui;
     <img class="masterplan_img" src="/img/scenes/masterplan-1600.webp" srcset="/img/scenes/masterplan-1600.webp 1600w, /img/scenes/masterplan-2400.webp 2400w" sizes="(max-width: 991px) 180vw, 115vw"
       alt={u.alt.masterplan} loading="lazy" decoding="async" width="1600" height="1400" draggable="false" />
   </div>
-  <div class="masterplan_clouds" aria-hidden="true" data-clouds data-src-desk="/video/clouds-1920.mp4" data-src-mid="/video/clouds-1280.mp4" data-src-mob="/video/clouds-640.mp4">
-    <img class="masterplan_clouds_poster" src="/img/scenes/clouds-poster.webp" alt="" loading="lazy" decoding="async" width="1600" height="900" data-clouds-poster />
-    <canvas class="masterplan_clouds_gl" data-clouds-gl></canvas>
-  </div>
+  {CLOUDS.map(([n, h, w, hd, hm]) => (
+    <div class={`masterplan_clouds is-${n}`} aria-hidden="true" data-clouds>
+      <div class="masterplan_clouds_track">
+        {[0, 1].map(() => (
+          <div class="masterplan_clouds_list">
+            {[0, 1, 2].map(() => (
+              <picture>
+                <source type="image/avif" srcset={`/img/scenes/cloud-${n}-${h / 2}.avif ${w / 2}w, /img/scenes/cloud-${n}-${h}.avif ${w}w`} sizes={sizes(h, w, hd, hm)} />
+                <img src={`/img/scenes/cloud-${n}-${h / 2}.webp`} srcset={`/img/scenes/cloud-${n}-${h / 2}.webp ${w / 2}w, /img/scenes/cloud-${n}-${h}.webp ${w}w`} sizes={sizes(h, w, hd, hm)}
+                  alt="" width={w / 2} height={h / 2} loading="lazy" decoding="async" draggable="false" />
+              </picture>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
   <div class="masterplan_haze" aria-hidden="true"></div>
   <div class="masterplan_grad" aria-hidden="true"></div>
   <div class="container masterplan_label">
@@ -36,21 +56,27 @@ const u = tr(lang).ui;
   .masterplan{height:calc(1400rem/var(--s));background:#8ea3ad;cursor:grab;touch-action:pan-y}
   .masterplan.is-dragging{cursor:grabbing}
   .masterplan_drag{position:absolute;left:calc(-120rem/var(--s));top:calc(-80rem/var(--s));width:calc(1840rem/var(--s));will-change:transform}
-  .masterplan_img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
-  /* облака: слой 16:9 во всю ширину, привязан к верху; двигает и растворяет scripts/clouds.js */
-  .masterplan_clouds{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;pointer-events:none;z-index:2;transform-origin:50% 0;will-change:transform,opacity}
-  .masterplan_clouds_poster,.masterplan_clouds_gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .masterplan_clouds_poster{object-fit:cover;object-position:50% 0;transition:opacity var(--dur-l) var(--ease-out)}
-  .masterplan_clouds_poster:global(.is-hidden){opacity:0}
+  .masterplan_img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none;transform-origin:50% 100%}
+  /* облака (ERA .loc-w_clouds + marquee): три ленты от верхней кромки, чуть выше её (часть срезает рамка сцены, как у ERA);
+     дорожка из двух одинаковых рядов едет на ширину ряда за 32 с — стык не виден; чётные копии перевёрнуты */
+  .masterplan_clouds{position:absolute;left:0;right:0;top:calc(-48rem/var(--s));display:flex;overflow:clip;pointer-events:none;z-index:4}
+  .masterplan_clouds_track,.masterplan_clouds_list{display:flex;flex:none}
+  .masterplan_clouds_track{animation:clouds-drift 32s linear infinite reverse;will-change:transform}
+  .masterplan_clouds_list picture{display:block;flex:none}
+  .masterplan_clouds_list picture:nth-child(even){transform:scaleY(-1)}
+  .masterplan_clouds img{display:block;width:auto;max-width:none;height:calc(480rem/var(--s));user-select:none}
+  .masterplan_clouds.is-a img{height:calc(600rem/var(--s))}
+  /* сцена далеко от экрана — ленты стоят (scripts/masterplan.js), кадры не тратятся */
+  .masterplan:not(.is-near) .masterplan_clouds_track{animation-play-state:paused}
+  @keyframes clouds-drift{from{transform:translateX(-50%)}to{transform:translateX(0)}}
   /* переход от светлой сцены выше: мягкая дымка цвета страницы, без края */
   .masterplan_haze{position:absolute;left:0;right:0;top:0;height:22%;pointer-events:none;z-index:3;background:linear-gradient(rgba(249,248,246,1),rgba(249,248,246,.55) 45%,rgba(249,248,246,0))}
   .masterplan_grad{position:absolute;left:0;right:0;bottom:0;height:50%;pointer-events:none;z-index:1;
     background:radial-gradient(38% 55% at 86% 74%,rgba(0,0,0,.42),rgba(0,0,0,0) 72%),linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.42))}
   .masterplan_label{position:absolute;left:0;right:0;bottom:calc(120rem/var(--s));z-index:3;pointer-events:none}
   .masterplan_place{grid-column:9 / 11} /* по просьбе заказчика — правее, к краю кадра */
-  .masterplan_cursor{position:absolute;left:0;top:0;z-index:4;width:calc(120rem/var(--s));height:calc(120rem/var(--s));border-radius:50%;border:1px solid var(--white-line);display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(14rem/var(--s));pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity var(--dur-s) var(--ease-out),transform var(--dur-s) var(--ease-out)}
+  .masterplan_cursor{position:absolute;left:0;top:0;z-index:5;width:calc(120rem/var(--s));height:calc(120rem/var(--s));border-radius:50%;border:1px solid var(--white-line);display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(14rem/var(--s));pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity var(--dur-s) var(--ease-out),transform var(--dur-s) var(--ease-out)}
   .masterplan:hover .masterplan_cursor{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  .masterplan:global(.is-clouded) .masterplan_cursor{opacity:0!important}
   .masterplan_cursor{text-shadow:0 1px 8px rgba(0,0,0,.35)}
   @media (max-width:991px){
     .masterplan{height:120vw;cursor:auto}
@@ -60,6 +86,8 @@ const u = tr(lang).ui;
     .masterplan_label{bottom:calc(20rem/var(--s))}
     .masterplan_grad{height:60%}
     .masterplan_cursor{display:none}
+    .masterplan_clouds img{height:calc(190rem/var(--s))}
+    .masterplan_clouds.is-a img{height:calc(240rem/var(--s))}
   }
   @media (hover:none){.masterplan_cursor{display:none}}
 </style>
