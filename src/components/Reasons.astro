@@ -13,12 +13,12 @@ const { reasons, refrain } = tr(lang);
 const u = tr(lang).ui;
 const R = 1000;                      /* радиус дуги текста в координатах svg 2000×600 */
 ---
-<section class="section arch clip theme_on-brand reasons-arch" data-ui="light" style="--arch-bg:var(--brand)">
+<section class="section arch clip theme_on-brand reasons-arch" data-ui="light" data-reasons-arch style="--arch-bg:var(--brand)">
   <div class="arch_shape" aria-hidden="true"></div>
   <div class="arch_body container">
     <svg class="reasons-arc" viewBox="0 0 2000 520" aria-hidden="true">
       <defs><path id="reasonsArc" d={`M 60 ${R + 40} A ${R - 60} ${R - 60} 0 0 1 1940 ${R + 40}`} /></defs>
-      <text class="reasons-arc_text"><textPath href="#reasonsArc" startOffset="50%" text-anchor="middle">{reasons.arc}</textPath></text>
+      <text class="reasons-arc_text" data-reasons-arc><textPath href="#reasonsArc" startOffset="50%" text-anchor="middle">{reasons.arc}</textPath></text>
     </svg>
     <h2 class="visually-hidden">{reasons.arc}</h2>
     <div class="reasons-center" data-reveal-w>

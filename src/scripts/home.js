@@ -5,6 +5,7 @@
    ========================================================================== */
 import './slides.js';
 import './concept.js';
+import './reasons.js';
 import './masterplan.js';
 import './archi.js';
 import './flora.js';
