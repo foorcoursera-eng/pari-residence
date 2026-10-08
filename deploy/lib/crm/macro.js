@@ -1,31 +1,25 @@
 /* ==========================================================================
-   MacroCRM — адаптер.
+   MacroCRM (API 2.0) — адаптер.
 
-   ВНИМАНИЕ: официальная документация и доступы от администратора CRM пока
-   не переданы. Ничего не выдумываем: адаптер включается только когда в
-   переменных окружения появятся реальные значения, до этого молча пропускается.
+   Документация: https://api.macroserver.ru/docs/api/v2/
+   Метод: POST /v2/estateBuy/create, JSON, авторизация Bearer.
 
    Переменные окружения (задаются в настройках проекта на Vercel, не в коде):
-     MACRO_API_URL     — адрес метода создания заявки
-     MACRO_DOMAIN      — домен аккаунта в CRM
-     MACRO_APP_SECRET  — секрет приложения
-     MACRO_AUTH        — способ авторизации: 'md5' (домен+время+секрет) или 'bearer'
+     MACRO_APP_SECRET  — API-ключ вида macro-<номер>-<значение> (обязательно)
+     MACRO_API_URL     — адрес метода, по умолчанию https://api.macroserver.ru/v2/estateBuy/create
+     MACRO_DOMAIN      — сайт из «Компания → Интеграции» (необязательно; влияет на распределение заявки)
 
-   TODO для администратора CRM (см. README, раздел «Что нужно от CRM»):
-     1. точные адрес и версия API;
-     2. способ авторизации и формат токена;
-     3. обязательные поля заявки и их названия;
-     4. формат ответа и id созданной заявки;
-     5. поддержка UTM и поля «источник»;
-     6. правила дедупликации по номеру телефона;
-     7. лимиты запросов и тестовый контур.
+   Без MACRO_APP_SECRET адаптер молча пропускается.
    ========================================================================== */
 
 'use strict';
 
-const crypto = require('crypto');
+const DEFAULT_URL = 'https://api.macroserver.ru/v2/estateBuy/create';
 
-const isConfigured = () => Boolean(process.env.MACRO_API_URL && process.env.MACRO_DOMAIN && process.env.MACRO_APP_SECRET);
+const isConfigured = () => Boolean(process.env.MACRO_APP_SECRET);
+
+/* В переменную могли вставить строку целиком: «Authorization: Bearer macro-…» */
+const cleanKey = (raw) => String(raw || '').trim().replace(/^authorization:\s*/i, '').replace(/^bearer\s+/i, '');
 
 /**
  * Создать заявку в MacroCRM.
@@ -35,52 +29,56 @@ const isConfigured = () => Boolean(process.env.MACRO_API_URL && process.env.MACR
 async function createLead(lead) {
   if (!isConfigured()) { return { skipped: true }; }
 
-  const url = process.env.MACRO_API_URL;
-  const domain = process.env.MACRO_DOMAIN;
-  const secret = process.env.MACRO_APP_SECRET;
-  const auth = process.env.MACRO_AUTH || 'md5';
+  const url = process.env.MACRO_API_URL || DEFAULT_URL;
+  const domain = (process.env.MACRO_DOMAIN || '').trim();
 
-  const comment = [
-    lead.flat && `выбрана на генплане: ${lead.flat}`,
-    lead.rooms && `квартира: ${lead.rooms}`,
-    lead.source && `source: ${lead.source}`,
-    lead.medium && `medium: ${lead.medium}`,
-    lead.campaign && `campaign: ${lead.campaign}`,
-    lead.content && `content: ${lead.content}`,
-    lead.term && `term: ${lead.term}`,
-    lead.landingPage && `landing: ${lead.landingPage}`,
-    lead.page && `page: ${lead.page}`,
-    lead.device && `device: ${lead.device}`,
-  ].filter(Boolean).join('; ');
+  const message = [
+    lead.flat && `Выбрана на генплане: ${lead.flat}`,
+    lead.rooms && `Интересует: ${lead.rooms}`,
+    lead.page && `Страница: ${lead.page}`,
+    lead.device && `Устройство: ${lead.device}`,
+  ].filter(Boolean).join('\n');
 
-  const params = new URLSearchParams({
-    domain,
-    name: lead.name,
-    phone: lead.phone,
-    comment,
-    action: 'question',
+  const utm = {};
+  if (lead.source && lead.source !== 'direct') { utm.utm_source = lead.source; }
+  if (lead.medium) { utm.utm_medium = lead.medium; }
+  if (lead.campaign) { utm.utm_campaign = lead.campaign; }
+  if (lead.content) { utm.utm_content = lead.content; }
+  if (lead.term) { utm.utm_term = lead.term; }
+
+  /* action 'lead' — тихая заявка без писем и без автозвонка клиенту */
+  const payload = {
+    action: 'lead',
+    name: lead.name || undefined,
+    phones: [lead.phone],
+    message: message || undefined,
+    is_allow_personal_data: 1,
+  };
+  if (domain) { payload.domain = domain; }
+  if (Object.keys(utm).length) { payload.utm = utm; }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${cleanKey(process.env.MACRO_APP_SECRET)}`,
+    },
+    body: JSON.stringify(payload),
   });
 
-  const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
-  if (auth === 'bearer') {
-    headers.Authorization = `Bearer ${secret}`;
-  } else {
-    const time = Math.floor(Date.now() / 1000);
-    params.set('time', String(time));
-    params.set('token', crypto.createHash('md5').update(`${domain}${time}${secret}`).digest('hex'));
-  }
-
-  const res = await fetch(url, { method: 'POST', headers, body: params.toString() });
+  const text = await res.text();
   if (!res.ok) {
-    const text = await res.text();
     throw new Error(`MacroCRM ${res.status}: ${text.slice(0, 300)}`);
   }
 
   let id;
   try {
-    const data = await res.json();
-    id = data && (data.id || data.request_id || (data.data && data.data.id));
-  } catch (e) { /* ответ не JSON — id узнаем после уточнения формата у администратора */ }
+    const data = JSON.parse(text);
+    if (data && data.error) { throw new Error(`MacroCRM: ${String(data.message || '').slice(0, 300)}`); }
+    id = data && data.estate && data.estate.id;
+  } catch (e) {
+    if (/^MacroCRM/.test(e.message)) { throw e; }
+  }
   return { skipped: false, id: id ? String(id) : undefined };
 }
 
