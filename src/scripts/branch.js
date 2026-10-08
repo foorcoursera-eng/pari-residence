@@ -17,6 +17,10 @@
 import { onFrame, hold, release, desktop, lowPower, onLowPower } from './ticker.js';
 import { windNow } from './blossom.js';
 import data from '../data/branch.json';
+/* 09.10.2026: ветка — стоковое видео (как бугенвиллея у ERA), renders/make-branch-video.py: «сложенный» кадр
+   (верх — цвет, низ — прозрачность), ветер в нём настоящий; свой изгиб — только от прокрутки, дрожи нет.
+   Атлас лепестков — прежний (branch.json), места срыва — по цветкам видео */
+import vdata from '../data/branch-video.json';
 
 const MOTION = document.documentElement.classList.contains('has-motion');
 const PAD = { x: .06, top: .06, bottom: .9 };                  /* холст шире ветки: запас на изгиб и падение лепестков */
@@ -35,6 +39,7 @@ uniform vec2 piv;     /* место крепления ствола в кадр�
 uniform float ang;    /* угол изгиба на кончике, рад */
 uniform float t;
 uniform float amp;    /* дрожь цветков, доля кадра */
+uniform float vid;    /* 1 — текстура из видео: верхняя половина — цвет, нижняя — прозрачность */
 void main(){
   vec2 b = (v - box.xy) / box.zw;
   vec2 q = vec2(flip.x > 0. ? b.x : 1. - b.x, flip.y > 0. ? b.y : 1. - b.y);
@@ -46,7 +51,11 @@ void main(){
                 cos(q.x * 19. - t * 1.7 + sin(q.y * 13. - t * 1.1)) + .35 * cos(q.y * 41. - t * 3.7));
   q -= n * amp * reach;
   if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) { gl_FragColor = vec4(0.); return; }
-  gl_FragColor = texture2D(tex, q);
+  if (vid > .5) {
+    float y = clamp(q.y, .002, .998) * .5;                    /* без затекания половин друг в друга на стыке */
+    float a = texture2D(tex, vec2(q.x, y + .5)).r;
+    gl_FragColor = vec4(texture2D(tex, vec2(q.x, y)).rgb * a, a);
+  } else gl_FragColor = texture2D(tex, q);
 }`;
 const VS_P = `attribute vec2 pos; attribute vec4 prm; attribute float idx;
 uniform vec2 res; varying vec4 vp; varying float vi;
@@ -111,6 +120,48 @@ if (MOTION && els.length) {
     img.onerror = fail;
     img.src = src;
   };
+  /* видео ветки: без звука, по кругу, в документ не вставляется — кадры идут в текстуру.
+     Новый кадр — по requestVideoFrameCallback (где есть), иначе — при смене currentTime */
+  let vid = null, vFresh = false, vLast = -1;
+  const onVFrame = () => { vFresh = true; if (vid && vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVFrame); };
+  const startVideo = (src) => {
+    vid = document.createElement('video');
+    vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
+    vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('disablepictureinpicture', '');
+    vid.addEventListener('loadeddata', () => {
+      if (!gl) return;
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);   /* стороны не степени двойки — без мипмапов */
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      texB = t;
+      if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVFrame);
+    }, { once: true });
+    vid.addEventListener('error', fail);
+    vid.src = src;
+    playPause();
+  };
+  /* новый кадр видео — в текстуру (один раз за кадр страницы, для всех веток сразу) */
+  const upload = () => {
+    if (!vid || !texB || vid.readyState < 2) return;
+    const fresh = vid.requestVideoFrameCallback ? vFresh : vid.currentTime !== vLast;
+    if (!fresh) return;
+    vFresh = false; vLast = vid.currentTime;
+    gl.bindTexture(gl.TEXTURE_2D, texB);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+  };
+  /* играет, только пока ветка у экрана и вкладка открыта */
+  const playPause = () => {
+    if (!vid) return;
+    if (active > 0 && !failed && !document.hidden) vid.play().catch(() => {}); else vid.pause();
+  };
+  document.addEventListener('visibilitychange', playPause);
+
   const setup = (bigW) => {
     if (gl || failed) return;
     glc = document.createElement('canvas');
@@ -125,14 +176,14 @@ if (MOTION && els.length) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     pbuf = gl.createBuffer();
     const u = (p, names) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
-    uB = { ...u(progB, ['tex', 'box', 'flip', 'px', 'piv', 'ang', 't', 'amp']), p: gl.getAttribLocation(progB, 'p') };
+    uB = { ...u(progB, ['tex', 'box', 'flip', 'px', 'piv', 'ang', 't', 'amp', 'vid']), p: gl.getAttribLocation(progB, 'p') };
     uP = { ...u(progP, ['atlas', 'slots', 'res']), pos: gl.getAttribLocation(progP, 'pos'), prm: gl.getAttribLocation(progP, 'prm'), idx: gl.getAttribLocation(progP, 'idx') };
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
-    /* текстура по размеру самой крупной ветки на экране: на телефоне 2048 не нужна */
-    texW = bigW > 900 ? 2048 : 1024;
-    texture(`/img/scenes/branch-tex-${texW}.webp`, (t) => { texB = t; });
+    /* видео по размеру самой крупной ветки на экране: на телефоне 1216 px не нужно */
+    texW = bigW > 800 ? 1216 : 768;
+    startVideo(texW > 800 ? vdata.src.desk : vdata.src.mob);
     texture('/img/scenes/petals.webp', (t) => { texP = t; });
     glc.addEventListener('webglcontextlost', fail);
   };
@@ -141,6 +192,7 @@ if (MOTION && els.length) {
   function fail() {
     if (failed) return;
     failed = true;
+    if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
     items.forEach((it) => { it.el.classList.remove('is-gl'); if (it.cv) { it.cv.remove(); it.cv = it.ctx = null; } });
     release(key);
   }
@@ -174,7 +226,7 @@ if (MOTION && els.length) {
   /* ---------- лепестки: срываются с цветков (точки из make-branch.py), падают, кувыркаются ---------- */
   const R = (a, b) => a + Math.random() * (b - a);
   const spawn = (it, midAir) => {
-    const s = data.spawn[(Math.random() * data.spawn.length) | 0];
+    const s = vdata.spawn[(Math.random() * vdata.spawn.length) | 0];
     const [fx, fy] = FLIP[it.side];
     const bx = fx > 0 ? s[0] : 1 - s[0], by = fy > 0 ? s[1] : 1 - s[1];
     const sc = it.bw / 700;                                    /* лепестки — в масштабе ветки */
@@ -217,10 +269,10 @@ if (MOTION && els.length) {
     }
     const t = (now - t0) / 1000 + it.seed;
     const [fx, fy] = FLIP[it.side];
-    /* качание: два медленных колебания + ветер прокрутки (угол пружины blossom.js); в зеркальном варианте знак угла меняется */
-    const sway = (1.1 * Math.sin(t * .97) + .55 * Math.sin(t * 1.71 + 1.3) + .25 * Math.sin(t * 3.1 + .4)) * Math.PI / 180;
-    const bend = ((it.el.__bend || 0) * .9) * Math.PI / 180;
-    const ang = (sway + bend) * fx * fy;
+    /* качание — в самом видео; от себя — только ветер прокрутки (угол пружины blossom.js), слабее прежнего;
+       в зеркальном варианте знак угла меняется */
+    const bend = ((it.el.__bend || 0) * .6) * Math.PI / 180;
+    const ang = bend * fx * fy;
     const wind = windNow();
     const n = texP ? stepPetals(it, now, dt, wind) : 0;
 
@@ -236,10 +288,11 @@ if (MOTION && els.length) {
     gl.uniform4f(uB.box, PAD.x / (1 + 2 * PAD.x), PAD.top / (1 + PAD.top + PAD.bottom), 1 / (1 + 2 * PAD.x), 1 / (1 + PAD.top + PAD.bottom));
     gl.uniform2f(uB.flip, fx, fy);
     gl.uniform2f(uB.px, it.bw, it.bh);
-    gl.uniform2f(uB.piv, data.pivot[0], data.pivot[1]);
+    gl.uniform2f(uB.piv, vdata.pivot[0], vdata.pivot[1]);
     gl.uniform1f(uB.ang, ang);
     gl.uniform1f(uB.t, t);
-    gl.uniform1f(uB.amp, .0042 + Math.min(.004, Math.abs(wind) * .006));
+    gl.uniform1f(uB.amp, 0);
+    gl.uniform1f(uB.vid, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disableVertexAttribArray(uB.p);
 
@@ -285,6 +338,7 @@ if (MOTION && els.length) {
       if (!it.petals.length && measure(it)) for (let k = 0; k < 4; k++) spawn(it, true);   /* в воздухе уже есть лепестки */
     }
     if (active > 0 && !failed) hold(key); else release(key);
+    playPause();
   }), { rootMargin: '15% 0px 15% 0px' });
   items.forEach((it) => io.observe(it.el));
 
@@ -294,6 +348,7 @@ if (MOTION && els.length) {
     if (!active || failed || !gl || !texB) return;
     acc += dt;
     if (lowPower() && (odd = !odd)) return;
+    upload();
     items.forEach((it) => { if (it.on) draw(it, now, acc); });
     acc = 0;
   });
