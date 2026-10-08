@@ -40,8 +40,13 @@ $$('[data-archi]').forEach((sec) => {
       img.style.transform = `scale(${(k / s).toFixed(4)}, ${k.toFixed(4)})`;
     }
   };
+  /* шапка: пока кадр — колонка, знак и пункты лежат на молочных полях (графитовая шапка);
+     кадр раскрылся и лёг под них — шапка белая, как над первым экраном (scripts/ui.js читает data-ui) */
+  const ui = (v) => { if (sec.dataset.ui !== v) sec.dataset.ui = v; };
   const draw = (p) => {
-    open(.75 + .25 * easeOut(clamp01((p - .08) / .5)));
+    const s = .75 + .25 * easeOut(clamp01((p - .08) / .5));
+    open(s);
+    ui(s > .9 ? 'dark' : 'light');
     frame.style.setProperty('--grad', clamp01((p - .45) / .3).toFixed(3));
     if (word) {
       const w = clamp01((p - .25) / .35);
@@ -54,6 +59,7 @@ $$('[data-archi]').forEach((sec) => {
   /* раскладки: телефон — кадр в потоке, всё видно (стили из CSS); ПК без движения — кадр открыт; ПК — сцена на скролле */
   const reset = () => {
     box = '';
+    ui('light');
     frame.style.transform = ''; frame.style.removeProperty('--grad');
     if (img) img.removeAttribute('style');
     if (word) { word.style.transform = ''; word.style.opacity = ''; }
@@ -68,7 +74,7 @@ $$('[data-archi]').forEach((sec) => {
     W = window.innerWidth; H = frame.offsetHeight || window.innerHeight; box = '';
     if (turned) reset();
     if (mode === 'mobile') { if (text) text.style.setProperty('--txt', '1'); return; }
-    if (mode === 'static') { open(1); frame.style.setProperty('--grad', '1'); if (text) text.style.setProperty('--txt', '1'); return; }
+    if (mode === 'static') { open(1); ui('dark'); frame.style.setProperty('--grad', '1'); if (text) text.style.setProperty('--txt', '1'); return; }
     if (turned) set.jump(progress(viewRect(sec), 'pin'));
     else { set.redraw(); set(progress(viewRect(sec), 'pin')); }
   });

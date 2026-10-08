@@ -12,6 +12,7 @@ import { t, href, LANGS } from '../i18n/index.js';
 interface Props { lang?: string; path?: string }
 const { lang = 'ru', path = '/' } = Astro.props;
 const u = t(lang).ui;
+const { contacts } = t(lang);
 const closeLabel = t(lang).form.close;
 /* переключатель языка ведёт на ту же страницу на другом языке; у 404 языковых версий нет — на главную */
 const langPath = path === '/404/' ? '/' : path;
@@ -61,11 +62,19 @@ const langPath = path === '/404/' ? '/' : path;
     <a class="h4 mnav_link" href="#contacts">{u.contacts}</a>
     {path !== '/' && <a class="h4 mnav_link" href={href(lang, '/')}>{u.home}</a>}
   </nav>
-  <nav class="mnav_lang l2" aria-label={u.langLabel}>
-    {LANGS.map((l) => (
-      <a href={href(l, langPath)} hreflang={t(l).ui.htmlLang} lang={t(l).ui.htmlLang} aria-current={l === lang ? 'true' : undefined} aria-label={t(l).ui.name} data-lang-link={l}>{l.toUpperCase()}</a>
-    ))}
-  </nav>
+  <!-- позвонить и написать — прямо из меню, не листая до подвала (данные те же, что в подвале) -->
+  <div class="mnav_foot">
+    <div class="mnav_contact">
+      <a class="h5 mnav_phone" href={`tel:${contacts.tel}`}>{contacts.phone}</a>
+      <p class="l1 reg mnav_hours">{contacts.hours}</p>
+      <a class="pill l2 mnav_tg" href={contacts.telegram} target="_blank" rel="noopener">Telegram</a>
+    </div>
+    <nav class="mnav_lang l2" aria-label={u.langLabel}>
+      {LANGS.map((l) => (
+        <a href={href(l, langPath)} hreflang={t(l).ui.htmlLang} lang={t(l).ui.htmlLang} aria-current={l === lang ? 'true' : undefined} aria-label={t(l).ui.name} data-lang-link={l}>{l.toUpperCase()}</a>
+      ))}
+    </nav>
+  </div>
 </div>
 
 <style>
@@ -113,6 +122,13 @@ const langPath = path === '/404/' ? '/' : path;
   .mnav.is-open .mnav_link:nth-child(2){transition-delay:.05s}
   .mnav.is-open .mnav_link:nth-child(3){transition-delay:.1s}
   .mnav.is-open .mnav_link:nth-child(4){transition-delay:.15s}
+  .mnav_foot{display:flex;flex-direction:column;gap:calc(32rem/var(--s));margin-top:calc(40rem/var(--s));opacity:0;transition:opacity var(--dur-l) var(--ease-out)}
+  .mnav.is-open .mnav_foot{opacity:1;transition-delay:.2s}
+  .mnav_contact{display:flex;flex-direction:column;align-items:flex-start;gap:calc(8rem/var(--s));padding-top:calc(24rem/var(--s));border-top:1px solid var(--c-line)}
+  .mnav_phone{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+  .mnav_hours{opacity:.6}
+  .mnav_tg{margin-top:calc(8rem/var(--s))}
+  .mnav_tg:hover{background:var(--base-0);border-color:var(--base-0);color:var(--dark)}
   .mnav_lang{display:flex;gap:8px}
   .mnav_lang a{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;border:1px solid var(--c-line);border-radius:999px;opacity:.6}
   .mnav_lang a[aria-current]{opacity:1;border-color:currentColor}
