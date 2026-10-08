@@ -184,13 +184,13 @@ themeBtns.forEach((btn) => {
    рамка-арабеска: пока страница движется — те же скорости и направление; после
    остановки рамка упруго доходит до ближайшего положения, кратного 180°, где она
    совпадает с утверждённым знаком (рамка симметрична относительно центра).
-   В покое кадры не нужны: пока рамка не дошла, она сама просит следующий кадр. */
+   В покое кадры не нужны: пока рамка не дошла, она сама просит следующий кадр.
+   С 08.10.2026 и на телефоне: там в шапке тот же медальон (как у ERA). */
 let lastScrollT = -1e9;
 if (MOTION) window.addEventListener('scroll', () => { lastScrollT = performance.now(); }, { passive: true });
 if (MOTION && ring) {
   let angle = 0, vel = 0, target = null, shown = '';
   onFrame('write', (now, dt) => {
-    if (!desktop()) { if (shown) { ring.style.transform = shown = ''; angle = 0; vel = 0; target = null; } return; }
     if (now - lastScrollT < 180) {
       target = null;
       const boost = Math.max(-450, Math.min(450, scrollVelocity * 26));

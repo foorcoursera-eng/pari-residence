@@ -247,6 +247,11 @@ const pins = [
     /* на планшете размеры в vw растут вместе с шириной: кнопка и отступы под ней — с потолком,
        иначе на 768–991 круг ложился на слоган и «Днём / Вечером» */
     .btn-circle{width:clamp(150px,calc(160rem/var(--s)),196px);height:clamp(150px,calc(160rem/var(--s)),196px)}
+    /* на телефоне кнопка ложится на витрины первого этажа (у ERA — на спокойную воду бассейна):
+       мягкая тень под кругом и круг поярче, чтобы «Выбрать квартиру» читалась как кнопка (08.10.2026) */
+    .btn-circle::before{content:'';position:absolute;inset:-14%;border-radius:50%;pointer-events:none;
+      background:radial-gradient(closest-side,rgba(20,17,13,.42),rgba(20,17,13,.26) 62%,rgba(20,17,13,0))}
+    .btn-circle_bg circle:last-child{stroke:rgba(255,255,255,.42)}
     .hero-s_b_gap{height:min(calc(80rem/var(--s)),80px)}
     .hero-w_note{right:calc(24rem/var(--s))}
   }

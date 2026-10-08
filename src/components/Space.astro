@@ -82,6 +82,9 @@ import BtnCircle from './BtnCircle.astro';
     .space_terrace{width:calc(200rem/var(--s));right:calc(-24rem/var(--s))}
     .space_text{margin-top:calc(24rem/var(--s))}
     .space_statement,.space_p,.space_note,.space_btn{grid-column:1 / 5;grid-row:auto;margin-top:0}
+    /* кнопка — по центру между текстом и слайдером и крупнее, как у ERA: прижатая влево, она висела в пустоте */
+    .space_btn{display:flex;justify-content:center;margin-top:calc(40rem/var(--s))}
+    .space_btn :global(.btn-circle.is-m){width:calc(172rem/var(--s));height:calc(172rem/var(--s))}
     .space_slider{margin-left:0;margin-top:calc(64rem/var(--s))}
   }
 </style>

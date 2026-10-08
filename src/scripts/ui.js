@@ -43,7 +43,17 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const mob = matchMedia('(max-width: 991px)');
   const scenes = $$('[data-ui], [data-ui-m], [data-hero]');
   const Y = 70;
-  let light = null, away = false, lastY = window.scrollY;
+  let light = null, away = false, lastY = window.scrollY, fadeBg = '';
+  const bgs = new WeakMap();                                         /* цвет фона сцены: тема не меняется — меряем один раз */
+  const clear = (c) => /^rgba\(.*,\s*0\)$|transparent/.test(c);
+  const sceneBg = (el) => {
+    if (!bgs.has(el)) {
+      let c = getComputedStyle(el).backgroundColor;
+      if (clear(c)) c = el.classList.contains('arch') ? '' : getComputedStyle(document.body).backgroundColor;
+      bgs.set(el, clear(c) ? '' : c);
+    }
+    return bgs.get(el);
+  };
   onFrame('read', () => {
     let hit = null, ui = 'dark';
     const y = window.scrollY + Y;
@@ -55,6 +65,15 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
     }
     const on = !!hit && !hit.hasAttribute('data-hero') && ui === 'light';
     if (on !== light) root.classList.toggle('is-light-ui', light = on);
+    /* телефон: под шапкой над светлой сценой — растворение её цветом (Header.astro, .header-fade);
+       сцена без своего фона (каталог, планировка) — цветом страницы; у арок растворения нет —
+       под их краями фото */
+    const bg = on && mob.matches ? sceneBg(hit) : '';
+    if (bg !== fadeBg) {
+      if (bg) root.style.setProperty('--hdr-bg', bg);
+      if (!bg !== !fadeBg) root.classList.toggle('is-hdr-fade', !!bg);
+      fadeBg = bg;
+    }
     /* телефон: шапка прячется при прокрутке вниз, возвращается при прокрутке вверх и у самого верха */
     if (mob.matches) {
       const sy = window.scrollY, d = sy - lastY;
