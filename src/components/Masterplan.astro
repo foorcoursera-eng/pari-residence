@@ -50,6 +50,8 @@ const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991
     </div>
   </div>
   <div class="masterplan_cursor l1" data-drag-cursor aria-hidden="true"><span>{masterplan.drag}</span></div>
+  <!-- рамка-переход к следующей сцене (ERA .loc-w_decor): полоса её цвета со скошенными плечами -->
+  <div class="masterplan_decor" aria-hidden="true"></div>
 </section>
 
 <style>
@@ -69,6 +71,9 @@ const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991
   /* сцена далеко от экрана — ленты стоят (scripts/masterplan.js), кадры не тратятся */
   .masterplan:not(.is-near) .masterplan_clouds_track{animation-play-state:paused}
   @keyframes clouds-drift{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  /* ERA .loc-w_decor: высота = поле контейнера (48 px макета), верх уже на поле с каждой стороны — плечи 45° */
+  .masterplan_decor{--o:calc(48rem/var(--s));position:absolute;left:0;right:0;bottom:-1px;height:calc(var(--o) + 1px);z-index:3;pointer-events:none;
+    background:var(--brand);clip-path:polygon(var(--o) 0,calc(100% - var(--o)) 0,100% 100%,0 100%)}
   /* переход от светлой сцены выше: мягкая дымка цвета страницы, без края */
   .masterplan_haze{position:absolute;left:0;right:0;top:0;height:22%;pointer-events:none;z-index:3;background:linear-gradient(rgba(249,248,246,1),rgba(249,248,246,.55) 45%,rgba(249,248,246,0))}
   .masterplan_grad{position:absolute;left:0;right:0;bottom:0;height:50%;pointer-events:none;z-index:1;
@@ -88,6 +93,7 @@ const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991
     .masterplan_cursor{display:none}
     .masterplan_clouds img{height:calc(190rem/var(--s))}
     .masterplan_clouds.is-a img{height:calc(240rem/var(--s))}
+    .masterplan_decor{--o:calc(24rem/var(--s))}
   }
   @media (hover:none){.masterplan_cursor{display:none}}
 </style>

@@ -3,7 +3,7 @@
    (их функции animateTextH / animateTextA / animateTextP / animateCtn /
    animateLine / animateSlide, параметры сняты из публичного скрипта ERA):
      h     заголовки по буквам: opacity 0→1, yPercent 50→0, rotateY 90→0,
-           1.2 с, буквы через .05 с (у длинных заголовков шаг меньше: вся волна ≤ .6 с)
+           1.2 с, буквы через .05 с (вся волна ≤ 2,2 с — только у очень длинных фраз шаг меньше)
      a     каллиграфия по буквам: opacity 0→1, rotateX 90→0, x 10rem→0,
            ось — низ буквы, буквы через .1 с
      p     абзацы построчно из-под маски: yPercent 110→0, строки через .1 с
@@ -29,7 +29,10 @@ import { onFrame, wake, desktop } from './ticker.js';
 const root = document.documentElement;
 const MOTION = root.classList.contains('has-motion');
 const DUR_L = 1.2, STEP = .1, DELAY = .3;
-const WAVE = .6;                                                   /* вся волна букв заголовка не дольше, с */
+/* волна букв: шаг ERA (.05 с на букву заголовка, .1 — каллиграфии) без сжатия — слово раскрывается
+   слева направо, как у ERA; потолок 2,2 с только для очень длинных фраз (09.10: было .6 с — заголовок
+   вспыхивал почти разом, владелец: «у ERA заголовки плавно раскрываются, у нас нет») */
+const WAVE = 2.2;
 const OUT = [.25, 1, .5, 1];
 const INOUT = [.75, 0, .25, 1];
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -171,7 +174,7 @@ const run = {
   },
   a(el, delay) {
     const chars = splitChars(el);
-    const tw = tween(chars, delay, charStep(chars.length, STEP * .6), FX.a);
+    const tw = tween(chars, delay, charStep(chars.length, STEP), FX.a);
     tw.done.then(() => clear(chars));
     return tw.done;
   },

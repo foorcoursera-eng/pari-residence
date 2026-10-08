@@ -33,13 +33,15 @@ $$('[data-archi]').forEach((sec) => {
   const text = $('[data-archi-text]', sec);
   const fls = $$('[data-archi-fl]', sec).map((el) => ({ el, side: el.dataset.archiFl, fl: $('[data-flower]', el), w: 0 }));
   const IW = +(img?.getAttribute('width') || 1920), IH = +(img?.getAttribute('height') || 1080);
-  let W = 0, H = 0, mode = null, geoV = -1, warm = false, lastClip = '', lastImg = '';
+  let W = 0, H = 0, mode = null, geoV = -1, warm = false, lastClip = '', lastImg = '', panMax = 0;
 
-  /* картинка — cover-размер полного кадра со сдвигом как у object-position 50% 30% (раз на размер окна) */
+  /* картинка — cover-размер полного кадра, прижата к верху (крыша — в окнах и под словом); запас по высоте —
+     путь проезда фасада вниз (раз на размер окна) */
   const fit = () => {
     if (!img) return;
     const c = Math.max(W / IW, H / IH), bw = c * IW, bh = c * IH;
-    Object.assign(img.style, { width: `${f1(bw)}px`, height: `${f1(bh)}px`, left: `${f1((W - bw) / 2)}px`, top: `${f1(.3 * (H - bh))}px` });
+    panMax = Math.max(0, bh - H);
+    Object.assign(img.style, { width: `${f1(bw)}px`, height: `${f1(bh)}px`, left: `${f1((W - bw) / 2)}px`, top: '0px' });
   };
   /* ветки: точка крепления — центр масштаба (правая — правый верх, левая — левый низ); ширина — для сдвига на ±50 % */
   const measure = () => fls.forEach((F) => {
@@ -64,29 +66,27 @@ $$('[data-archi]').forEach((sec) => {
     } else clip('none');
     frame.style.transform = `scale(${(.75 + .25 * z).toFixed(4)})`;
     ui(z > .9 ? 'dark' : 'light');
+    /* ветки (09.10, по просьбе владельца — «как у ERA: цветы стоят, потом плавно уходят за кадр»):
+       пока окна сходятся — на месте; на росте проёма обе уходят в стороны (±60 % своей ширины), крупнеют ×1,84
+       и гаснут к концу роста — над раскрытым фасадом веток нет */
+    fls.forEach((F) => {
+      const dir = F.side === 'l' ? -1 : 1;
+      F.el.style.transform = `translate3d(${f1(dir * .6 * F.w * z)}px, 0, 0) scale(${(1 + .84 * z).toFixed(4)})`;
+      F.el.style.opacity = String(1 - ph(p, .34, .5));
+    });
+    /* фасад после раскрытия проезжает сверху до самого низа (ERA archBg): слово «Архитектура» — над крышей,
+       уезжает вверх вместе с ней; текст появляется к концу проезда */
+    const pan = ease(ph(p, .5, .96)) * panMax;
     if (img) {
-      const t = `translate3d(0, ${(ph(p, .55, 1) * 5).toFixed(2)}%, 0)`;
+      const t = `translate3d(0, ${f1(-pan)}px, 0)`;
       if (t !== lastImg) { img.style.transform = t; lastImg = t; }
     }
-    fls.forEach((F) => {
-      if (F.side === 'l') {
-        /* левая — как у ERA: −50 % своей ширины и ×1,84, затем гаснет (слева внизу дальше текст) */
-        F.el.style.transform = `translate3d(${f1(-.5 * F.w * z)}px, 0, 0) scale(${(1 + .84 * z).toFixed(4)})`;
-        F.el.style.opacity = String(1 - ph(p, .42, .56));
-      } else {
-        /* правая остаётся над раскрытым кадром (утверждённый вид): во время роста проёма
-           отходит вправо и чуть крупнеет, к концу возвращается на место */
-        const k = Math.sin(Math.PI * z);
-        F.el.style.transform = `translate3d(${f1(.3 * F.w * k)}px, 0, 0) scale(${(1 + .25 * k).toFixed(4)})`;
-      }
-    });
-    frame.style.setProperty('--grad', ph(p, .6, .85).toFixed(3));
+    frame.style.setProperty('--grad', ph(p, .7, .9).toFixed(3));
     if (word) {
-      const w = ph(p, .62, .85);
-      word.style.transform = `translate3d(0, ${(-w * 30).toFixed(1)}vh, 0)`;
-      word.style.opacity = String(1 - w);
+      word.style.transform = `translate3d(0, ${f1(-pan)}px, 0)`;
+      word.style.opacity = String(1 - ph(p, .62, .8));
     }
-    if (text) text.style.setProperty('--txt', ph(p, .78, .98).toFixed(3));
+    if (text) text.style.setProperty('--txt', ph(p, .8, .97).toFixed(3));
   };
   const set = smooth((p) => { if (mode === 'scroll') draw(p); }, .35);
 
