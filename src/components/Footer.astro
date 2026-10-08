@@ -3,7 +3,9 @@
    внизу слева бренд и юридическая строка, справа внешние ссылки; «To top» слева.
    Фон — буквенный паттерн PARI (гайдбук §7.1: «digital-фоны»). С 08.10.2026 (выбор владельца) —
    золотые буквы на молочном, как на листе паттернов; к центру и к нижней строке узор сходит на нет,
-   чтобы телефон, адрес и ссылки читались. Знак на светлом — золотой (гайдбук 2.5). */
+   чтобы телефон, адрес и ссылки читались. Знак на светлом — золотой (гайдбук 2.5).
+   С 09.10.2026 узор — бесшовная векторная плитка из надписи логотипа (renders/make-pattern.py): раньше кусок
+   листа паттернов повторялся с разрывами слов на стыках («RiPA»), теперь в каждом ряду только целые «PARi». */
 import parts from '../data/logo-parts.json';
 import { t as tr, href } from '../i18n/index.js';
 import { pageExists } from '../data/pages.js';
@@ -43,9 +45,10 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
 <style>
   .footer{min-height:100vh;position:relative;overflow:clip}
   .footer_pattern{
-    /* паттерн уже сведён на молочный фон подвала (renders/make-brand.py): без альфы в 3 раза легче исходника */
+    /* плитка — ровно одно слово с просветом и два ряда (renders/make-pattern.py): стыков не видно;
+       слово ≈ 200 из 1600 ширины экрана (как на прежнем узоре), по центру экрана — целое слово */
     position:absolute;inset:0;pointer-events:none;
-    background:50% 0 / max(900px,calc(1100rem/var(--s))) auto repeat;
+    background:50% 0 / calc(220rem/var(--s)) auto repeat;
     /* без узора: окно вокруг знака, телефона и адреса (верхняя часть подвала), полоса под шапкой
        и полоса нижней строки; в полную силу узор — по бокам и в пустой середине */
     --m-win:radial-gradient(40% 30% at 50% 28%,transparent 0,transparent 70%,#000 100%);
@@ -55,12 +58,12 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
   }
   @media (max-width:991px){
     .footer_pattern{
-      background-size:calc(560rem/var(--s)) auto;   /* на телефоне буквы мельче — как на листе паттернов */
+      background-size:calc(110rem/var(--s)) auto;   /* на телефоне слово ≈ четверть ширины экрана */
       --m-win:radial-gradient(60% 22% at 50% 24%,transparent 0,transparent 70%,#000 100%);
       --m-band:linear-gradient(transparent 0,#000 10%,#000 56%,transparent 68%);
     }
   }
-  .footer.is-near .footer_pattern{background-image:url(/img/brand/letter-pattern-light-1400.webp)}   /* класс ставит scripts/ui.js */
+  .footer.is-near .footer_pattern{background-image:url(/img/brand/pari-pattern.svg)}   /* класс ставит scripts/ui.js */
   .footer_in{position:relative;z-index:1}
   .footer_in{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:calc(120rem/var(--s)) calc(48rem/var(--s))}
   .footer_symbol{width:calc(56rem/var(--s));margin-bottom:calc(32rem/var(--s));color:var(--gold)}
