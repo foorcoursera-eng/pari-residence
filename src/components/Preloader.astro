@@ -35,21 +35,24 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
   .preloader.is-js{animation:none}
   @keyframes preFailsafe{to{opacity:0;visibility:hidden}}
   .pre-skip .preloader{display:none}
-  /* «Окно» (08.10.2026, по ERA): рамка с первого кадра — окно, в нём уже виден первый экран
-     (фото квартала медленно отъезжает); по готовности окно раскрывается на весь экран */
+  /* «Окно» как арка ERA (09.10.2026, по просьбе владельца — «плавно раскрывается, а не стоит ромбик»):
+     пока идёт загрузка, окна нет — сплошное золото, рамка прорисовывается; по готовности окно-рамка
+     поднимается из-под нижнего края в нарисованную рамку, затем «ныряет» — растёт на весь экран.
+     Вырез — маска с рамкой: ширина --hole, верх --hy (задаёт скрипт ниже, до первого кадра — под экраном) */
   .preloader.is-js{
-    --hole:var(--win);
-    -webkit-mask:linear-gradient(#000 0 0),var(--frame) 50% 50% / var(--hole) auto no-repeat;-webkit-mask-composite:xor;
-    mask:linear-gradient(#000 0 0),var(--frame) 50% 50% / var(--hole) auto no-repeat;mask-composite:exclude;
+    --hole:var(--win);--hy:120vh;
+    -webkit-mask:linear-gradient(#000 0 0),var(--frame) 50% var(--hy) / var(--hole) auto no-repeat;-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0),var(--frame) 50% var(--hy) / var(--hole) auto no-repeat;mask-composite:exclude;
   }
-  .preloader.is-opening{transition:--hole 1s cubic-bezier(.76,0,.24,1);pointer-events:none}
+  .preloader.is-opening{pointer-events:none}
   .preloader.is-done{display:none}
-  .preloader_ctn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:0 3vw;transition:opacity .4s cubic-bezier(.25,1,.5,1)}
-  .preloader.is-opening .preloader_ctn{opacity:0}
+  .preloader_ctn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:0 3vw}
+  .preloader_t,.preloader_b{transition:opacity .5s cubic-bezier(.25,1,.5,1)}
+  .preloader.is-opening .preloader_t,.preloader.is-opening .preloader_b{opacity:0}
   .preloader_t{display:flex;justify-content:center;padding-top:3vw}
   .preloader_logo{width:max(96px,8vw);aspect-ratio:408.48 / 160.81}
   .preloader_logo svg,.preloader_frame svg{display:block;width:100%;height:100%;overflow:visible}
-  .preloader_frame{position:absolute;left:50%;top:50%;width:var(--win);transform:translate(-50%,-50%)}
+  .preloader_frame{position:absolute;left:50%;top:50%;width:var(--win);transform:translate(-50%,-50%);will-change:transform,opacity}
   .preloader_frame path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
   .preloader_frame_base{opacity:.14;animation:preBreath 2.4s ease-in-out infinite}
   .preloader_frame_draw{stroke-width:1.4;stroke-dasharray:1 1;stroke-dashoffset:1}   /* белая, как знак: золото на золоте не видно */
@@ -58,6 +61,7 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
   .preloader_mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%) rotate(-8deg);white-space:nowrap;pointer-events:none;
     font-family:'Pinyon Script',cursive;font-size:22vw;line-height:1;color:#fff;opacity:0;transition:opacity .8s ease-out}
   .preloader.is-font .preloader_mark{opacity:.12}
+  .preloader.is-diving .preloader_mark{opacity:0}
   .preloader_b{display:flex;align-items:center;gap:max(12px,1vw);padding-bottom:3vw;font:600 12px/1.33 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.2em;text-transform:uppercase}
   .preloader_progress{flex:1;height:1px;background:rgba(255,255,255,.16);overflow:hidden}
   .preloader_progress_bar{width:100%;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
@@ -120,38 +124,70 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
     var draw = el.querySelector('[data-preloader-draw]');
     var frame = el.querySelector('[data-preloader-frame]');
 
-    /* фото первого экрана в окне: в центре кадра небо, дома ниже — точку F (доля высоты экрана,
-       где корпуса) переносим в центр окна; пока идёт загрузка, фото медленно отъезжает (1.3 → 1.18),
-       при раскрытии вместе с окном приходит на место (сдвиг 0, масштаб 1) — первый экран встаёт без скачка */
-    var Z0 = 1.3, Z1 = 1.18, F = .64, zoom = null, dy = 0;
+    /* кривые ERA (CustomEase): InOut .75,0,.25,1 — подъём окна и приближение кадра; diveIn .6,0,0,1 — «нырок» */
+    var bez = function (x1, y1, x2, y2) {
+      var f = function (t, a, b) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; };
+      return function (x) {
+        if (x <= 0) return 0; if (x >= 1) return 1;
+        var lo = 0, hi = 1, t = x;
+        for (var i = 0; i < 22; i++) { t = (lo + hi) / 2; if (f(t, x1, x2) < x) lo = t; else hi = t; }
+        return f(t, y1, y2);
+      };
+    };
+    var IO = bez(.75, 0, .25, 1), DIVE = bez(.6, 0, 0, 1);
+    /* первый экран под заставкой (ERA heroImg): на ПК чуть меньше (0,75, от верха), на телефоне крупнее (1,15);
+       во время «нырка» приходит к 1 — сайт словно приближается навстречу окну */
+    var HS = window.innerWidth >= 992 ? .75 : 1.15, zoom = null;
     var watchZoom = function () {
       if (zoom || !MOTION) return;
       zoom = document.querySelector('.hero-w_bg_master');
-      if (zoom) {
-        dy = (.5 - F) * window.innerHeight;
-        zoom.style.transformOrigin = '50% ' + (F * window.innerHeight).toFixed(0) + 'px'; zoom.style.willChange = 'transform';
-      }
+      if (zoom) { zoom.style.transformOrigin = '50% 0'; zoom.style.willChange = 'transform'; zoom.style.transform = 'scale(' + HS + ')'; }
     };
 
-    /* раскрытие окном рамки (CSS-переход --hole); без поддержки @property окно откроется сразу */
     var closed = false;
     var finish = function () {
       if (closed) return; closed = true; el.classList.add('is-done'); el.setAttribute('aria-hidden', 'true');
-      if (zoom) { zoom.style.transform = ''; zoom.style.transition = ''; zoom.style.transformOrigin = ''; zoom.style.willChange = ''; }
+      if (zoom) { zoom.style.transform = ''; zoom.style.transformOrigin = ''; zoom.style.willChange = ''; }
       try { performance.mark('pari:preloader-done'); } catch (e) { /* старый браузер */ }
     };
+    /* раскрытие (как ERA animatePreloaederIntro, «Out»):
+       1) подъём 1,3 с (InOut): окно-рамка выходит из-под нижнего края в нарисованную рамку, растёт ×1,5
+          (ERA: арка 24 → 36vw, 104vh → 15vh); рамка в центре растёт так же — к концу они совпадают;
+       2) «нырок» 2,2 с (diveIn), с 85 % подъёма: окно с белой рамкой растёт до размеров экрана, рамка гаснет,
+          кадр под ним 0,75 → 1 за 1,5 с (InOut). Покадрово — маску задают --hole и --hy */
     var open = function () {
       reveal();
       if (!MOTION) { finish(); return; }
-      var start = frame ? frame.getBoundingClientRect().width : 0;
-      var end = Math.hypot(window.innerWidth, window.innerHeight) * 2.1;
-      el.style.setProperty('--hole', start.toFixed(1) + 'px');
+      watchZoom();
+      var W = window.innerWidth, H = window.innerHeight;
+      var fr = frame ? frame.getBoundingClientRect() : { width: W * .16, height: W * .16 };
+      var win = fr.width || W * .16, ar = fr.width ? fr.height / fr.width : 1;
+      var w1 = win * 1.5, w0 = win, end = Math.hypot(W, H) * 2.2;
+      var TB = 1300, TC = 2200, CS = TB * .85, T = CS + TC, diving = false, t0 = 0;
       el.classList.add('is-opening');
-      el.getBoundingClientRect();                                    /* начальный размер окна применён — переход пойдёт от него */
-      el.style.setProperty('--hole', end.toFixed(1) + 'px');
-      if (zoom) { zoom.style.transition = 'transform 1s cubic-bezier(.76,0,.24,1)'; zoom.style.transform = 'translateY(0px) scale(1)'; }
-      el.addEventListener('transitionend', function (e) { if (e.target === el) finish(); });
-      setTimeout(finish, 1300);                                      /* transitionend может не прийти (вкладка скрыта, нет @property) */
+      var step = function (now) {
+        if (closed) return;
+        if (!t0) t0 = now;
+        var t = now - t0;
+        var b = IO(Math.min(1, t / TB));
+        var c = t < CS ? 0 : DIVE(Math.min(1, (t - CS) / TC));
+        var hw = c > 0 ? w1 + (end - w1) * c : w0 + (w1 - w0) * b;
+        var hh = hw * ar;
+        var cy = c > 0 ? H / 2 : (H + hh / 2 + 16) + (H / 2 - (H + hh / 2 + 16)) * b;
+        el.style.setProperty('--hole', hw.toFixed(1) + 'px');
+        el.style.setProperty('--hy', (cy - hh / 2).toFixed(1) + 'px');
+        if (frame) {
+          var ow = c > 0 ? hw : win + (w1 - win) * b;
+          frame.style.transform = 'translate(-50%,-50%) scale(' + (ow / win).toFixed(4) + ')';
+          frame.style.opacity = String(Math.max(0, 1 - c * 2.5));
+        }
+        if (c > 0 && !diving) { diving = true; el.classList.add('is-diving'); }
+        if (zoom) zoom.style.transform = 'scale(' + (HS + (1 - HS) * IO(Math.max(0, Math.min(1, (t - CS) / 1500)))).toFixed(4) + ')';
+        if (t >= T) { finish(); return; }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      setTimeout(finish, T + 600);                                   /* кадры не шли (вкладка скрыта) — заставка всё равно уходит */
     };
 
     /* этапы и их вес: шрифты и фото первого экрана */
@@ -199,7 +235,6 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
         var dt = Math.min(.1, (now - last) / 1000); last = now;
         watchHero();
         watchZoom();
-        if (zoom) zoom.style.transform = 'translateY(' + dy.toFixed(1) + 'px) scale(' + (Z0 + (Z1 - Z0) * Math.min(1, (now - t0) / CAP)).toFixed(4) + ')';
         var cap;
         if (ready && now - t0 > MIN) cap = 1;
         else {
