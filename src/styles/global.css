@@ -162,6 +162,17 @@ h1,h2,h3,h4,h5,h6,p{margin:0;font-weight:400}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+/* ---------- переход между страницами (ERA: Barba — старая страница гаснет за .8 с, новая проявляется) ----------
+   Средствами браузера, без скриптов: переходы между документами одного сайта (Chrome/Edge 126+, Safari 18.2+;
+   остальные открывают страницу как обычно). Кривые ERA: уход In, появление Out. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:vt-out .45s var(--ease-in) both}
+  ::view-transition-new(root){animation:vt-in .7s var(--ease-out) .2s both}
+}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}
+
 /* ==========================================================================
    Сцены главной по раскладке era-residence.com
    ========================================================================== */

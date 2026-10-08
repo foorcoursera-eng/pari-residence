@@ -1,82 +1,126 @@
 /* ==========================================================================
-   PARI Residence — «Архитектура»: кадр раскрывается из колонки на весь экран (компонент Architecture).
+   PARI Residence — «Архитектура» (компонент Architecture), как ERA arch-scroll-area.
+   Прогресс сцены p (0…1, пока сцена закреплена):
+     0–.16   два окна в молочном поле выравниваются: левое поднимается, правое опускается;
+     .16–.22 зазор между окнами закрывается — одна картинка;
+     .22–.5  проём растёт ×1,84 от центра экрана до размеров экрана, кадр под ним 0,75 → 1
+             (кривая ERA InOut .75,0,.25,1); ветки уходят в стороны и укрупняются ×1,84;
+     .62–.85 слово уходит вверх и гаснет, под текстом проступает тень;
+     .78–.98 появляется текст; после .55 фасад медленно опускается (ERA archBg yPercent).
+   Окна — clip-path: path() на обёртке в пикселях экрана (два прямоугольника одним путём).
    ========================================================================== */
+import { cubicBezier } from 'motion';
 import { onFrame, progress, desktop, docRect, viewRect } from './ticker.js';
 import { smooth } from './smooth.js';
 
 const MOTION = document.documentElement.classList.contains('has-motion');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const ph = (p, a, b) => clamp01((p - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const inOut = cubicBezier(.75, 0, .25, 1);          /* ERA 'InOut' */
+const ease = cubicBezier(.25, .1, .25, 1);          /* ERA 'Ease' */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const f1 = (v) => v.toFixed(1);
+const box = (x1, y1, x2, y2) => `M${f1(x1)} ${f1(y1)}H${f1(x2)}V${f1(y2)}H${f1(x1)}Z`;
 
-/* ---------- «Архитектура»: кадр раскрывается из колонки на весь экран ---------- */
 $$('[data-archi]').forEach((sec) => {
+  const win = $('[data-archi-win]', sec);
   const frame = $('[data-archi-frame]', sec);
+  if (!win || !frame) return;
+  const img = $('[data-archi-img]', frame);
   const word = $('[data-archi-word]', sec);
   const text = $('[data-archi-text]', sec);
-  if (!frame) return;
-  const img = $('[data-archi-img]', frame);
-  /* Кадр всегда во всю ширину, «узкая колонка» — это scaleX кадра, а картинка внутри
-     получает обратный масштаб по X и общий масштаб k: на экране то же, что раньше давала
-     анимация width (cover-кадр шириной 75→100vw), но без раскладки и перерисовки на каждом кадре. */
+  const fls = $$('[data-archi-fl]', sec).map((el) => ({ el, side: el.dataset.archiFl, fl: $('[data-flower]', el), w: 0 }));
   const IW = +(img?.getAttribute('width') || 1920), IH = +(img?.getAttribute('height') || 1080);
-  const cover = (w, h) => Math.max(w / IW, h / IH);
-  let W = 0, H = 0, box = '', mode = null, geoV = -1;
-  /* картинка — в полный cover-размер кадра шириной 100vw (не обрезается своей рамкой),
-     со сдвигом как у object-position 50% 30%; масштаб — вокруг той же точки 50% 30% */
+  let W = 0, H = 0, mode = null, geoV = -1, warm = false, lastClip = '', lastImg = '';
+
+  /* картинка — cover-размер полного кадра со сдвигом как у object-position 50% 30% (раз на размер окна) */
   const fit = () => {
-    const c = cover(W, H), bw = c * IW, bh = c * IH;
-    const key = `${bw.toFixed(1)}x${bh.toFixed(1)}`;
-    if (key === box) return;
-    box = key;
-    Object.assign(img.style, { width: `${bw.toFixed(1)}px`, height: `${bh.toFixed(1)}px`, left: `${((W - bw) / 2).toFixed(1)}px`, top: `${(.3 * (H - bh)).toFixed(1)}px` });
+    if (!img) return;
+    const c = Math.max(W / IW, H / IH), bw = c * IW, bh = c * IH;
+    Object.assign(img.style, { width: `${f1(bw)}px`, height: `${f1(bh)}px`, left: `${f1((W - bw) / 2)}px`, top: `${f1(.3 * (H - bh))}px` });
   };
-  const open = (s) => {
-    frame.style.transform = `translateX(-50%) scaleX(${s.toFixed(4)})`;
-    if (img) {
-      fit();
-      const k = cover(s * W, H) / cover(W, H);
-      img.style.transform = `scale(${(k / s).toFixed(4)}, ${k.toFixed(4)})`;
-    }
-  };
-  /* шапка: пока кадр — колонка, знак и пункты лежат на молочных полях (графитовая шапка);
-     кадр раскрылся и лёг под них — шапка белая, как над первым экраном (scripts/ui.js читает data-ui) */
+  /* ветки: точка крепления — центр масштаба (правая — правый верх, левая — левый низ); ширина — для сдвига на ±50 % */
+  const measure = () => fls.forEach((F) => {
+    if (!F.fl) return;
+    const x = F.fl.offsetLeft, y = F.fl.offsetTop, w = F.fl.offsetWidth, h = F.fl.offsetHeight;
+    F.w = w;
+    F.el.style.transformOrigin = F.side === 'l' ? `${x}px ${y + h}px` : `${x + w}px ${y}px`;
+  });
+  const clip = (v) => { if (v !== lastClip) { win.style.clipPath = v; lastClip = v; } };
   const ui = (v) => { if (sec.dataset.ui !== v) sec.dataset.ui = v; };
+
   const draw = (p) => {
-    const s = .75 + .25 * easeOut(clamp01((p - .08) / .5));
-    open(s);
-    ui(s > .9 ? 'dark' : 'light');
-    frame.style.setProperty('--grad', clamp01((p - .45) / .3).toFixed(3));
+    const a = ease(ph(p, 0, .16)), m = ease(ph(p, .16, .22)), z = inOut(ph(p, .22, .5));
+    /* окна ERA: ширина 27,2 % экрана, зазор 1,1 %, высота 63 %; левое 36,1 % → 18,5 %, правое 0,9 % → 18,5 % сверху */
+    const cw = .272 * W, g = .011 * W, x0 = (W - 2 * cw - g) / 2, x3 = x0 + 2 * cw + g, h = .63 * H, yA = .185 * H;
+    if (z <= 0 && m < 1) {
+      const yL = lerp(.361 * H, yA, a), yR = lerp(.009 * H, yA, a);
+      clip(`path('${box(x0, yL, x0 + cw + m * g / 2, yL + h)}${box(x0 + cw + g - m * g / 2, yR, x3, yR + h)}')`);
+    } else if (z < 1) {
+      const k = 1 + .84 * z, cx = W / 2, cy = H / 2;
+      clip(`path('${box(Math.max(-2, cx + (x0 - cx) * k), Math.max(-2, cy + (yA - cy) * k), Math.min(W + 2, cx + (x3 - cx) * k), Math.min(H + 2, cy + (yA + h - cy) * k))}')`);
+    } else clip('none');
+    frame.style.transform = `scale(${(.75 + .25 * z).toFixed(4)})`;
+    ui(z > .9 ? 'dark' : 'light');
+    if (img) {
+      const t = `translate3d(0, ${(ph(p, .55, 1) * 5).toFixed(2)}%, 0)`;
+      if (t !== lastImg) { img.style.transform = t; lastImg = t; }
+    }
+    fls.forEach((F) => {
+      if (F.side === 'l') {
+        /* левая — как у ERA: −50 % своей ширины и ×1,84, затем гаснет (слева внизу дальше текст) */
+        F.el.style.transform = `translate3d(${f1(-.5 * F.w * z)}px, 0, 0) scale(${(1 + .84 * z).toFixed(4)})`;
+        F.el.style.opacity = String(1 - ph(p, .42, .56));
+      } else {
+        /* правая остаётся над раскрытым кадром (утверждённый вид): во время роста проёма
+           отходит вправо и чуть крупнеет, к концу возвращается на место */
+        const k = Math.sin(Math.PI * z);
+        F.el.style.transform = `translate3d(${f1(.3 * F.w * k)}px, 0, 0) scale(${(1 + .25 * k).toFixed(4)})`;
+      }
+    });
+    frame.style.setProperty('--grad', ph(p, .6, .85).toFixed(3));
     if (word) {
-      const w = clamp01((p - .25) / .35);
+      const w = ph(p, .62, .85);
       word.style.transform = `translate3d(0, ${(-w * 30).toFixed(1)}vh, 0)`;
       word.style.opacity = String(1 - w);
     }
-    if (text) text.style.setProperty('--txt', clamp01((p - .62) / .25).toFixed(3));
+    if (text) text.style.setProperty('--txt', ph(p, .78, .98).toFixed(3));
   };
   const set = smooth((p) => { if (mode === 'scroll') draw(p); }, .35);
+
   /* раскладки: телефон — кадр в потоке, всё видно (стили из CSS); ПК без движения — кадр открыт; ПК — сцена на скролле */
   const reset = () => {
-    box = '';
+    lastClip = lastImg = '';
     ui('light');
-    frame.style.transform = ''; frame.style.removeProperty('--grad');
+    win.style.clipPath = ''; frame.style.transform = ''; frame.style.removeProperty('--grad');
     if (img) img.removeAttribute('style');
+    fls.forEach((F) => { F.el.style.transform = F.el.style.transformOrigin = F.el.style.opacity = ''; });
     if (word) { word.style.transform = ''; word.style.opacity = ''; }
     if (text) text.style.removeProperty('--txt');
   };
+  const open = () => {
+    clip('none'); frame.style.transform = 'none'; ui('dark');
+    frame.style.setProperty('--grad', '1');
+    fls.forEach((F) => { if (F.side === 'l') F.el.style.opacity = '0'; });
+    if (text) text.style.setProperty('--txt', '1');
+  };
   onFrame('read', () => {
-    const want = !desktop() ? 'mobile' : MOTION ? 'scroll' : 'static';
     const r = docRect(sec);
+    /* фасад подгружаем заранее — за пять экранов до сцены: при быстрой прокрутке ленивая загрузка
+       браузера (≈1,5 экрана) не успевала, и сцена открывалась серым градиентом без фотографии */
+    if (!warm && img && r.top - window.scrollY < 5 * window.innerHeight) { warm = true; img.loading = 'eager'; }
+    const want = !desktop() ? 'mobile' : MOTION ? 'scroll' : 'static';
     if (want === mode && r.v === geoV) { if (mode === 'scroll') set(progress(viewRect(sec), 'pin')); return; }
     const turned = want !== mode;
     mode = want; geoV = r.v;
-    W = window.innerWidth; H = frame.offsetHeight || window.innerHeight; box = '';
+    W = window.innerWidth; H = window.innerHeight;
     if (turned) reset();
     if (mode === 'mobile') { if (text) text.style.setProperty('--txt', '1'); return; }
-    if (mode === 'static') { open(1); ui('dark'); frame.style.setProperty('--grad', '1'); if (text) text.style.setProperty('--txt', '1'); return; }
+    fit(); measure();
+    if (mode === 'static') { open(); return; }
     if (turned) set.jump(progress(viewRect(sec), 'pin'));
-    else { set.redraw(); set(progress(viewRect(sec), 'pin')); }
+    else { lastClip = ''; set.redraw(); set(progress(viewRect(sec), 'pin')); }
   });
 });
-

@@ -1,8 +1,10 @@
 ---
-/* Сцена 10 ERA (section.clip, ~3400 px): закреплённый кадр; сверху огромное слово
-   «Architecture» поверх изображения, ветки по бокам; на скролле кадр раскрывается
-   из колонки 75vw на весь экран, слово уходит, внизу слева появляется h5 +
-   авторы l1 и круглая кнопка «Book a call». */
+/* Сцена 10 ERA (arch-scroll-area): закреплённый кадр, ветки по бокам.
+   Вступление (ERA arch-intro-s, 09.10): фасад виден через два окна в молочном поле —
+   левое ниже, правое выше; окна выравниваются, зазор между ними закрывается, проём
+   растёт в 1,84 раза до размеров экрана, а кадр под ним — с 0,75 до 1; ветки уходят
+   в стороны и укрупняются. Дальше, как раньше: слово уходит, внизу слева появляется
+   h5 + авторы l1 и круглая кнопка «Записаться». Движение — scripts/archi.js. */
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const { architecture } = tr(lang);
@@ -12,14 +14,20 @@ import BtnCircle from './BtnCircle.astro';
 ---
 <section class="section clip theme_on-light archi" data-ui="light" data-archi>
   <div class="archi_w">
-    <div class="archi_frame" data-archi-frame data-ui-m="dark">
-      <img src="/img/scenes/architecture-1920.webp" srcset="/img/scenes/architecture-800.webp 800w, /img/scenes/architecture-1280.webp 1280w,/img/scenes/architecture-1920.webp 1920w, /img/scenes/architecture-2400.webp 2400w" sizes="100vw"
-        alt={u.alt.architecture} loading="lazy" decoding="async" width="1920" height="2105" data-archi-img />
-      <div class="archi_grad" aria-hidden="true"></div>
+    <!-- окна-проёмы: clip-path на обёртке (два прямоугольника → один → весь экран), кадр внутри масштабируется -->
+    <div class="archi_win" data-archi-win>
+      <div class="archi_frame" data-archi-frame data-ui-m="dark">
+        <img src="/img/scenes/architecture-1920.webp" srcset="/img/scenes/architecture-800.webp 800w, /img/scenes/architecture-1280.webp 1280w,/img/scenes/architecture-1920.webp 1920w, /img/scenes/architecture-2400.webp 2400w" sizes="100vw"
+          alt={u.alt.architecture} loading="lazy" decoding="async" width="1920" height="2105" data-archi-img />
+        <div class="archi_grad" aria-hidden="true"></div>
+        <!-- слово — часть кадра (как у ERA): видно сквозь окна и растёт вместе с кадром -->
+        <h2 class="h1 a-center archi_word theme_on-color" style={`--chars:${architecture.title.length}`} data-archi-word>{architecture.title}</h2>
+      </div>
     </div>
-    <!-- ветка только справа: слева вверху знак в шапке (охранное поле), слева внизу текст -->
-    <Flower side="r" style="left:calc(1040rem/var(--s));top:calc(280rem/var(--s));width:calc(600rem/var(--s))" />
-    <h2 class="h1 a-center archi_word theme_on-color" style={`--chars:${architecture.title.length}`} data-archi-word>{architecture.title}</h2>
+    <!-- ветки в обёртках: обёртку двигает сцена, саму ветку — параллакс и WebGL (blossom.js, branch.js).
+         Левая — только во вступлении (слева внизу потом текст), правая остаётся над кадром -->
+    <div class="archi_fl" data-archi-fl="l"><Flower side="lb" style="left:calc(-40rem/var(--s));top:auto;bottom:calc(-24rem/var(--s));width:calc(600rem/var(--s))" /></div>
+    <div class="archi_fl" data-archi-fl="r"><Flower side="r" style="left:calc(1040rem/var(--s));top:calc(280rem/var(--s));width:calc(600rem/var(--s))" /></div>
     <div class="container archi_text theme_on-color" data-archi-text data-no-reveal>
       <div class="grid">
         <div class="archi_copy">
@@ -38,11 +46,16 @@ import BtnCircle from './BtnCircle.astro';
 </section>
 
 <style>
-  .archi{height:calc(100vh + 160vw)}
+  /* вступление с окнами добавило сцене ~70vw прокрутки (было 100vh + 160vw) */
+  .archi{height:calc(100vh + 230vw)}
   .archi_w{position:sticky;top:0;height:100vh;overflow:hidden}
-  /* ширина кадра — scaleX (scripts/scenes.js), картинка внутри получает обратный масштаб */
-  .archi_frame{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%) scaleX(.75);overflow:hidden;will-change:transform}
-  .archi_frame img{position:absolute;left:0;top:calc((100% - 109.64vw) * .3);width:100%;height:auto;max-width:none;transform-origin:50% 30%;transform:scale(1,.75);will-change:transform}
+  /* проёмы: путь clip-path задаёт scripts/archi.js в пикселях экрана; до первого кадра — слитое окно */
+  .archi_win{position:absolute;inset:0}
+  :global(.has-motion) .archi_win{clip-path:inset(18.5% 22.25% 18.5% 22.25%)}
+  /* кадр: масштаб от верхнего края (ERA: scale .75 → 1, transform-origin center top) */
+  .archi_frame{position:absolute;inset:0;overflow:hidden;transform-origin:50% 0;transform:scale(.75);will-change:transform}
+  .archi_frame img{position:absolute;left:0;top:calc((100% - 109.64vw) * .3);width:100%;height:auto;max-width:none;will-change:transform}
+  .archi_fl{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity}
   /* верхняя полоса под словом «Архитектура» — всегда; нижнее пятно под текстом — по мере раскрытия кадра */
   .archi_frame::after{content:'';position:absolute;inset:0 0 auto 0;height:40%;background:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,0));pointer-events:none}
   .archi_lead{text-transform:none;letter-spacing:0;line-height:1.1}
@@ -57,7 +70,9 @@ import BtnCircle from './BtnCircle.astro';
   @media (max-width:991px){
     .archi{height:auto}
     .archi_w{position:relative;height:auto;overflow:visible;padding-bottom:calc(40rem/var(--s))}
-    .archi_frame{position:relative;left:auto;transform:none;width:100%;height:auto;aspect-ratio:.91}
+    .archi_win,:global(.has-motion) .archi_win{position:relative;inset:auto;clip-path:none}
+    .archi_frame{position:relative;inset:auto;transform:none;width:100%;height:auto;aspect-ratio:.91}
+    .archi_fl{display:none}
     .archi_frame img{position:static;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:none}
     .archi_word{font-size:min(calc(58rem/var(--s)),calc(88vw / (var(--chars) * .64)));top:calc(24rem/var(--s))}
     .archi_text{position:relative;bottom:auto;opacity:1;transform:none;color:var(--base-1000);--c-text:var(--base-1000);--c-line:var(--base-1000-line);margin-top:calc(32rem/var(--s))}
