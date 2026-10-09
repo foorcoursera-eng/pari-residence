@@ -5,13 +5,16 @@
      .16–.22 зазор между окнами закрывается — одна картинка;
      .22–.5  проём растёт ×1,84 от центра экрана до размеров экрана, кадр под ним 0,75 → 1
              (кривая ERA InOut .75,0,.25,1); розы уходят в стороны, укрупняются ×1,84 и гаснут;
-     .62–.85 слово уходит вверх и гаснет, под текстом проступает тень;
+     .5      рендер раскрыт целиком — слово «Архитектура» проявляется по буквам (как ERA: animateTextH на 30 %
+             сцены; до этого слова нет), при прокрутке назад буквы уходят вверх;
+     .62–.85 слово уходит вверх вместе с фасадом и гаснет, под текстом проступает тень;
      .78–.98 появляется текст; после .55 фасад медленно опускается (ERA archBg yPercent).
    Окна — clip-path: path() на обёртке в пикселях экрана (два прямоугольника одним путём).
    ========================================================================== */
 import { cubicBezier } from 'motion';
 import { onFrame, progress, desktop, docRect, viewRect } from './ticker.js';
 import { smooth } from './smooth.js';
+import { textH } from './reveal.js';
 
 const MOTION = document.documentElement.classList.contains('has-motion');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -33,7 +36,8 @@ $$('[data-archi]').forEach((sec) => {
   const text = $('[data-archi-text]', sec);
   const fls = $$('[data-archi-fl]', sec).map((el) => ({ el, side: el.dataset.archiFl, fl: $('[data-flower]', el), w: 0 }));
   const IW = +(img?.getAttribute('width') || 1920), IH = +(img?.getAttribute('height') || 1080);
-  let W = 0, H = 0, mode = null, geoV = -1, warm = false, lastClip = '', lastImg = '', panMax = 0;
+  let W = 0, H = 0, mode = null, geoV = -1, warm = false, lastClip = '', lastImg = '', panMax = 0, wordOn = null;
+  const WORD_AT = .5;                                  /* рост проёма закончен — рендер раскрыт целиком */
 
   /* картинка — cover-размер полного кадра, прижата к верху (крыша — в окнах и под словом); запас по высоте —
      путь проезда фасада вниз (раз на размер окна) */
@@ -83,6 +87,8 @@ $$('[data-archi]').forEach((sec) => {
     }
     frame.style.setProperty('--grad', ph(p, .7, .9).toFixed(3));
     if (word) {
+      const on = p >= WORD_AT;
+      if (on !== wordOn) { textH(word, on ? 'reveal' : 'hide'); wordOn = on; }
       word.style.transform = `translate3d(0, ${f1(-pan)}px, 0)`;
       word.style.opacity = String(1 - ph(p, .62, .8));
     }
@@ -97,7 +103,7 @@ $$('[data-archi]').forEach((sec) => {
     win.style.clipPath = ''; frame.style.transform = ''; frame.style.removeProperty('--grad');
     if (img) img.removeAttribute('style');
     fls.forEach((F) => { F.el.style.transform = F.el.style.transformOrigin = F.el.style.opacity = ''; });
-    if (word) { word.style.transform = ''; word.style.opacity = ''; }
+    if (word) { word.style.transform = ''; word.style.opacity = ''; textH(word, 'show'); wordOn = null; }
     if (text) text.style.removeProperty('--txt');
   };
   const open = () => {
@@ -120,7 +126,13 @@ $$('[data-archi]').forEach((sec) => {
     if (mode === 'mobile') { if (text) text.style.setProperty('--txt', '1'); return; }
     fit(); measure();
     if (mode === 'static') { open(); return; }
-    if (turned) set.jump(progress(viewRect(sec), 'pin'));
+    if (turned) {
+      /* слово сразу в своём состоянии, без анимации: раскрыт ли уже рендер к моменту входа в сцену */
+      const p0 = progress(viewRect(sec), 'pin');
+      wordOn = p0 >= WORD_AT;
+      if (word) textH(word, wordOn ? 'show' : 'initial');
+      set.jump(p0);
+    }
     else { lastClip = ''; set.redraw(); set(progress(viewRect(sec), 'pin')); }
   });
 });

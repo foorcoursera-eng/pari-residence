@@ -3,7 +3,8 @@
    Вступление (ERA arch-intro-s, 09.10): фасад виден через два окна в молочном поле —
    левое ниже, правое выше; окна выравниваются, зазор между ними закрывается, проём
    растёт в 1,84 раза до размеров экрана, а кадр под ним — с 0,75 до 1; розы уходят
-   в стороны, укрупняются и гаснут. Дальше, как раньше: слово уходит, внизу слева появляется
+   в стороны, укрупняются и гаснут. Рендер раскрыт — слово «Архитектура» проявляется по буквам (ERA);
+   дальше фасад проезжает вниз, слово уходит, внизу слева появляется
    h5 + авторы l1 и круглая кнопка «Записаться». Движение — scripts/archi.js. */
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
@@ -20,8 +21,9 @@ import BtnCircle from './BtnCircle.astro';
         <img src="/img/scenes/architecture-1920.webp" srcset="/img/scenes/architecture-800.webp 800w, /img/scenes/architecture-1280.webp 1280w,/img/scenes/architecture-1920.webp 1920w, /img/scenes/architecture-2400.webp 2400w" sizes="100vw"
           alt={u.alt.architecture} loading="lazy" decoding="async" width="1920" height="2105" data-archi-img />
         <div class="archi_grad" aria-hidden="true"></div>
-        <!-- слово — часть кадра (как у ERA): видно сквозь окна и растёт вместе с кадром -->
-        <h2 class="h1 a-center archi_word theme_on-color" style={`--chars:${architecture.title.length}`} data-archi-word>{architecture.title}</h2>
+        <!-- слово — часть кадра; как у ERA, его нет, пока окна сходятся и проём растёт: проявляется по буквам,
+             когда рендер раскрыт целиком (scripts/archi.js → reveal.js textH) -->
+        <h2 class="h1 a-center archi_word theme_on-color" style={`--chars:${architecture.title.length}`} data-archi-word data-no-reveal>{architecture.title}</h2>
       </div>
     </div>
     <!-- розы в обёртках: обёртку двигает сцена, сам куст — параллакс и видео (blossom.js, rose.js).

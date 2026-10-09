@@ -131,15 +131,18 @@ function splitLinesBatch(els) {
    (scripts/ticker.js): без слоёв, одна перерисовка текста за кадр. Тайминг прежний:
    1.2 с на букву, ease-out (0.25, 1, 0.5, 1). */
 const ease = cubicBezier(...OUT);
+const easeIn = cubicBezier(.5, 0, .75, 0);                       /* ERA 'In' — уход заголовка */
 const Q = Math.PI / 2;
 const FX = {
   h(c, e) { c.style.opacity = e.toFixed(3); c.style.transform = `translateY(${(50 * (1 - e)).toFixed(2)}%) scaleX(${Math.cos(Q * (1 - e)).toFixed(4)})`; },
   a(c, e) { c.style.opacity = e.toFixed(3); c.style.transform = `translateX(${(10 * (1 - e)).toFixed(3)}rem) scaleY(${Math.cos(Q * (1 - e)).toFixed(4)})`; },
   p(l, e) { l.style.transform = `translateY(${(110 * (1 - e)).toFixed(2)}%)`; },
+  /* уход заголовка (ERA animateTextH 'hide'): вверх и поворотом в другую сторону */
+  hOut(c, e) { c.style.opacity = (1 - e).toFixed(3); c.style.transform = `translateY(${(-50 * e).toFixed(2)}%) scaleX(${Math.cos(Q * e).toFixed(4)})`; },
 };
 const tweens = new Set();
-function tween(els, delay, step, apply) {
-  const tw = { els, apply, t0: performance.now() + delay * 1000, step: step * 1000, k: els.map(() => -1) };
+function tween(els, delay, step, apply, dur = DUR_L, ez = ease) {
+  const tw = { els, apply, dur, ez, t0: performance.now() + delay * 1000, step: step * 1000, k: els.map(() => -1) };
   tw.done = new Promise((res) => { tw.res = res; });
   tweens.add(tw);
   wake();
@@ -150,11 +153,11 @@ onFrame('write', (now) => {
   tweens.forEach((tw) => {
     let left = 0;
     tw.els.forEach((el, i) => {
-      const k = Math.min(1, Math.max(0, (now - tw.t0 - i * tw.step) / (DUR_L * 1000)));
+      const k = Math.min(1, Math.max(0, (now - tw.t0 - i * tw.step) / (tw.dur * 1000)));
       if (k < 1) left++;
       if (k === tw.k[i]) return;                                   /* ждёт своей задержки или уже на месте */
       tw.k[i] = k;
-      tw.apply(el, ease(k));
+      tw.apply(el, tw.ez(k));
     });
     if (!left) { tweens.delete(tw); tw.res(); }
   });
@@ -287,6 +290,19 @@ export function showText(box, delay = 0) {
   hs.forEach((h, i) => run.h(h, delay + i * STEP));
   simple.forEach((p, i) => run.p(p, delay + i * STEP));
   cs.forEach((c, i) => run.ctn(c, delay + .4 + i * STEP));
+}
+
+/* Заголовок, которым управляет сцена (как ERA animateTextH с data-text="h"): 'initial' — буквы спрятаны,
+   'reveal' — появляются по буквам (1,2 с, шаг .05 с), 'hide' — уходят вверх (.4 с, шаг .025 с, кривая In),
+   'show' — сразу на месте. Нужен «Архитектуре»: слово проявляется, когда рендер раскрыт целиком (scripts/archi.js) */
+export function textH(el, dir) {
+  if (!MOTION || !el) return;
+  const chars = splitChars(el);
+  if (el._tw) { tweens.delete(el._tw); el._tw = null; }
+  if (dir === 'initial') chars.forEach((c) => FX.h(c, 0));
+  else if (dir === 'show') clear(chars);
+  else if (dir === 'reveal') run.h(el, 0);
+  else if (dir === 'hide') el._tw = tween(chars, 0, .025, FX.hOut, .4, easeIn);
 }
 
 /* ---------- группы: подготовка на подходе, запуск при входе в кадр ---------- */
