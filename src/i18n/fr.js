@@ -62,7 +62,7 @@ export const typesText = 'Commencez par ce qui compte pour vous : le nombre de p
 export const typesCta = 'Voir les plans';
 
 export const statement = {
-  head: '33 plans de 27 à 95 m²',
+  head: '33 plans de 27 à 95 m²',
   text: 'Du 1 pièce compact au 4 pièces familial.',
 };
 

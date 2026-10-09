@@ -62,7 +62,7 @@ export const typesText = 'Start with what matters to you: the number of rooms, t
 export const typesCta = 'View layouts';
 
 export const statement = {
-  head: '33 layouts from 27 to 95 m²',
+  head: '33 layouts from 27 to 95 m²',
   text: 'From a compact one-room apartment to a four-room family home.',
 };
 

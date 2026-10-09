@@ -242,7 +242,7 @@ const RULES = [
   ['line', '.reasons-line, .team_line, .amen_line'],
   ['flower', '[data-flower]'],
   ['ctn', '.btn-circle, .pill, .pag, .reasons-symbol, .concept-symbol, .footer_symbol, .reasons-arc, .concept-path_map, .apt-sim .acard'],
-  ['h', '.h1, .h2, .h3, .h4, .h5, .h6'],
+  ['h', '.h1, .h2, .h3, .h4, .h5, .h6, .c1'],                     /* c1 (разрядка) — по буквам, как у ERA (cta-s: h3.c1 data-scroll-reveal="h") */
   ['a', '.a1, .a2'],
   ['p', '.p1, .l1'],
 ];

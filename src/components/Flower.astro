@@ -9,11 +9,12 @@
      corner — угол секции: bl, br, tl, tr;  w, d — в единицах макета (1600 = ширина экрана ПК);
      wm, dm — то же на телефоне (нет — цветка на телефоне нет);  tilt — доворот к 45°, градусы;
      depth — глубина параллакса (scripts/blossom.js), у углов лучше малая: сдвиг не должен открыть срез;
-     clip — ролик: '1' или '2' (два ролика одного куста — соседние углы не повторяются).
+     clip — ролик: '1' или '2' (два ролика одного куста — соседние углы не повторяются);
+     mobOnly — только на телефоне (на ПК в этом месте цветов нет).
    Секция-родитель обрезает всё, что за её краями (overflow: clip). */
 import clips from '../data/flower-video.json';
-interface Props { corner: 'bl' | 'br' | 'tl' | 'tr'; w: number; d: number; wm?: number; dm?: number; tilt?: number; z?: number; depth?: number; clip?: '1' | '2' }
-const { corner, w, d, wm, dm, tilt = 0, z, depth = 0, clip = '1' } = Astro.props;
+interface Props { corner: 'bl' | 'br' | 'tl' | 'tr'; w: number; d: number; wm?: number; dm?: number; tilt?: number; z?: number; depth?: number; clip?: '1' | '2'; mobOnly?: boolean }
+const { corner, w, d, wm, dm, tilt = 0, z, depth = 0, clip = '1', mobOnly = false } = Astro.props;
 const vdata = clips[clip];
 const rot = { bl: 45, br: -45, tl: 135, tr: -135 }[corner] + tilt;
 const flip = corner === 'br' || corner === 'tr';                     /* справа — зеркальный куст */
@@ -22,7 +23,7 @@ const css = `--w:calc(${w}rem/var(--s));--d:calc(${d}rem/var(--s));--rot:${rot}d
   (wm && dm ? `;--wm:calc(${wm}rem/var(--s));--dm:calc(${dm}rem/var(--s))` : '') + (z !== undefined ? `;z-index:${z}` : '');
 const base = `${vdata.img}-${v}`;
 ---
-<div class={`flower is-${corner}${wm && dm ? ' has-mob' : ''}`} style={css} aria-hidden="true" data-flower data-clip={clip} data-flip={flip ? '1' : '0'} data-depth={depth}>
+<div class={`flower is-${corner}${wm && dm ? ' has-mob' : ''}${mobOnly ? ' is-mob-only' : ''}`} style={css} aria-hidden="true" data-flower data-clip={clip} data-flip={flip ? '1' : '0'} data-depth={depth}>
   <div class="flower_in">
     <img src={base + '-900.webp'} srcset={`${base}-480.webp 480w, ${base}-900.webp 900w, ${base}-1350.webp 1350w`} sizes="(max-width: 991px) 70vw, 50vw" alt="" loading="lazy" decoding="async" width={vdata.w} height={vdata.h} />
   </div>

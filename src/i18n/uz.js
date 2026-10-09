@@ -63,7 +63,7 @@ export const typesText = 'Siz uchun muhim narsadan boshlang: xonalar soni, maydo
 export const typesCta = 'Tarhni koʻrish';
 
 export const statement = {
-  head: 'Maydoni 27 dan 95 m² gacha boʻlgan 33 ta tarh',
+  head: 'Maydoni 27 dan 95 m² gacha boʻlgan 33 ta tarh',
   text: 'Ixcham bir xonalidan oilaviy toʻrt xonaligacha.',
 };
 

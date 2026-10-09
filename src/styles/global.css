@@ -244,6 +244,7 @@ html:not(.has-motion) .bfly .bfly_wing{animation:none}
 .flower_gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .9s var(--ease-out)}
 .flower.is-gl .flower_gl{opacity:1}
 .flower.is-gl img{opacity:0;visibility:hidden;transition:opacity .9s var(--ease-out),visibility 0s .9s}
+@media (min-width:992px){.flower.is-mob-only{display:none}}
 @media (max-width:991px){
   .flower{display:none}
   .flower.has-mob{display:block;--fw:var(--wm);--fd:var(--dm)}   /* размеры — из стиля компонента */

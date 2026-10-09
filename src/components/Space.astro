@@ -11,6 +11,7 @@ const { lang = 'ru' } = Astro.props;
 const { space } = tr(lang);
 const u = tr(lang).ui;
 import BtnCircle from './BtnCircle.astro';
+import Flower from './Flower.astro';
 ---
 <section class="section arch clip space" data-ui="light" style="--arch-bg:var(--base-0)">
   <div class="arch_shape" aria-hidden="true"></div>
@@ -19,7 +20,9 @@ import BtnCircle from './BtnCircle.astro';
     <h3 class="a1 a-center space_script">{space.script}</h3>
 
     <div class="space_collage">
-      <div class="space_block" aria-hidden="true"></div>
+      <!-- телефон (как ERA interior): тёмная рамка во всю ширину, фото сада по центру, белые розы свисают из её
+           верхнего правого угла — срезы куста по краям рамки -->
+      <div class="space_block" aria-hidden="true"><Flower corner="tr" w={600} d={220} wm={330} dm={120} clip="2" mobOnly /></div>
       <div class="space_garden" data-parallax="10"><img src="/img/scenes/garden2-700.webp" alt={u.alt.garden} loading="lazy" decoding="async" width="700" height="933" /></div>
       <div class="space_terrace" data-parallax="-8"><img src="/img/scenes/terrace2-1200.webp" alt={u.alt.terrace} loading="lazy" decoding="async" width="1200" height="900" /></div>
     </div>
@@ -78,10 +81,12 @@ import BtnCircle from './BtnCircle.astro';
     .space_in{padding-top:calc(140rem/var(--s))}
     .space_title{font-size:calc(38rem/var(--s))}
     .space_script{font-size:calc(72rem/var(--s))}
-    .space_collage{height:calc(420rem/var(--s));margin-top:calc(48rem/var(--s))}
-    .space_block{width:calc(220rem/var(--s));height:calc(320rem/var(--s));left:calc(-24rem/var(--s))}
-    .space_garden{left:calc(24rem/var(--s));top:calc(60rem/var(--s));width:calc(160rem/var(--s))}
-    .space_terrace{width:calc(200rem/var(--s));right:calc(-24rem/var(--s))}
+    /* как у ERA на телефоне: одна картина в тёмной рамке во всю ширину, без второго фото (было: два маленьких
+       фото внахлёст — тесно) */
+    .space_collage{height:calc(430rem/var(--s));margin-top:calc(48rem/var(--s))}
+    .space_block{left:0;right:0;top:0;width:auto;height:calc(430rem/var(--s));overflow:hidden}
+    .space_garden{left:calc(50% - 115rem/var(--s));top:calc(55rem/var(--s));width:calc(230rem/var(--s));z-index:1}
+    .space_terrace{display:none}
     .space_text{margin-top:calc(24rem/var(--s))}
     .space_statement,.space_p,.space_note,.space_btn{grid-column:1 / 5;grid-row:auto;margin-top:0}
     /* кнопка — по центру между текстом и слайдером и крупнее, как у ERA: прижатая влево, она висела в пустоте */

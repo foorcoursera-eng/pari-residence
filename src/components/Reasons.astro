@@ -100,7 +100,9 @@ const R = 1000;                      /* радиус дуги текста в к
     .reasons-arch{height:100vw;margin-top:calc(-100vw - 100svh)}
     .reasons-arch .arch_shape{width:180vw;height:180vw}
     .reasons-arc{width:180vw;top:calc(4rem/var(--s))}
-    .reasons-arc_text{font-size:44px}
+    /* телефон: дуга в 1,8 раза шире экрана — видна её середина; буквы крупные, как у ERA (было 44 — ≈15 px на экране,
+       слова терялись), слова расходятся меньше (scripts/reasons.js) */
+    .reasons-arc_text{font-size:76px;letter-spacing:0;word-spacing:.3em}
     .reasons-center{top:calc(150rem/var(--s))}
     .reasons-place{width:calc(260rem/var(--s))}
     .reasons-line{height:calc(120rem/var(--s))}
