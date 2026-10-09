@@ -34,4 +34,5 @@ for (const x of ['api', 'lib', 'vercel.json']) {
 mkdirSync(`${OUT}/.vercel`);
 writeFileSync(`${OUT}/.vercel/project.json`, JSON.stringify({ ...target, orgId: ORG }));
 console.log(`→ ${target.projectName}`);
-execSync('npx --yes vercel@latest deploy --prod --yes', { cwd: OUT, stdio: 'inherit' });
+/* версия Vercel CLI закреплена: 63.x (09.10.2026) отвечала «Not authorized» на выкладку при рабочем входе */
+execSync('npx --yes vercel@62 deploy --prod --yes', { cwd: OUT, stdio: 'inherit' });
