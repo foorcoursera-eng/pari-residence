@@ -27,7 +27,9 @@ const d = t(lang);
 /* Пара «Днём / Вечером» как у ERA. Кадры кладёт renders/make-hero-pair.py:
    есть hero-day-* — он становится основным; есть hero-night-* — включается переключатель. */
 const has = (b: string) => existsSync(join(process.cwd(), 'public', 'img', `${b}-1920.webp`));
-const dayBase = has('hero-day') ? '/img/hero-day' : '/img/hero-facade';
+/* 09.10.2026 кадр пересобран (чистая крона над логотипом) — новое имя hero-day2: картинки кэшируются на 7 дней,
+   со старым именем у заходивших раньше осталась бы прежняя */
+const dayBase = has('hero-day2') ? '/img/hero-day2' : '/img/hero-facade';
 const nightBase = has('hero-night') ? '/img/hero-night' : undefined;
 ---
 <Base lang={lang} path="/" title={d.meta.home.title} description={d.meta.home.description} jsonld={homeLd(lang)}>
