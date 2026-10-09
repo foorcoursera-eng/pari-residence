@@ -10,3 +10,4 @@ import './masterplan.js';
 import './archi.js';
 import './flora.js';
 import './butterfly.js';
+import './ending.js';

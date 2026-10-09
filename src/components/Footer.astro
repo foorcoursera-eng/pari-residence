@@ -9,17 +9,19 @@
 import parts from '../data/logo-parts.json';
 import { t as tr, href } from '../i18n/index.js';
 import { pageExists } from '../data/pages.js';
-const { lang = 'ru' } = Astro.props;
+/* scene — подвал после финального кадра главной (как у ERA): заходит на кадр сверху на 200 единиц, его
+   содержимое проявляется из масштаба 0,75, тексты появляются и уходят по прокрутке (scripts/ending.js) */
+const { lang = 'ru', scene = false } = Astro.props;
 const { contacts, refrain } = tr(lang);
 const u = tr(lang).ui;
 const year = new Date().getFullYear();
 /* политика конфиденциальности — ссылкой, когда страница появится (src/pages/privacy): адрес без страницы вёл на 404 */
 const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : null;
 ---
-<footer class="section theme_on-light footer" data-ui="light" id="contacts">
+<footer class:list={['section theme_on-light footer', { 'is-scene': scene }]} data-ui="light" id="contacts" data-footer-scene={scene ? '' : undefined}>
   <div class="footer_pattern" aria-hidden="true"></div>
-  <div class="container footer_in" data-reveal-w>
-    <div class="footer_symbol" aria-hidden="true"><svg viewBox={parts.viewBox} fill="currentColor" set:html={parts.script}></svg></div>
+  <div class="container footer_in" data-reveal-w data-no-reveal={scene ? '' : undefined}>
+    <div class="footer_symbol" aria-hidden="true" data-scene-ctn><svg viewBox={parts.viewBox} fill="currentColor" set:html={parts.script}></svg></div>
     <a class="h2 a-center footer_phone" href={`tel:${contacts.tel}`}>{contacts.phone}</a>
     <div class="footer_office">
       <h3 class="l1 reg a-center">{contacts.office}</h3>
@@ -44,6 +46,11 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
 
 <style>
   .footer{min-height:100vh;position:relative;overflow:clip}
+  /* на главной подвал заходит на финальный кадр (ERA footer-w: margin-top −(offset + 2 ячейки + промежуток)):
+     сверху прозрачная полоса — сквозь неё виден кадр, сжатый в рамку; ниже — фон подвала */
+  .footer.is-scene{margin-top:calc(-200rem/var(--s));background:linear-gradient(transparent 0 calc(200rem/var(--s)),var(--base-0) 0);overflow:visible}
+  .footer.is-scene .footer_pattern{top:calc(200rem/var(--s))}
+  .footer.is-scene .footer_in{will-change:transform,opacity}
   .footer_pattern{
     /* плитка — ровно одно слово с просветом и два ряда (renders/make-pattern.py): стыков не видно;
        слово ≈ 200 из 1600 ширины экрана (как на прежнем узоре), по центру экрана — целое слово */

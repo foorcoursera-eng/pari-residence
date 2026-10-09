@@ -1,6 +1,8 @@
 ---
 /* Сцена 12 ERA: кадр на всю ширину выше экрана с параллаксом; сверху l1 по центру,
-   огромный h1 в две строки, подзаголовок c1 разрядкой, круглая кнопка. */
+   огромный h1 в две строки, подзаголовок c1 разрядкой, круглая кнопка.
+   Переход к подвалу как у ERA (data-footer-clip): когда подвал заходит, кадр сжимается в рамку
+   inset(8% 22%) (телефон — 4% 32%), вокруг — фон подвала (scripts/ending.js). */
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const { cta } = tr(lang);
@@ -8,6 +10,7 @@ const u = tr(lang).ui;
 import BtnCircle from './BtnCircle.astro';
 ---
 <section class="section clip theme_on-color fcta" data-ui="dark">
+  <div class="fcta_clip" data-footer-clip>
   <div class="fcta_media" data-parallax="12"><img src="/img/scenes/cta-1400.webp" srcset="/img/scenes/cta-1400.webp 1400w, /img/scenes/cta-1920.webp 1920w" sizes="100vw" alt={u.alt.cta} loading="lazy" decoding="async" width="1400" height="1120" /></div>
   <div class="fcta_grad" aria-hidden="true"></div>
   <div class="container fcta_in" data-reveal-w>
@@ -16,10 +19,13 @@ import BtnCircle from './BtnCircle.astro';
     <h3 class="c1 a-center fcta_sub" data-reveal>{cta.sub}</h3>
     <div class="fcta_btn"><BtnCircle label={cta.button} dialog /></div>
   </div>
+  </div>
 </section>
 
 <style>
-  .fcta{height:calc(1300rem/var(--s));min-height:100vh;background:var(--dark)}
+  /* фон секции — фон подвала: он открывается вокруг кадра, когда тот сжимается в рамку */
+  .fcta{height:calc(1300rem/var(--s));min-height:100vh;background:var(--base-0)}
+  .fcta_clip{position:relative;height:100%;overflow:clip;background:var(--dark);will-change:clip-path}
   .fcta_media{position:absolute;left:0;right:0;top:-12%;height:124%}
   .fcta_media img{width:100%;height:100%;object-fit:cover}
   .fcta_in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding-top:calc(48rem/var(--s))}
@@ -31,7 +37,8 @@ import BtnCircle from './BtnCircle.astro';
   .fcta_sub{margin-top:calc(56rem/var(--s))}
   .fcta_btn{margin-top:calc(140rem/var(--s))}
   @media (max-width:991px){
-    .fcta{height:auto;min-height:100svh;padding-bottom:calc(48rem/var(--s))}
+    .fcta{height:auto;min-height:100svh}
+    .fcta_clip{min-height:100svh;padding-bottom:calc(48rem/var(--s))}
     .fcta_top{width:100%}
     .fcta_title{font-size:calc(52rem/var(--s));margin-top:calc(120rem/var(--s))}
   }

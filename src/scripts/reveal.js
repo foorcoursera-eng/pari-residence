@@ -305,6 +305,43 @@ export function textH(el, dir) {
   else if (dir === 'hide') el._tw = tween(chars, 0, .025, FX.hOut, .4, easeIn);
 }
 
+/* Блок текста, которым управляет сцена (как подвал у ERA: data-text h / p / ctn, initialFlow):
+   'initial' — всё спрятано; 'reveal' — заголовки по буквам, строки из-под маски (1,2 с, шаг .1), блоки
+   [data-scene-ctn] снизу с проявлением; 'hide' — быстрый уход (.4 с, кривая In): буквы и строки вверх,
+   блоки гаснут. Повторяется сколько угодно раз — туда и обратно по прокрутке */
+export function sceneText(box, dir, delay = 0) {
+  if (!MOTION || !box) return;
+  if (!box._scene) {
+    const hs = $$(H_SEL, box).filter((el) => !el.closest('.a1, .a2'));
+    const ps = $$('.p1, .l1, .l2', box).filter((el) => !hs.some((h) => h.contains(el)) && ![...el.children].some((c) => c.tagName !== 'BR'));
+    box._scene = { hs, ps, cs: $$('[data-scene-ctn]', box) };
+  }
+  const { hs, ps, cs } = box._scene;
+  const lines = (pp) => { if (!pp._lines) splitLinesBatch([pp]); return pp._lines.lines; };
+  const y = desktop() ? '3.333rem' : '11.54rem';
+  if (dir === 'initial') {
+    hs.forEach((h) => textH(h, 'initial'));
+    ps.forEach((pp) => { if (pp._tw) tweens.delete(pp._tw); lines(pp).forEach((l) => FX.p(l, 0)); });
+    cs.forEach((c) => { if (c._ctn) c._ctn.cancel(); c.style.opacity = '0'; c.style.transform = `translateY(${y})`; });
+  } else if (dir === 'reveal') {
+    hs.forEach((h, i) => { if (h._tw) tweens.delete(h._tw); splitChars(h).forEach((c) => FX.h(c, 0)); run.h(h, delay + i * STEP); });
+    ps.forEach((pp, i) => {
+      if (pp._tw) tweens.delete(pp._tw);
+      const ls = lines(pp); ls.forEach((l) => FX.p(l, 0));
+      const tw = pp._tw = tween(ls, delay + i * STEP * .5, STEP, FX.p);
+      tw.done.then(() => { if (pp._tw === tw && pp._lines) pp._lines.restore(); });
+    });
+    cs.forEach((c, i) => { c._baseT = ''; c._y = y; run.ctn(c, delay + i * STEP); });
+  } else if (dir === 'hide') {
+    hs.forEach((h) => textH(h, 'hide'));
+    ps.forEach((pp) => {
+      if (pp._tw) tweens.delete(pp._tw);
+      pp._tw = tween(lines(pp), 0, STEP * .5, (l, e) => { l.style.transform = `translateY(${(-110 * e).toFixed(2)}%)`; }, .4, easeIn);
+    });
+    cs.forEach((c) => { if (c._ctn) c._ctn.cancel(); c._ctn = animate(c, { opacity: 0 }, { duration: .4, ease: [.5, 0, .75, 0] }); });
+  }
+}
+
 /* ---------- группы: подготовка на подходе, запуск при входе в кадр ---------- */
 const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth; };
 const HIDDEN = '[data-slide-text]:not(.is-active), [data-tab-text]:not(.is-active)';
