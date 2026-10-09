@@ -50,10 +50,12 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={d.ui.locale} />
     <meta name="theme-color" content="#F9F8F6" />
-    <!-- значок сайта — знак PARI (09.10.2026; до этого был значок-заглушка движка Astro): svg — браузерам,
-         ico 16/32/48 — старым браузерам и поисковикам, 180 px — для экрана «Домой» на iPhone -->
+    <!-- значок сайта — знак PARI (09.10.2026; до этого был значок-заглушка движка Astro). Новые имена файлов
+         (pari-icon…): поисковики держат значок по адресу, а под старым адресом у них в памяти заглушка.
+         120×120 — размер, который советует Яндекс; svg — браузерам; ico — старым браузерам; 180 px — экран «Домой» iPhone -->
+    <link rel="icon" href="/pari-icon-120.png" type="image/png" sizes="120x120" />
+    <link rel="icon" href="/pari-icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {!noindex && jsonld.map((j) => <script is:inline type="application/ld+json" set:html={JSON.stringify(j).replace(/</g, '\\u003c')} />)}
 
