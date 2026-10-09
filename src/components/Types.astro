@@ -50,8 +50,9 @@ const u = tr(lang).ui;
 </section>
 
 <section class="section clip theme_on-brand statement" data-ui="light">
-  <!-- белые розы из левого нижнего угла: ниже — тёмная секция удобств, кусты растут будто из-за неё -->
-  <Flower corner="bl" w={760} d={300} wm={340} dm={130} />
+  <!-- белые розы из обоих нижних углов: ниже — тёмная секция удобств, кусты растут будто из-за неё -->
+  <Flower corner="bl" w={800} d={320} wm={340} dm={130} clip="1" />
+  <Flower corner="br" w={760} d={300} clip="2" />
   <div class="container statement_in" data-reveal-w>
     <p class="l1 a-center statement_refrain" data-reveal>{refrain}</p>
     <h3 class="h4 a-center statement_text" data-split>{statement.head}</h3>

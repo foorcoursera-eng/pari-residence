@@ -1,16 +1,17 @@
 /* ==========================================================================
    PARI Residence — живые белые розы (WebGL), как видео бугенвиллеи у ERA.
    09.10.2026 владелец попросил вместо веток «объёмные французские цветы, чтобы двигались как в стоке,
-   качество — как у ERA»; розовые розы не подошли — белые розы (Pexels 12535494), небо вырезано
-   (renders/make-flower-video.py), квадрат в углу секции (components/Flower.astro). Видео «сложенное» — верх кадра цвет, низ прозрачность: так оно идёт
-   во всех браузерах, включая Safari (WebM с прозрачностью Safari не показывает); собирается здесь в WebGL.
+   качество — как у ERA»; розовые розы не подошли — белые розы (Pexels 12535494 и 12535491 — два ролика
+   одного куста, чтобы соседние углы не повторялись), небо вырезано (renders/make-flower-video.py),
+   квадрат в углу секции (components/Flower.astro). Видео «сложенное» — верх кадра цвет, низ прозрачность:
+   так оно идёт во всех браузерах, включая Safari (WebM с прозрачностью Safari не показывает); собирается здесь в WebGL.
    Движение — только то, что в самом видео (ветер); прокрутка лишь сдвигает рамку по глубине (blossom.js).
    Один контекст WebGL на страницу: видимый куст рисуется в нём и копируется в свой холст внутри .flower —
-   слои страницы сохраняются (цветы за фото, перед текстом). Кусты вне экрана не рисуются, видео стоит;
-   нет WebGL или «меньше движения» — первый кадр петли картинкой.
+   слои страницы сохраняются (цветы за фото, перед текстом). Ролик грузится, только когда его куст у экрана;
+   кусты вне экрана не рисуются, видео стоит; нет WebGL или «меньше движения» — первый кадр петли картинкой.
    ========================================================================== */
 import { onFrame, hold, release, desktop, lowPower, onLowPower } from './ticker.js';
-import vdata from '../data/flower-video.json';
+import clips from '../data/flower-video.json';
 
 const MOTION = document.documentElement.classList.contains('has-motion');
 
@@ -29,27 +30,30 @@ void main(){
 
 const els = [...document.querySelectorAll('[data-flower]')];
 if (MOTION && els.length) {
-  let gl = null, glc = null, failed = false, tex = null, quad, prog, uFlip, uTex, aP;
-  /* у правых углов куст зеркальный (data-flip); холст — внутри повёрнутого квадрата .flower_in */
-  const items = els.map((el) => ({ el, box: el.querySelector('.flower_in') || el, fx: el.dataset.flip === '1' ? -1 : 1, on: false, cv: null, ctx: null, cw: 0, ch: 0, dirty: true, drawn: false }));
+  let gl = null, glc = null, failed = false, quad, prog, uFlip, uTex, aP, active = 0;
+  /* у правых углов куст зеркальный (data-flip); ролик — data-clip; холст — внутри повёрнутого квадрата .flower_in */
+  const items = els.map((el) => ({ el, box: el.querySelector('.flower_in') || el, fx: el.dataset.flip === '1' ? -1 : 1,
+    clip: el.dataset.clip in clips ? el.dataset.clip : Object.keys(clips)[0], on: false, cv: null, ctx: null, cw: 0, ch: 0, dirty: true, drawn: false }));
 
-  /* видео: без звука, по кругу, в документ не вставляется — кадры идут в текстуру.
+  /* ролики: без звука, по кругу, в документ не вставляются — кадры идут в текстуру.
      Новый кадр — по requestVideoFrameCallback (где есть), иначе — при смене currentTime */
-  let vid = null, vFresh = false, vLast = -1, active = 0;
-  const onVFrame = () => { vFresh = true; if (vid && vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVFrame); };
-  const playPause = () => {
-    if (!vid) return;
-    if (active > 0 && !failed && !document.hidden) vid.play().catch(() => {}); else vid.pause();
-  };
+  const vids = {};
+  const near = (k) => items.some((it) => it.on && it.clip === k);
+  const playPause = () => Object.entries(vids).forEach(([k, V]) => {
+    if (near(k) && !failed && !document.hidden) V.vid.play().catch(() => {}); else V.vid.pause();
+  });
   document.addEventListener('visibilitychange', playPause);
-  const startVideo = (src) => {
-    vid = document.createElement('video');
+  const startVideo = (k) => {
+    if (vids[k] || !gl) return;
+    const V = vids[k] = { vid: document.createElement('video'), tex: null, fresh: false, last: -1 };
+    const vid = V.vid;
+    const onVFrame = () => { V.fresh = true; vid.requestVideoFrameCallback(onVFrame); };
     vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
     vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('disablepictureinpicture', '');
     vid.addEventListener('loadeddata', () => {
       if (!gl) return;
-      tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
+      V.tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, V.tex);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);     /* стороны не степени двойки — без мипмапов */
@@ -59,21 +63,22 @@ if (MOTION && els.length) {
       if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVFrame);
     }, { once: true });
     vid.addEventListener('error', fail);
-    vid.src = src;
+    /* размер ролика — по самому крупному кусту на экране: на телефоне 1080 px не нужно */
+    vid.src = bigW() > 600 ? clips[k].src.desk : clips[k].src.mob;
     playPause();
   };
-  /* новый кадр видео — в текстуру (один раз за кадр страницы, для всех кустов сразу) */
-  const upload = () => {
-    if (!vid || !tex || vid.readyState < 2) return false;
-    const fresh = vid.requestVideoFrameCallback ? vFresh : vid.currentTime !== vLast;
+  /* новые кадры роликов — в текстуры (один раз за кадр страницы, для всех кустов ролика сразу) */
+  const upload = (V) => {
+    if (!V.tex || V.vid.readyState < 2) return false;
+    const fresh = V.vid.requestVideoFrameCallback ? V.fresh : V.vid.currentTime !== V.last;
     if (!fresh) return false;
-    vFresh = false; vLast = vid.currentTime;
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+    V.fresh = false; V.last = V.vid.currentTime;
+    gl.bindTexture(gl.TEXTURE_2D, V.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, V.vid);
     return true;
   };
 
-  const setup = (bigW) => {
+  const setup = () => {
     if (gl || failed) return;
     glc = document.createElement('canvas');
     gl = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
@@ -89,15 +94,14 @@ if (MOTION && els.length) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     uFlip = gl.getUniformLocation(prog, 'flip'); uTex = gl.getUniformLocation(prog, 'tex'); aP = gl.getAttribLocation(prog, 'p');
     gl.clearColor(0, 0, 0, 0);
-    /* видео по размеру самого крупного куста на экране: на телефоне 768 px не нужно */
-    startVideo(bigW > 520 ? vdata.src.desk : vdata.src.mob);
     glc.addEventListener('webglcontextlost', fail);
+    items.forEach((it) => { if (it.on) startVideo(it.clip); });
   };
-  /* видео не загрузилось или видеокарта потеряла контекст: остаётся картинка, холсты убираются */
+  /* ролик не загрузился или видеокарта потеряла контекст: остаётся картинка, холсты убираются */
   function fail() {
     if (failed) return;
     failed = true;
-    if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
+    Object.values(vids).forEach((V) => { V.vid.pause(); V.vid.removeAttribute('src'); V.vid.load(); });
     items.forEach((it) => { it.el.classList.remove('is-gl'); if (it.cv) { it.cv.remove(); it.cv = it.ctx = null; } });
     release(key);
   }
@@ -122,7 +126,7 @@ if (MOTION && els.length) {
   window.addEventListener('resize', () => items.forEach((it) => { it.dirty = true; }));
   onLowPower(() => items.forEach((it) => { it.dirty = true; }));
 
-  const draw = (it) => {
+  const draw = (it, tex) => {
     if (it.dirty && !measure(it)) return;
     if (glc.width < it.cw || glc.height < it.ch) {                  /* общий холст — по самому большому кусту */
       glc.width = Math.max(glc.width, it.cw); glc.height = Math.max(glc.height, it.ch);
@@ -144,32 +148,35 @@ if (MOTION && els.length) {
     if (!it.drawn) { it.drawn = true; it.el.classList.add('is-gl'); }
   };
 
-  /* видимость: рисуются только кусты у экрана. WebGL и видео — не раньше, чем раскрыт первый экран
+  /* видимость: рисуются только кусты у экрана. WebGL и ролики — не раньше, чем раскрыт первый экран
      и браузер свободен; до этого — картинка, потом холст проявляется поверх неё (styles/global.css) */
   const key = {};
   let armed = false;
   const bigW = () => Math.max(...items.map((x) => x.el.offsetWidth * dpr()));
   Promise.resolve(window.__pariLoader).then(() => (window.requestIdleCallback || setTimeout)(() => {
     armed = true;
-    if (active > 0 && !gl && !failed) setup(bigW());
+    if (active > 0 && !gl && !failed) setup();
   }, { timeout: 1200 }));
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     const it = items.find((x) => x.el === e.target);
     if (!it || it.on === e.isIntersecting) return;
     it.on = e.isIntersecting;
     active += it.on ? 1 : -1;
-    if (it.on) { it.dirty = true; if (armed && !gl && !failed) setup(bigW()); }
+    if (it.on) { it.dirty = true; if (armed && !failed) { if (!gl) setup(); else startVideo(it.clip); } }
     if (active > 0 && !failed) hold(key); else release(key);
     playPause();
   }), { rootMargin: '15% 0px 15% 0px' });
   items.forEach((it) => io.observe(it.el));
 
-  /* кадр страницы: новый кадр видео — перерисовать видимые кусты; облегчённый режим — через кадр */
+  /* кадр страницы: новый кадр ролика — перерисовать его видимые кусты; облегчённый режим — через кадр */
   let odd = false;
   onFrame('write', () => {
-    if (!active || failed || !gl || !tex) return;
+    if (!active || failed || !gl) return;
     if (lowPower() && (odd = !odd)) return;
-    const fresh = upload();
-    items.forEach((it) => { if (it.on && (fresh || it.dirty || !it.drawn)) draw(it); });
+    for (const [k, V] of Object.entries(vids)) {
+      if (!V.tex || !near(k)) continue;
+      const fresh = upload(V);
+      items.forEach((it) => { if (it.on && it.clip === k && (fresh || it.dirty || !it.drawn)) draw(it, V.tex); });
+    }
   });
 }

@@ -36,8 +36,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
   <div class="concept-w" data-hscroll-w>
     <div class="concept-track" data-hscroll-track>
 
-      <!-- белые розы из левого нижнего угла панели 1 (срезы куста — за краями экрана) -->
-      <Flower corner="bl" w={840} d={340} />
+      <!-- белые розы: из левого нижнего угла панели 1 (срезы куста — за краями экрана) и в панели 2 — из-за кадра
+           района: рамка .concept-fl2 кончается у его левого края, правый срез куста уходит под кадр -->
+      <Flower corner="bl" w={900} d={370} clip="2" />
+      <div class="concept-fl2" aria-hidden="true"><Flower corner="br" w={680} d={260} clip="1" /></div>
 
       <!-- панель 1: концепция -->
       <div class="concept-p1" data-reveal-w>
@@ -116,7 +118,8 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
 
   .concept-country{left:calc(1596rem/var(--s));top:calc(196rem/var(--s));z-index:2}
   .concept-place{left:calc(1590rem/var(--s));top:calc(249rem/var(--s));z-index:3;font-size:calc(140rem/var(--s));white-space:nowrap;max-width:calc(680rem/var(--s))}
-  .concept-terrace{left:calc(2312rem/var(--s));top:calc(48rem/var(--s));width:calc(592rem/var(--s));height:calc(904rem/var(--s));overflow:hidden;z-index:1}
+  .concept-fl2{left:calc(1600rem/var(--s));top:0;width:calc(712rem/var(--s));height:100%;overflow:hidden;pointer-events:none;z-index:0}
+  .concept-terrace{left:calc(2312rem/var(--s));top:calc(48rem/var(--s));width:calc(592rem/var(--s));height:max(calc(904rem/var(--s)),calc(100vh - 48rem/var(--s)));overflow:hidden;z-index:1}   /* до низа экрана и на 16:10 — под кадр уходит срез куста роз (.concept-fl2) */
   .concept-terrace img{width:100%;height:100%;object-fit:cover}
   .concept-side{left:calc(2968rem/var(--s));top:calc(760rem/var(--s));width:calc(440rem/var(--s))}
   .concept-btn{left:calc(3240rem/var(--s));top:calc(400rem/var(--s))}
@@ -163,7 +166,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-w{position:relative;height:auto;overflow:visible}
     .concept-track{width:100%;height:auto;display:flex;flex-direction:column;align-items:center;padding:calc(64rem/var(--s)) calc(24rem/var(--s));gap:calc(40rem/var(--s))}
     .concept-track>*{position:relative;left:auto!important;top:auto!important;bottom:auto!important}
-    .concept-track>:global(.flower){display:none}   /* на телефоне цветов в ленте нет: мало места */
+    .concept-track>:global(.flower),.concept-fl2{display:none}   /* на телефоне цветов в ленте нет: мало места */
     .concept-p1{width:100%;height:auto;min-height:80svh;justify-content:center}
     .concept-label{margin-top:0}
     .concept-title{width:100%}
