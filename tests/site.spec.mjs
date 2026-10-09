@@ -345,9 +345,12 @@ test.describe('главная', () => {
     await open(page, '/');
     const gl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
     test.skip(!gl, 'в этом браузере нет WebGL — остаётся картинка');
-    await page.evaluate(() => { const s = document.querySelector('.statement'); scrollTo(0, s.getBoundingClientRect().top + scrollY - 100); });
-    await expect(page.locator('.statement .flower')).toHaveClass(/is-gl/, { timeout: 10_000 });
-    await expect(page.locator('.statement .flower canvas.flower_gl')).toHaveCount(1);
+    /* розы — в нижних углах блока, два ролика (слева и справа): оба должны ожить */
+    await page.evaluate(() => { const s = document.querySelector('.statement'); scrollTo(0, s.getBoundingClientRect().bottom + scrollY - innerHeight); });
+    const fl = page.locator('.statement .flower');
+    await expect(fl).toHaveCount(2);
+    for (let i = 0; i < 2; i++) await expect(fl.nth(i)).toHaveClass(/is-gl/, { timeout: 10_000 });
+    await expect(page.locator('.statement .flower canvas.flower_gl')).toHaveCount(2);
   });
 
   /* 29.09: скрытые в раскладке холсты лепестков (display:none) давали нулевой прямоугольник в 0,0 и считались
