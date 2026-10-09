@@ -37,6 +37,11 @@ const letters = brand.pari.map((d, i) => {
   return { d, vb: x + ' ' + y + ' ' + w + ' ' + h, style: 'left:' + pct((x - bx) / bw) + ';top:' + pct((y - by) / bh) + ';width:' + pct(w / bw) + ';height:' + pct(h / bh) };
 });
 
+/* RESIDENCE — надпись из того же логотипа (PARI_LOGO.pdf, logo-brand.json), габарит пути в его координатах.
+   09.10.2026 владелец: «под PARI — слово RESIDENCE, потом Samarqand; чтобы читались и друг другу не мешали».
+   В логотипе строка шириной 0,493 надписи PARI — та же доля и здесь */
+const RES_BOX = '234.51 203.9 201.44 25.21';
+
 /* точки — на кадре «вид с улицы» (renders/make-hero-street.py): высокая башня, средние корпуса, аркада под башней */
 const pins = [
   { left: '56%', top: '52%', tip: u.pins[0] },
@@ -59,6 +64,7 @@ const pins = [
                   <span class="split-char hero-logo_l" style={l.style}><svg viewBox={l.vb} preserveAspectRatio="none" fill="currentColor"><path d={l.d} /></svg></span>
                 ))}
               </div>
+              <div class="hero-res" aria-hidden="true"><span class="hero-res_in" data-hero-res><svg viewBox={RES_BOX} fill="currentColor"><path d={brand.residence} /></svg></span></div>
               <div class="hero-s_logo_a" data-hero-a2>
                 <p class="a2"><span>{d.hero.script}</span></p>
               </div>
@@ -160,12 +166,16 @@ const pins = [
   .hero-logo{position:relative;width:calc(460rem/var(--s));margin-top:calc(24rem/var(--s))}
   .hero-logo_l{position:absolute;display:block;will-change:transform,opacity}
   .hero-logo_l svg{display:block;width:100%;height:100%;overflow:visible}
+  /* RESIDENCE под знаком: доля ширины как в логотипе (201,44 / 408,48), выезжает из-под маски (scripts/motion.js) */
+  .hero-res{width:calc(227rem/var(--s));margin-top:calc(20rem/var(--s));overflow:hidden}
+  .hero-res_in{display:block;will-change:transform}
+  .hero-res svg{display:block;width:100%;height:auto}
   /* Каллиграфия вне потока: не толкает строку слогана вниз, висит под заголовком
      между двумя половинами слогана (замечание заказчика 21.09: не перекрывать
      RESIDENCE и поднять слоган к небу). */
   .hero-s_logo_a{
     position:absolute;left:50%;top:100%;z-index:1;
-    width:max-content;margin-top:calc(34rem/var(--s));margin-left:calc(16rem/var(--s));
+    width:max-content;margin-top:calc(40rem/var(--s));margin-left:calc(16rem/var(--s));
     /* со знаком PARI (гайдбук §2.3, охранное поле) каллиграфия не заходит на буквы:
        она висит в строке слогана, в промежутке между двумя фразами */
     transform:translateX(-50%) rotate(-12deg);transform-origin:50% 50%;
@@ -236,7 +246,8 @@ const pins = [
   @media (max-width:991px){
     .hero-s_logo,.hero-s_title{grid-column:1 / 5}
     .hero-logo{width:calc(220rem/var(--s));margin-top:calc(52rem/var(--s))}   /* ниже знака в шапке: не касается его */
-    .hero-s_logo_a{position:relative;left:auto;top:auto;transform:rotate(-12deg);width:calc(130rem/var(--s));margin-top:calc(6rem/var(--s));margin-left:calc(-12rem/var(--s))}
+    .hero-res{width:calc(108rem/var(--s));margin-top:calc(10rem/var(--s))}
+    .hero-s_logo_a{position:relative;left:auto;top:auto;transform:rotate(-12deg);width:calc(130rem/var(--s));margin-top:calc(26rem/var(--s));margin-left:calc(-12rem/var(--s))}   /* ниже RESIDENCE: подъём правого конца не задевает строку */
     .hero-s_logo_a .a2{margin-top:0;font-size:calc(48rem/var(--s))}
     .hero-s_title{font-size:calc(21rem/var(--s))}
     .hero-s_title{flex-wrap:wrap;justify-content:center;gap:calc(8rem/var(--s)) calc(16rem/var(--s));text-align:center}

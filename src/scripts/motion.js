@@ -74,6 +74,7 @@ const scrollArea = $('[data-hero-scroll]');
 const h1Wrap = $('[data-hero-h1]');
 const h1Chars = $$('[data-hero-h1] .split-char');
 const a2 = $('[data-hero-a2] .a2 span');
+const res = $('[data-hero-res]');                            /* RESIDENCE под знаком */
 const lines = $$('[data-hero-line] .line');
 const btnCircle = $('[data-btn-circle]');
 const headerLogo = $('[data-header-logo]');
@@ -89,6 +90,7 @@ if (INTRO) {
   if (h1Wrap) h1Wrap.style.perspective = '1000px';
   h1Chars.forEach((c) => { c.style.opacity = '0'; c.style.transform = 'translateY(50%) rotateY(90deg)'; });
   if (a2) { a2.style.opacity = '0'; a2.style.transform = 'translateX(10rem) rotateX(90deg)'; }
+  if (res) res.style.transform = 'translateY(110%)';
   lines.forEach((l) => { l.style.transform = 'translateY(110%)'; });
   [btnCircle, headerLogo, headerNav].forEach((el) => { if (el) el.style.opacity = '0'; });
 }
@@ -99,8 +101,11 @@ function heroIntro() {
   animate(h1Chars, { opacity: [0, 1], transform: ['translateY(50%) rotateY(90deg)', 'translateY(0%) rotateY(0deg)'] },
     { duration: DUR.l, delay: (i) => .15 + i * .05, ease: EASE_OUT })
     .then(() => setTimeout(() => { h1Chars.forEach((c) => { c.style.transform = ''; c.style.opacity = ''; c.style.willChange = 'auto'; }); if (h1Wrap) h1Wrap.style.perspective = ''; }));
+  /* RESIDENCE выезжает из-под маски (как строки ERA), когда буквы знака почти встали; за ней — каллиграфия */
+  if (res) animate(res, { transform: ['translateY(110%)', 'translateY(0%)'] }, { duration: DUR.l, delay: .45, ease: EASE_OUT })
+    .then(() => setTimeout(() => { res.style.transform = ''; res.style.willChange = 'auto'; }));
   if (a2) animate(a2, { opacity: [0, 1], transform: ['translateX(10rem) rotateX(90deg)', 'translateX(0rem) rotateX(0deg)'] },
-    { duration: DUR.l, delay: .5, ease: EASE_OUT }).then(() => setTimeout(() => { a2.style.transform = ''; a2.style.opacity = ''; a2.style.willChange = 'auto'; }));
+    { duration: DUR.l, delay: .6, ease: EASE_OUT }).then(() => setTimeout(() => { a2.style.transform = ''; a2.style.opacity = ''; a2.style.willChange = 'auto'; }));
   if (lines.length) animate(lines, { transform: ['translateY(110%)', 'translateY(0%)'] },
     { duration: DUR.l, delay: (i) => .65 + i * .1, ease: EASE_OUT }).then(() => setTimeout(() => lines.forEach((l) => { l.style.transform = ''; l.style.willChange = 'auto'; })));
   [headerLogo, headerNav, btnCircle].forEach((el, i) => {
