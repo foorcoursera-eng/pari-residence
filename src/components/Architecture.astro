@@ -26,8 +26,8 @@ import BtnCircle from './BtnCircle.astro';
     </div>
     <!-- розы в обёртках: обёртку двигает сцена, сам куст — параллакс и видео (blossom.js, rose.js).
          Оба куста — из нижних углов, как у ERA; уходят за кадр, пока проём растёт -->
-    <div class="archi_fl" data-archi-fl="l"><Flower side="lb" style="left:calc(-56rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(440rem/var(--s))" /></div>
-    <div class="archi_fl" data-archi-fl="r"><Flower side="rb" style="left:auto;right:calc(-56rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(400rem/var(--s))" /></div>
+    <div class="archi_fl" data-archi-fl="l"><Flower corner="bl" w={900} d={370} /></div>
+    <div class="archi_fl" data-archi-fl="r"><Flower corner="br" w={860} d={350} /></div>
     <div class="container archi_text theme_on-color" data-archi-text data-no-reveal>
       <div class="grid">
         <div class="archi_copy">

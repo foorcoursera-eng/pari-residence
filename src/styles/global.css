@@ -229,14 +229,25 @@ html:not(.has-motion) .bfly .bfly_wing{animation:none}
 .theme_on-color .pill:hover{background:var(--white);border-color:var(--white);color:var(--base-1000)}
 .pill[disabled]{opacity:.45;pointer-events:none}
 
-/* ---------- живые розы (ERA: видео бугенвиллеи) ----------
-   Рамку сдвигает только глубина на прокрутке (scripts/blossom.js); движение — в самом видео (scripts/rose.js). */
-.flower{position:absolute;z-index:4;pointer-events:none;will-change:transform}
-.flower img{width:100%;height:auto;display:block}
-/* холст видео — ровно по рамке; проявляется поверх картинки, когда готов первый кадр */
+/* ---------- живые белые розы в углах секций (ERA: .flower — повёрнутый квадрат у края) ----------
+   Квадрат w×w поворачивается на --rot вокруг середины верхнего края; эта точка — на диагонали угла,
+   в d от него (компонент Flower.astro). Рамку сдвигает только глубина (scripts/blossom.js), поворот — на .flower_in;
+   движение роз — в видео (scripts/rose.js). */
+.flower{--fw:var(--w);--fd:var(--d);position:absolute;z-index:4;pointer-events:none;will-change:transform;width:var(--fw);height:var(--fw)}
+.flower.is-bl{left:calc(var(--fd) * .7071 - var(--fw) / 2);bottom:calc(var(--fd) * .7071 - var(--fw))}
+.flower.is-br{right:calc(var(--fd) * .7071 - var(--fw) / 2);bottom:calc(var(--fd) * .7071 - var(--fw))}
+.flower.is-tl{left:calc(var(--fd) * .7071 - var(--fw) / 2);top:calc(var(--fd) * .7071)}
+.flower.is-tr{right:calc(var(--fd) * .7071 - var(--fw) / 2);top:calc(var(--fd) * .7071)}
+.flower_in{position:absolute;inset:0;transform-origin:50% 0;transform:rotate(var(--rot))}
+.flower_in img{width:100%;height:100%;display:block}
+/* холст видео — ровно по квадрату; проявляется поверх картинки, когда готов первый кадр */
 .flower_gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .9s var(--ease-out)}
 .flower.is-gl .flower_gl{opacity:1}
 .flower.is-gl img{opacity:0;visibility:hidden;transition:opacity .9s var(--ease-out),visibility 0s .9s}
+@media (max-width:991px){
+  .flower{display:none}
+  .flower.has-mob{display:block;--fw:var(--wm);--fd:var(--dm)}   /* размеры — из стиля компонента */
+}
 
 /* ---------- арка (ERA section.arch): верх секции — дуга огромного круга ---------- */
 .section.arch{background:transparent!important}

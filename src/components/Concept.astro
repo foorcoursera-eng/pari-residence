@@ -34,20 +34,13 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
 ---
 <section class="section clip theme_on-light concept" data-ui="light" data-hscroll>
   <div class="concept-w" data-hscroll-w>
-    <!-- лепестки во весь экран главы (ПК, scripts/blossom.js): дальние — за текстом и фото, ближние — поверх -->
-    <canvas class="concept-petals-all" data-petals data-petals-wide="back" aria-hidden="true"></canvas>
     <div class="concept-track" data-hscroll-track>
 
-      <!-- розы (срезы куста — за краем экрана или за фото): панель 1 — куст из левого нижнего угла;
-           панель 2 — поднимается снизу из-за кадра района (слой под ним); панель 3 — свисает в правом верхнем углу.
-           Раньше в панели 1 было два куста (ветки) — плотные розы сливались в стену, оставлен один -->
-      <Flower side="lb" depth={-0.3} style="left:calc(-56rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(400rem/var(--s))" />
-      <Flower side="rb" z={0} depth={0.1} style="left:calc(2010rem/var(--s));top:auto;bottom:calc(-40rem/var(--s));width:calc(380rem/var(--s))" />
-      <Flower side="r" depth={-0.18} style="left:calc(4640rem/var(--s));top:calc(-60rem/var(--s));width:calc(300rem/var(--s))" />
+      <!-- белые розы из левого нижнего угла панели 1 (срезы куста — за краями экрана) -->
+      <Flower corner="bl" w={840} d={340} />
 
       <!-- панель 1: концепция -->
       <div class="concept-p1" data-reveal-w>
-        <canvas class="concept-petals" data-petals aria-hidden="true"></canvas>
         <h2 class="l1 a-center concept-label" data-reveal>{concept.label}</h2>
         <h3 class="h4 a-center concept-title" data-split>{concept.title}</h3>
         <p class="p1 concept-text" data-reveal>{concept.text}</p>
@@ -101,7 +94,6 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
       </div>
 
     </div>
-    <canvas class="concept-petals-all is-front" data-petals data-petals-wide="front" aria-hidden="true"></canvas>
   </div>
 </section>
 
@@ -109,17 +101,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
   .concept{height:calc(100vh + 250vw)}
   .concept-w{position:sticky;top:0;height:100vh;overflow:hidden}
   .concept-track{position:relative;z-index:1;height:100%;width:calc(4900rem/var(--s));will-change:transform}
-  /* лепестки главы: слой за лентой и слой перед ней; на телефоне — только поле первой панели */
-  .concept-petals-all{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-  .concept-petals-all.is-front{z-index:6}
-  @media (min-width:992px){.concept-petals{display:none}}
-  @media (max-width:991px){.concept-petals-all{display:none}}
   .concept-track>*{position:absolute}
 
   .concept-p1{left:0;top:0;width:100vw;height:100%;display:flex;flex-direction:column;align-items:center}
-  /* лепестки: над фоном и барельефом, под розами (z 4) и под текстом */
-  .concept-petals{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-  .concept-p1>:not(.concept-petals):not(.concept-symbol){position:relative;z-index:5}
+  .concept-p1>:not(.concept-symbol){position:relative;z-index:5}
   .concept-label{margin-top:calc(220rem/var(--s))}
   .concept-title{width:calc(700rem/var(--s));margin-top:calc(24rem/var(--s));text-transform:uppercase}
   .concept-text{width:calc(420rem/var(--s));min-width:min(360px,80vw);margin-top:calc(48rem/var(--s))}
@@ -178,10 +163,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-w{position:relative;height:auto;overflow:visible}
     .concept-track{width:100%;height:auto;display:flex;flex-direction:column;align-items:center;padding:calc(64rem/var(--s)) calc(24rem/var(--s));gap:calc(40rem/var(--s))}
     .concept-track>*{position:relative;left:auto!important;top:auto!important;bottom:auto!important}
-    .concept-track>:global(.flower){display:none}
-    /* на телефоне — один небольшой куст, свисает в правом верхнем углу главы (срез — за верхом и правым краем):
-       внизу слева куст ложился на подписи пути */
-    .concept-track>:global(.flower.is-r){display:block;position:absolute!important;width:calc(130rem/var(--s))!important;left:auto!important;right:calc(-24rem/var(--s));top:calc(-40rem/var(--s))!important;bottom:auto!important;z-index:0}
+    .concept-track>:global(.flower){display:none}   /* на телефоне цветов в ленте нет: мало места */
     .concept-p1{width:100%;height:auto;min-height:80svh;justify-content:center}
     .concept-label{margin-top:0}
     .concept-title{width:100%}

@@ -2,12 +2,12 @@
 /* Сцены 6–7 ERA:
    типологии — карточка 3:4 по центру, слева «Bedrooms / Area up to», справа абзац и
    кнопка-пилюля, ниже огромный заголовок h2 поверх края карточки, пагинация;
-   затем утверждение о составе h4 на той же поверхности с розами слева. */
+   затем утверждение о составе h4 на той же поверхности, белые розы — из левого нижнего угла. */
 import { t as tr, href } from '../i18n/index.js';
+import Flower from './Flower.astro';
 const { lang = 'ru' } = Astro.props;
 const { types, typesText, typesCta, statement, refrain } = tr(lang);
 const u = tr(lang).ui;
-import Flower from './Flower.astro';
 ---
 <section class="section theme_on-brand types" data-ui="light" data-slider data-snap>
   <div class="container types_in">
@@ -50,7 +50,8 @@ import Flower from './Flower.astro';
 </section>
 
 <section class="section clip theme_on-brand statement" data-ui="light">
-  <Flower side="l" style="left:calc(-40rem/var(--s));top:calc(-30rem/var(--s));width:calc(420rem/var(--s))" />
+  <!-- белые розы из левого нижнего угла: ниже — тёмная секция удобств, кусты растут будто из-за неё -->
+  <Flower corner="bl" w={760} d={300} wm={340} dm={130} />
   <div class="container statement_in" data-reveal-w>
     <p class="l1 a-center statement_refrain" data-reveal>{refrain}</p>
     <h3 class="h4 a-center statement_text" data-split>{statement.head}</h3>
@@ -98,7 +99,6 @@ import Flower from './Flower.astro';
     .statement_in{padding-top:calc(120rem/var(--s));padding-bottom:calc(120rem/var(--s))}
     .types_card{order:0}.types_titles{order:1}.types_pag{order:2}.types_row{order:3}
     .statement_text{width:100%;margin-top:calc(48rem/var(--s))}
-    .statement :global(.flower){display:none}   /* на телефоне куст ложился на подпись и заголовок — места нет */
     .statement_text{font-size:calc(30rem/var(--s))}
     .types_title{font-size:calc(40rem/var(--s))}
   }

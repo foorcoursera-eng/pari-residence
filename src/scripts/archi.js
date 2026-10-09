@@ -43,12 +43,12 @@ $$('[data-archi]').forEach((sec) => {
     panMax = Math.max(0, bh - H);
     Object.assign(img.style, { width: `${f1(bw)}px`, height: `${f1(bh)}px`, left: `${f1((W - bw) / 2)}px`, top: '0px' });
   };
-  /* розы: центр масштаба — нижний угол куста (левый у левого, правый у правого); ширина — для сдвига в сторону */
+  /* розы стоят в нижних углах экрана (повёрнутый квадрат, components/Flower.astro): центр масштаба — сам угол;
+     ширина квадрата — для сдвига в сторону */
   const measure = () => fls.forEach((F) => {
     if (!F.fl) return;
-    const x = F.fl.offsetLeft, y = F.fl.offsetTop, w = F.fl.offsetWidth, h = F.fl.offsetHeight;
-    F.w = w;
-    F.el.style.transformOrigin = `${F.side === 'l' ? x : x + w}px ${y + h}px`;
+    F.w = F.fl.offsetWidth;
+    F.el.style.transformOrigin = F.side === 'l' ? '0% 100%' : '100% 100%';
   });
   const clip = (v) => { if (v !== lastClip) { win.style.clipPath = v; lastClip = v; } };
   const ui = (v) => { if (sec.dataset.ui !== v) sec.dataset.ui = v; };

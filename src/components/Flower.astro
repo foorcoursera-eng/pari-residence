@@ -1,23 +1,27 @@
 ---
-/* Куст плетистых роз — аналог видео бугенвиллеи ERA. С 09.10.2026 вместо веток (просьба владельца:
-   «объёмные французские цветы, не ветки»): стоковое видео (Pexels, renders/make-rose-video.py — небо
-   вырезано, петля), картинка — его первый кадр. Срез куста — снизу и слева:
-   side="lb" — куст поднимается из левого нижнего угла (ставим к левому краю / низу секции);
-   side="rb" — то же справа;
-   side="l" / "r" — розы свисают сверху (перевёрнуты), срез — у верхнего края слева / справа.
-   Живёт куст в WebGL (scripts/rose.js): кадры видео, движение — только ветер из самого видео;
-   холст .flower_gl добавляет скрипт. Картинка остаётся на месте: до первого кадра видео, без WebGL
-   и при «меньше движения».
-   style задаёт положение и ширину (высота — по пропорциям кадра видео); z — слой (например, под
-   фотографией); depth — глубина для параллакса (scripts/blossom.js): < 0 — передний план, едет быстрее
-   ленты/страницы; > 0 — дальний, медленнее.
-   Оживляет куст scripts/flora.js — его подключает страница (главная — через home.js, каталог — сам). */
-import vdata from '../data/rose-video.json';
-interface Props { style: string; side?: 'l' | 'r' | 'lb' | 'rb'; z?: number; depth?: number }
-const { style, side = 'lb', z, depth } = Astro.props;
-const css = style + (z !== undefined ? ';z-index:' + z : '');
-const base = '/img/scenes/rose-' + side;
+/* Живые белые розы в углу секции — как бугенвиллея у ERA (их .flower — квадрат, повёрнутый и сдвинутый
+   за край: .arch-intro-l rotate(-150deg), .other rotate(45deg) и т. д.).
+   09.10.2026: вместо розовых роз (владелец: «цветы не подходят»; прямые срезы куста были видны — «маска»).
+   Видео (renders/make-flower-video.py) — квадрат: сверху розы на прозрачном фоне, срезы куста — слева, справа
+   и снизу. Квадрат поворачивается на 45° вокруг середины верхнего края и ставится к углу: середина верхнего
+   края — на диагонали угла, на расстоянии d от него; при ширине w ≥ 2d + запас все три среза за краями,
+   на виду — только верхушка: розы, обращённые от угла внутрь секции.
+     corner — угол секции: bl, br, tl, tr;  w, d — в единицах макета (1600 = ширина экрана ПК);
+     wm, dm — то же на телефоне (нет — цветка на телефоне нет);  tilt — доворот к 45°, градусы;
+     depth — глубина параллакса (scripts/blossom.js), у углов лучше малая: сдвиг не должен открыть срез.
+   Секция-родитель обрезает всё, что за её краями (overflow: clip). */
+import vdata from '../data/flower-video.json';
+interface Props { corner: 'bl' | 'br' | 'tl' | 'tr'; w: number; d: number; wm?: number; dm?: number; tilt?: number; z?: number; depth?: number }
+const { corner, w, d, wm, dm, tilt = 0, z, depth = 0 } = Astro.props;
+const rot = { bl: 45, br: -45, tl: 135, tr: -135 }[corner] + tilt;
+const flip = corner === 'br' || corner === 'tr';                     /* справа — зеркальный куст */
+const v = flip ? 'b' : 'a';
+const css = `--w:calc(${w}rem/var(--s));--d:calc(${d}rem/var(--s));--rot:${rot}deg` +
+  (wm && dm ? `;--wm:calc(${wm}rem/var(--s));--dm:calc(${dm}rem/var(--s))` : '') + (z !== undefined ? `;z-index:${z}` : '');
+const base = `/img/scenes/flower-${v}`;
 ---
-<div class={'flower is-' + side} style={css} aria-hidden="true" data-flower data-side={side} data-depth={depth}>
-  <img src={base + '-768.webp'} srcset={base + '-480.webp 480w, ' + base + '-768.webp 768w, ' + base + '-1152.webp 1152w'} sizes="(max-width: 991px) 50vw, 30vw" alt="" loading="lazy" decoding="async" width={vdata.w} height={vdata.h} />
+<div class={`flower is-${corner}${wm && dm ? ' has-mob' : ''}`} style={css} aria-hidden="true" data-flower data-flip={flip ? '1' : '0'} data-depth={depth}>
+  <div class="flower_in">
+    <img src={base + '-900.webp'} srcset={`${base}-480.webp 480w, ${base}-900.webp 900w, ${base}-1350.webp 1350w`} sizes="(max-width: 991px) 70vw, 50vw" alt="" loading="lazy" decoding="async" width={vdata.w} height={vdata.h} />
+  </div>
 </div>
