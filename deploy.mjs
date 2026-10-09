@@ -34,5 +34,10 @@ for (const x of ['api', 'lib', 'vercel.json']) {
 mkdirSync(`${OUT}/.vercel`);
 writeFileSync(`${OUT}/.vercel/project.json`, JSON.stringify({ ...target, orgId: ORG }));
 console.log(`→ ${target.projectName}`);
-/* версия Vercel CLI закреплена: 63.x (09.10.2026) отвечала «Not authorized» на выкладку при рабочем входе */
-execSync('npx --yes vercel@62 deploy --prod --yes', { cwd: OUT, stdio: 'inherit' });
+/* версия Vercel CLI закреплена (62). С 09–10.10.2026 «deploy --prod» отвечает «Not authorized» при рабочем входе,
+   а обычная выкладка и promote проходят: сначала предварительная сборка, затем она становится основной */
+const res = execSync('npx --yes vercel@62 deploy --yes', { cwd: OUT, encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'] });
+const url = (res.match(/https:\/\/[^\s"]+\.vercel\.app/g) || []).pop();
+if (!url) throw new Error('Не нашёл адрес сборки в ответе Vercel');
+console.log('сборка:', url);
+execSync(`npx --yes vercel@62 promote ${url} --yes`, { cwd: OUT, stdio: 'inherit' });
