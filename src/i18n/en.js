@@ -62,7 +62,7 @@ export const typesText = 'Start with what matters to you: the number of rooms, t
 export const typesCta = 'View layouts';
 
 export const statement = {
-  head: 'Thirty-three layouts from 27 to 95 m²',
+  head: '33 layouts from 27 to 95 m²',
   text: 'From a compact one-room apartment to a four-room family home.',
 };
 
@@ -117,6 +117,11 @@ export const cta = {
 };
 
 export const contacts = { ...ruContacts, office: 'Sales office', address: 'Samarkand, 6/1 Gurugli Street', hours: 'Daily, 09:00–20:00' };
+
+export const thanks = {
+  meta: 'Thank you — PARI Residence', title: 'Thank you!',
+  text: 'We have received your request. A manager will contact you to arrange a time for the meeting.',
+};
 
 export const form = {
   script: 'À bientôt',

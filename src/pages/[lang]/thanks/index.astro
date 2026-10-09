@@ -1,0 +1,7 @@
+---
+/* «Спасибо» на узбекском, английском и французском: /uz/thanks/, /en/thanks/, /fr/thanks/ */
+import ThanksView from '../../../views/ThanksView.astro';
+export function getStaticPaths() { return ['uz', 'en', 'fr'].map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+---
+<ThanksView lang={lang} />

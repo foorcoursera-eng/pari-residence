@@ -62,7 +62,7 @@ export const typesText = 'Commencez par ce qui compte pour vous : le nombre de p
 export const typesCta = 'Voir les plans';
 
 export const statement = {
-  head: 'Trente-trois plans de 27 à 95 m²',
+  head: '33 plans de 27 à 95 m²',
   text: 'Du 1 pièce compact au 4 pièces familial.',
 };
 
@@ -117,6 +117,11 @@ export const cta = {
 };
 
 export const contacts = { ...ruContacts, office: 'Bureau de vente', address: 'Samarcande, 6/1 rue Gurugli', hours: 'Tous les jours, 09:00–20:00' };
+
+export const thanks = {
+  meta: 'Merci — PARI Residence', title: 'Merci !',
+  text: 'Nous avons bien reçu votre demande. Un conseiller vous contactera pour convenir de l’heure du rendez-vous.',
+};
 
 export const form = {
   script: 'À bientôt',

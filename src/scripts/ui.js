@@ -202,6 +202,26 @@ if (menuBtn && menuNav) {
     const OUT = 'cubic-bezier(.25,1,.5,1)', IN = 'cubic-bezier(.5,0,.75,0)';
     const sheen = dlg.querySelector('[data-foil-sheen]');
     let opener = null, sending = false, anims = [], closing = false, tSheen = 0;
+    const COARSE = matchMedia('(pointer: coarse)').matches;
+    /* видимая часть экрана: с клавиатурой на телефоне она меньше окна браузера. Окно заявки занимает ровно её
+       (--vvh, --vvt в MeetingDialog.astro), визитка становится компактной (is-kb), поле с курсором — в поле зрения */
+    const vv = window.visualViewport;
+    let baseH = 0;
+    const fitView = () => {
+      if (!dlg.open || !vv) return;
+      dlg.style.setProperty('--vvh', vv.height.toFixed(1) + 'px');
+      dlg.style.setProperty('--vvt', vv.offsetTop.toFixed(1) + 'px');
+      const kb = COARSE && vv.height < baseH - 120;
+      dlg.classList.toggle('is-kb', kb);
+      const a = document.activeElement;
+      if (kb && a && card.contains(a) && a.matches('input')) {
+        const box = (a.closest('.mdlg_field, .mdlg_consent') || a).getBoundingClientRect(), c = card.getBoundingClientRect();
+        if (box.bottom > c.bottom - 8) card.scrollTop += box.bottom - c.bottom + 16;
+        else if (box.top < c.top + 8) card.scrollTop -= c.top - box.top + 16;
+      }
+    };
+    if (vv) { vv.addEventListener('resize', fitView); vv.addEventListener('scroll', fitView); }
+    dlg.addEventListener('focusin', () => requestAnimationFrame(fitView));
     const stop = () => { anims.forEach((a) => a.cancel()); anims = []; };
     const open = (from) => {
       if (dlg.open && !closing) return;
@@ -225,11 +245,16 @@ if (menuBtn && menuNav) {
         clearTimeout(tSheen);
         tSheen = setTimeout(() => { if (dlg.open && !closing && sheen && sheen.beginElement) sheen.beginElement(); }, 850);
       }
-      $('#lead-name', dlg)?.focus();
+      /* курсор в поле «Имя» — только с мышью: на телефоне фокус сразу выдвигал клавиатуру, и она закрывала
+         поля, согласие и кнопку ещё до того, как человек увидел окно (заказчик 09.10: «форма ломается») */
+      if (!COARSE) $('#lead-name', dlg)?.focus();
+      baseH = vv ? vv.height : innerHeight;
+      fitView();
     };
     const done = () => {
       stop();
       if (dlg.open) dlg.close();
+      dlg.classList.remove('is-kb'); dlg.style.removeProperty('--vvh'); dlg.style.removeProperty('--vvt');
       lockScroll(root.classList.contains('is-menu-open'));
       if (opener && opener.isConnected) opener.focus({ preventScroll: true });
     };
@@ -272,12 +297,17 @@ if (menuBtn && menuNav) {
       if (bad) { input.setAttribute('aria-invalid', 'true'); if (err) input.setAttribute('aria-describedby', err.id); }
       else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
     };
-    /* телефон: +998 XX XXX XX XX по мере ввода; больше 12 цифр ввести нельзя.
-       Без кода страны — до 9 цифр (XX XXX XX XX), код +998 сервер добавит сам. */
+    /* телефон: узбекский номер — +998 XX XXX XX XX по мере ввода (больше 12 цифр нельзя); без кода страны —
+       до 9 цифр (XX XXX XX XX), код +998 сервер добавит сам. Номер другой страны (+7…, +44…) — как ввёл,
+       до 15 цифр: раньше окно принимало только узбекские номера, и заявку с другим номером отправить было нельзя */
     const phoneEl = form.elements.phone;
     const fmtPhone = (raw) => {
       let d = raw.replace(/\D/g, '');
-      const intl = d.startsWith('998') || raw.trim().startsWith('+');
+      const plus = raw.trim().startsWith('+');
+      if ((plus && d && !'998'.startsWith(d.slice(0, 3))) || (!plus && d.length > 9 && !d.startsWith('998'))) {
+        return (plus ? '+' : '') + d.slice(0, 15);                  /* другая страна: без маски */
+      }
+      const intl = d.startsWith('998') || plus;
       if (intl) {
         d = d.slice(0, 12);
         const rest = d.slice(3);
@@ -304,7 +334,7 @@ if (menuBtn && menuNav) {
       const { name, phone, consent, pari_hp: hp } = form.elements;
       const digits = phone.value.replace(/\D/g, '');
       const okName = name.value.trim().length >= 2;
-      const okPhone = digits.length === 9 || (digits.length === 12 && digits.startsWith('998'));
+      const okPhone = digits.length === 9 || (digits.startsWith('998') ? digits.length === 12 : digits.length >= 10 && digits.length <= 15);
       setError(name, !okName);
       setError(phone, !okPhone);
       setError(consent, !consent.checked);
@@ -334,6 +364,8 @@ if (menuBtn && menuNav) {
         say(status.dataset.ok);                                    /* успех — только по ответу сервера */
         trackNow('lead_success');
         form.reset();
+        /* страница «Спасибо» (заказчик 09.10): цели счётчиков успевают уйти, потом переход */
+        if (form.dataset.thanks) setTimeout(() => location.assign(form.dataset.thanks), 700);
       } catch (err) {
         say(status.dataset.fail);
         trackNow('lead_error', { reason: err && err.name === 'AbortError' ? 'timeout' : 'network' });

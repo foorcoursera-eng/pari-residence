@@ -142,6 +142,35 @@ test.describe('заявка', () => {
     expect(bodies.map((b) => b.company)).toEqual(['ООО Ромашка']);
   });
 
+  /* 09.10: с телефона «невозможно оставить заявку»: клавиатура закрывала визитку, номер принимался только узбекский,
+     страницы «Спасибо» не было. Клавиатура — уменьшением видимой высоты (так делает Chrome на Android) */
+  test('телефон: визитка целиком над клавиатурой, номер любой страны, после отправки — страница «Спасибо»', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.route(/googletagmanager\.com|google-analytics\.com|mc\.yandex\.ru/, (r) => r.abort());
+    const bodies = [];
+    await page.route('**/api/lead/', (r) => { bodies.push(r.request().postDataJSON()); r.fulfill({ status: 200, body: '{"ok":true}' }); });
+    await open(page, '/');
+    await page.locator('[data-menu-btn]').click();
+    await page.locator('.mnav [data-open-dialog]').click();
+    await page.locator('#lead-name').tap();
+    await page.setViewportSize({ width: 375, height: 360 });
+    await expect(page.locator('[data-dialog]')).toHaveClass(/is-kb/);
+    await page.keyboard.type('Тест');
+    for (const sel of ['#lead-name', '#lead-phone', '#lead-consent', '[data-submit]']) {
+      await expect.poll(() => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= visualViewport.height; }), sel).toBe(true);
+    }
+    await page.locator('#lead-phone').tap();
+    await page.keyboard.type('+7 916 123 45 67');
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.locator('#lead-consent').check();
+    await page.locator('[data-submit]').click();
+    await page.waitForURL(/\/thanks\/$/);
+    expect(bodies.map((b) => b.phone)).toEqual(['79161234567']);
+    await expect(page.locator('h1')).toHaveText('Спасибо!');
+    await ctx.close();
+  });
+
   test('невысокий телефон: ответ под кнопкой прокручивается в поле зрения, в покое у карточки нет 3D', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 553 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
@@ -150,7 +179,10 @@ test.describe('заявка', () => {
     await open(page, '/');
     await page.locator('[data-menu-btn]').click();
     await page.locator('.mnav [data-open-dialog]').click();
-    await expect(page.locator('#lead-name')).toBeFocused();
+    /* 09.10: на сенсорном экране курсор в поле сам не ставится — иначе клавиатура закрывала визитку ещё до того,
+       как человек её увидел */
+    await expect(page.locator('[data-dialog]')).toHaveAttribute('open', '');
+    await expect(page.locator('#lead-name')).not.toBeFocused();
     await expect.poll(() => page.locator('[data-dialog-card]').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
     await page.locator('[data-submit]').click();                       /* пусто — под полями ошибки, карточка выше экрана */
     await fill(page);

@@ -1,0 +1,38 @@
+---
+/* Страница «Спасибо» — после отправки заявки (09.10.2026, заказчик: «нет страницы Спасибо»; нужна и для
+   учёта конверсий рекламы: цель «посещение /thanks/» в Метрике и GA). Окно заявки ведёт сюда только после
+   ответа сервера «принято» (scripts/ui.js). Служебная — без индексации и без карты сайта.
+   Оформление — как у 404: молочно-песочная поверхность, знак PARI золотом знака (гайдбук §3), фраза,
+   дорога на главную и к квартирам. Текст — тот же, что раньше показывался в окне после отправки. */
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import parts from '../data/logo-parts.json';
+import { t, href } from '../i18n/index.js';
+interface Props { lang: string }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<Base lang={lang} title={d.thanks.meta} description={d.thanks.text} path="/thanks/" scrollbar={false} noindex>
+  <section class="section theme_on-brand ty" data-ui="light">
+    <div class="container ty_in" data-reveal-w>
+      <div class="ty_mark" aria-hidden="true"><svg viewBox={parts.viewBox} fill="currentColor" set:html={parts.script}></svg></div>
+      <h1 class="h2 a-center ty_title">{d.thanks.title}</h1>
+      <p class="p1 a-center ty_p">{d.thanks.text}</p>
+      <div class="ty_btns">
+        <a class="pill l1" href={href(lang, '/')}>{d.ui.home}</a>
+        <a class="pill l1" href={href(lang, '/apartments/')}>{d.ui.pick}</a>
+      </div>
+    </div>
+  </section>
+  <Footer lang={lang} />
+</Base>
+
+<style>
+  .ty{min-height:100svh;display:flex;align-items:center}
+  .ty_in{display:flex;flex-direction:column;align-items:center;gap:calc(24rem/var(--s));padding-block:calc(160rem/var(--s))}
+  .ty_mark{width:calc(120rem/var(--s));min-width:96px;color:var(--gold);margin-bottom:calc(16rem/var(--s))}
+  .ty_mark svg{display:block;width:100%;height:auto}
+  .ty_title{text-transform:uppercase}
+  .ty_p{max-width:calc(520rem/var(--s));min-width:min(320px,86vw)}
+  .ty_btns{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(12rem/var(--s));margin-top:calc(16rem/var(--s))}
+</style>

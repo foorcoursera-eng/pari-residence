@@ -63,7 +63,7 @@ export const typesText = 'Siz uchun muhim narsadan boshlang: xonalar soni, maydo
 export const typesCta = 'Tarhni koʻrish';
 
 export const statement = {
-  head: 'Maydoni 27 dan 95 m² gacha boʻlgan oʻttiz uchta tarh',
+  head: 'Maydoni 27 dan 95 m² gacha boʻlgan 33 ta tarh',
   text: 'Ixcham bir xonalidan oilaviy toʻrt xonaligacha.',
 };
 
@@ -118,6 +118,11 @@ export const cta = {
 };
 
 export const contacts = { ...ruContacts, office: 'Savdo boʻlimi', address: 'Samarqand, Goʻroʻgʻli koʻchasi, 6/1', hours: 'Har kuni, 09:00–20:00' };
+
+export const thanks = {
+  meta: 'Rahmat — PARI Residence', title: 'Rahmat!',
+  text: 'Arizangizni oldik. Menejer uchrashuv vaqtini kelishish uchun siz bilan bogʻlanadi.',
+};
 
 export const form = {
   script: 'À bientôt',

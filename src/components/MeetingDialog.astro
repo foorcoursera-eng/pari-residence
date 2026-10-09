@@ -64,7 +64,7 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
 
       <div class="mdlg_c" aria-hidden="true"><span class="mdlg_line"></span><span class="mdlg_rhomb"></span><span class="mdlg_line"></span></div>
 
-      <form class="mdlg_form" data-lead-form novalidate>
+      <form class="mdlg_form" data-lead-form data-thanks={href(lang, '/thanks/')} novalidate>
         <!-- фраза блока 13 — на месте имени на визитке: антиквой, прописными -->
         <h2 class="h5 mdlg_title" id="mdlg-title">{form.title}</h2>
         <div class="mdlg_fields">
@@ -101,7 +101,9 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
 
 <style>
   /* окно на весь экран; затемнение — свой слой (его прозрачность ведёт та же анимация, что и карточку) */
-  .mdlg{border:0;padding:0;margin:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:var(--base-1000);overflow:hidden}
+  /* высота и верх окна — видимая часть экрана (scripts/ui.js пишет --vvh / --vvt по visualViewport): на телефоне
+     с открытой клавиатурой окно занимает ровно место над ней, карточка не уходит под клавиатуру */
+  .mdlg{border:0;padding:0;margin:0;background:transparent;max-width:none;max-height:none;width:100%;height:var(--vvh,100%);top:var(--vvt,0px);bottom:auto;color:var(--base-1000);overflow:hidden}
   .mdlg::backdrop{background:transparent}
   .mdlg_over{position:fixed;inset:0;background:rgba(26,26,26,.6)}
   .mdlg_wrap{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:calc(24rem/var(--s)) calc(48rem/var(--s));pointer-events:none}
@@ -170,7 +172,7 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
   @media (max-width:991px){
     .mdlg_wrap{align-items:flex-end;padding:0}
     .mdlg_card{
-      width:100%;aspect-ratio:auto;max-height:100svh;overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;
+      width:100%;aspect-ratio:auto;max-height:100%;overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;
       grid-template-columns:1fr;row-gap:calc(24rem/var(--s));
       padding:calc(64rem/var(--s)) calc(24rem/var(--s)) max(calc(24rem/var(--s)),env(safe-area-inset-bottom));
     }
@@ -189,6 +191,20 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
     .mdlg_b{flex-direction:column;align-items:stretch}
     .mdlg_consent{max-width:none}
     .mdlg_submit{align-self:flex-start}
+    .mdlg_consent_l{font-size:13px;gap:12px}
+    .mdlg_consent_l input{width:22px;height:22px;margin:0}                 /* галочка под палец: 22 px, вся подпись — тоже кнопка */
+
+    /* клавиатура открыта (класс ставит scripts/ui.js): визитка компактная, чтобы целиком помещалась над клавиатурой —
+       видно и знак, и оба поля, и что человек набирает, и кнопку */
+    .mdlg.is-kb .mdlg_card{padding-top:14px;row-gap:10px}
+    .mdlg.is-kb .mdlg_script{display:none}
+    .mdlg.is-kb .mdlg_mark{width:76px}
+    .mdlg.is-kb .mdlg_l{gap:6px}
+    .mdlg.is-kb .mdlg_title{font-size:17px;line-height:1.15}
+    .mdlg.is-kb .mdlg_form{gap:10px}
+    .mdlg.is-kb .mdlg_label{padding-top:6px}
+    .mdlg.is-kb .mdlg_field input{min-height:40px;padding:2px 0 6px}
+    .mdlg.is-kb .mdlg_b{gap:10px}
   }
   :global(html:has(.mdlg[open])){overflow:hidden}
 </style>
