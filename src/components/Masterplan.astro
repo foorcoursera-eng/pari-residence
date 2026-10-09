@@ -17,8 +17,8 @@ const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991
 ---
 <section class="section clip theme_on-color masterplan" id="masterplan" data-ui="dark" data-masterplan>
   <div class="masterplan_drag" data-drag>
-    <!-- ширина кадра: ПК — 1840 из 1600 (115vw), телефон — 180vw (кадр шире экрана, его тянут пальцем) -->
-    <img class="masterplan_img" src="/img/scenes/masterplan-1600.webp" srcset="/img/scenes/masterplan-1600.webp 1600w, /img/scenes/masterplan-2400.webp 2400w" sizes="(max-width: 991px) 180vw, 115vw"
+    <!-- ширина кадра: ПК — 1840 из 1600 (115vw), телефон — 200vw (кадр вдвое шире экрана, его тянут пальцем, как у ERA) -->
+    <img class="masterplan_img" src="/img/scenes/masterplan-1600.webp" srcset="/img/scenes/masterplan-1600.webp 1600w, /img/scenes/masterplan-2400.webp 2400w" sizes="(max-width: 991px) 200vw, 115vw"
       alt={u.alt.masterplan} loading="lazy" decoding="async" width="1600" height="1400" draggable="false" />
   </div>
   {CLOUDS.map(([n, h, w, hd, hm]) => (
@@ -50,6 +50,8 @@ const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991
     </div>
   </div>
   <div class="masterplan_cursor l1" data-drag-cursor aria-hidden="true"><span>{masterplan.drag}</span></div>
+  <!-- телефон: подсказка по центру кадра, как у ERA («‹ DRAG TO SEE MORE ›») -->
+  <div class="masterplan_hint l1 b-mob" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M8 1 3 6l5 5"/></svg><span>{masterplan.drag}</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m4 1 5 5-5 5"/></svg></div>
   <!-- рамка-переход к следующей сцене (ERA .loc-w_decor): полоса её цвета со скошенными плечами -->
   <div class="masterplan_decor" aria-hidden="true"></div>
 </section>
@@ -85,7 +87,10 @@ const sizes = (h: number, w: number, hd: number, hm: number) => `(max-width: 991
   .masterplan_cursor{text-shadow:0 1px 8px rgba(0,0,0,.35)}
   @media (max-width:991px){
     .masterplan{height:120vw;cursor:auto}
-    .masterplan_drag{width:180vw;left:-40vw;top:0}
+    .masterplan_drag{width:200vw;left:-50vw;top:0}               /* как у ERA (loc-w_bg_img 200 %): кадр вдвое шире экрана, тянется пальцем */
+    .masterplan_hint{position:absolute;left:50%;top:50%;z-index:5;display:flex;align-items:center;gap:calc(10rem/var(--s));transform:translate(-50%,-50%);color:var(--white);white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.35);transition:opacity var(--dur-m) var(--ease-out)}
+    .masterplan_hint svg{width:10px;height:10px;stroke-width:1.4}
+    .masterplan.is-dragging .masterplan_hint,.masterplan.was-dragged .masterplan_hint{opacity:0}
     .masterplan_place{grid-column:1 / 5}
     /* подпись — внизу кадра, в зоне затемнения: посередине она лежала на светлых крышах и не читалась */
     .masterplan_label{bottom:calc(20rem/var(--s))}

@@ -253,8 +253,10 @@ const pins = [
     .hero-s_logo_a{position:relative;left:auto;top:auto;transform:rotate(-12deg);width:calc(130rem/var(--s));margin-top:calc(26rem/var(--s));margin-left:calc(-12rem/var(--s))}   /* ниже RESIDENCE: подъём правого конца не задевает строку */
     .hero-s_logo_a .a2{margin-top:0;font-size:calc(48rem/var(--s))}
     .hero-s_title{font-size:calc(21rem/var(--s))}
-    .hero-s_title{flex-wrap:wrap;justify-content:center;gap:calc(8rem/var(--s)) calc(16rem/var(--s));text-align:center}
-    .hero-s_title .a-left,.hero-s_title .a-right{flex:0 0 auto;text-align:center}
+    /* как у ERA на телефоне («A PLACE» слева, «TO RETURN TO» справа): фразы по краям, каждая в две строки */
+    .hero-s_title{flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:calc(16rem/var(--s))}
+    .hero-s_title .a-left,.hero-s_title .a-right{flex:0 1 48%;white-space:normal}
+    .hero-s_title .a-left{text-align:left}.hero-s_title .a-right{text-align:right}
     .hero-s_tabs{position:static;transform:none;order:3;flex:0 0 100%;justify-content:center;margin-top:calc(12rem/var(--s))}
     .hero-w_bg{left:calc(-24rem/var(--s))}
     .hero-s_b{padding-inline:calc(24rem/var(--s))}

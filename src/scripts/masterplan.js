@@ -51,7 +51,7 @@ $$('[data-masterplan]').forEach((sec) => {
     if (!touch) y = Math.min(b.maxY, Math.max(b.minY, py + (e.clientY - sy)));
     drag.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   });
-  const up = () => { down = false; sec.classList.remove('is-dragging'); };
+  const up = () => { down = false; sec.classList.remove('is-dragging'); if (Math.abs(x - px) > 8) sec.classList.add('was-dragged'); };   /* потянули — подсказка гаснет */
   sec.addEventListener('pointerup', up);
   sec.addEventListener('pointercancel', up);
   /* смена раскладки: кадр возвращается в исходное положение, границы у него другие */

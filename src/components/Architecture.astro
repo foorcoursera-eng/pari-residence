@@ -71,13 +71,16 @@ import BtnCircle from './BtnCircle.astro';
   .archi_btn{grid-column:7 / 8;display:flex;align-items:end}
   @media (max-width:991px){
     .archi{height:auto}
-    .archi_w{position:relative;height:auto;overflow:visible;padding-bottom:calc(40rem/var(--s))}
+    /* как у ERA (arch-s на телефоне): высокий кадр фасада, слово — сверху на небе, цитата, авторы и кнопка —
+       белым поверх нижней части кадра с затемнением (было: текст под кадром на молочном) */
+    .archi_w{position:relative;height:auto;overflow:hidden;padding-bottom:0}
     .archi_win,:global(.has-motion) .archi_win{position:relative;inset:auto;clip-path:none}
-    .archi_frame{position:relative;inset:auto;transform:none;width:100%;height:auto;aspect-ratio:.91}
+    .archi_frame{position:relative;inset:auto;transform:none;width:100%;height:auto;aspect-ratio:1/2.1}
     .archi_fl{display:none}
-    .archi_frame img{position:static;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:none}
+    .archi_frame img{position:static;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transform:none}
+    .archi_grad{opacity:1;background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,0) 22%),linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 78%,rgba(0,0,0,.72))}
     .archi_word{font-size:min(calc(58rem/var(--s)),calc(88vw / (var(--chars) * .64)));top:calc(24rem/var(--s))}
-    .archi_text{position:relative;bottom:auto;opacity:1;transform:none;color:var(--base-1000);--c-text:var(--base-1000);--c-line:var(--base-1000-line);margin-top:calc(32rem/var(--s))}
+    .archi_text{position:absolute;left:0;right:0;bottom:calc(40rem/var(--s));opacity:1;transform:none;margin-top:0}
     .archi_copy,.archi_btn{grid-column:1 / 5}
     .archi_credits{padding-left:0}
     .archi :global(.flower){display:none}

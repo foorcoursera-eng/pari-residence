@@ -34,6 +34,9 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
 ---
 <section class="section clip theme_on-light concept" data-ui="light" data-hscroll>
   <div class="concept-w" data-hscroll-w>
+    <!-- телефон (как ERA loc-info / loc-intro): белые розы из верхнего левого и нижнего левого углов главы -->
+    <Flower corner="tl" w={600} d={220} wm={320} dm={115} clip="1" mobOnly />
+    <Flower corner="bl" w={600} d={220} wm={300} dm={105} clip="2" mobOnly />
     <div class="concept-track" data-hscroll-track>
 
       <!-- белые розы: из левого нижнего угла панели 1 (срезы куста — за краями экрана) и в панели 2 — из-за кадра
@@ -76,7 +79,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
       </h2>
       <!-- линия пути: прорисовывается слева направо, точки и подписи — когда линия до них доходит
            (scripts/scenes.js, data-stop — доля ширины); общее появление сцен её не трогает -->
-      <div class="concept-path" data-path data-no-reveal>
+      <div class="concept-path" data-path data-no-reveal data-lenis-prevent>
         <div class="concept-path_map">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={u.pathLabel}>
           <path class="concept-path_line" d={pathD} fill="none" stroke="currentColor" stroke-width="1.4" />
@@ -174,12 +177,20 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-relief{width:70%}
     .concept-symbol{position:static;transform:none;margin-top:calc(40rem/var(--s))}
     .concept-place{font-size:calc(64rem/var(--s));white-space:normal;text-align:center;max-width:none;margin-bottom:0}
-    .concept-terrace{width:100%;height:auto;aspect-ratio:.66}
-    .concept-side{width:100%}
+    /* как ERA loc-intro на телефоне: кадр 3:4 в колонках 2–4 (прижат вправо), текст и кнопка — там же */
+    .concept-terrace{width:75%;height:auto;aspect-ratio:3/4;align-self:flex-end}
+    .concept-side{width:75%;align-self:flex-end}
+    .concept-btn{align-self:flex-end;width:75%}
     .concept-city{width:100%}
     .concept-city_a{margin:calc(-16rem/var(--s)) 0 calc(-20rem/var(--s))}
     .concept-path_lbl.is-first{transform:translate(-12px,calc(-100% - 14px));align-items:flex-start;text-align:left}
     .concept-p1{min-height:0}
-    .concept-path{width:100%}
+    /* путь — как ERA loc-path на телефоне: линия в 2,5 раза шире экрана, листается пальцем вбок */
+    .concept-path{width:calc(100% + 48rem/var(--s));margin-inline:calc(-24rem/var(--s));overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:calc(24rem/var(--s))}
+    .concept-path::-webkit-scrollbar{display:none}
+    .concept-path>.concept-path_map{width:250%}
+    .concept-path>.concept-path_note{position:sticky;left:0;width:calc(100vw - 48rem/var(--s))}
+    .concept-path_lbl.is-far,.concept-path_lbl.is-below.is-far{transform:translate(-50%,calc(-100% - 14px))}
+    .concept-path_lbl.is-below.is-far{transform:translate(-50%,14px)}
   }
 </style>

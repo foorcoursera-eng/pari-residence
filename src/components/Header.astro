@@ -56,6 +56,8 @@ const langPath = path === '/404/' ? '/' : path;
   </nav>
   <button class="nav-item header-nav_menu" type="button" aria-expanded="false" aria-controls="mnav" aria-label={u.openMenu} data-menu-btn data-label-open={u.menu} data-label-close={closeLabel}>
     <span class="nav-item_label"><span class="nav-item_label_text l2" data-menu-label>{u.menu}</span><span class="nav-item_label_text is-2 l2" aria-hidden="true" data-menu-label>{u.menu}</span></span>
+    <!-- три точки, как у ERA (btn-menu ico-24): две наложенные колонки; меню открыто — расходятся на ±45° в крестик -->
+    <span class="hdr-dots" aria-hidden="true"><svg class="hdr-dots_1" viewBox="0 0 24 24"><path d="M13.5 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0-7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0-7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" fill="currentColor"/></svg><svg class="hdr-dots_2" viewBox="0 0 24 24"><path d="M13.5 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0-7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0-7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" fill="currentColor"/></svg></span>
   </button>
 </div>
 
@@ -117,7 +119,11 @@ const langPath = path === '/404/' ? '/' : path;
     .header-nav{top:calc(24rem/var(--s));right:calc(24rem/var(--s));flex-direction:row;align-items:center;gap:calc(16rem/var(--s))}
     .header-nav_main,.header-nav .u-24,.header-nav_item{display:none}
     .header-nav_lang{display:none}                              /* языки — в меню, крупными кнопками */
-    .header-nav_menu{display:block;min-height:44px;min-width:44px;padding-left:calc(12rem/var(--s))}
+    .header-nav_menu{display:flex;align-items:center;gap:calc(4rem/var(--s));min-height:44px;min-width:44px;padding-left:calc(12rem/var(--s))}
+    .hdr-dots{position:relative;flex:none;width:max(20px,calc(24rem/var(--s)));height:max(20px,calc(24rem/var(--s)))}
+    .hdr-dots svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(180deg);transition:transform var(--dur-l) var(--ease-out)}
+    :global(html.is-menu-open) .hdr-dots_1{transform:rotate(-45deg)}
+    :global(html.is-menu-open) .hdr-dots_2{transform:rotate(45deg)}
   }
   .mnav{
     position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;justify-content:space-between;

@@ -5,6 +5,7 @@ import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const { arch } = tr(lang);
 const u = tr(lang).ui;
+import Flower from './Flower.astro';
 ---
 <section class="section z-2 theme_on-brand cutout" data-ui="light">
   <div class="cutout_img" data-parallax="6">
@@ -12,6 +13,8 @@ const u = tr(lang).ui;
       alt={u.alt.cutout} loading="lazy" decoding="async" width="1440" height="1080" />
   </div>
   <div class="cutout_grad" aria-hidden="true"></div>
+  <!-- телефон (как ERA quote с бугенвиллеей): белые розы из нижнего левого угла поверх кадра -->
+  <Flower corner="bl" w={600} d={220} wm={330} dm={120} clip="1" mobOnly />
   <div class="container cutout_text theme_on-color">
     <div class="grid">
       <div class="cutout_quote" data-reveal-w>
@@ -33,11 +36,14 @@ const u = tr(lang).ui;
   .cutout_p{margin-top:calc(16rem/var(--s));max-width:calc(440rem/var(--s))}
   .cutout_text{position:absolute;left:0;right:0;top:calc(897rem/var(--s))}
   .cutout_quote{grid-column:6 / 10}
+  /* телефон — как ERA (quote-w): сначала цитата, под ней кадр квадратом во всю ширину (кадр прижат влево,
+     как quote-w_bg_img object-position 0% 50%), розы из нижнего левого угла */
   @media (max-width:991px){
-    .cutout{height:auto;aspect-ratio:auto;min-height:0;overflow:visible}
-    .cutout_img{position:relative}
+    .cutout{height:auto;aspect-ratio:auto;min-height:0;overflow:clip;display:flex;flex-direction:column}
+    .cutout_img{position:relative;order:2;aspect-ratio:1;overflow:hidden}
+    .cutout_img img{height:100%;object-fit:cover;object-position:0% 50%}
     .cutout_grad{display:none}
-    .cutout_text{position:relative;top:auto;bottom:auto;padding-block:calc(24rem/var(--s)) calc(48rem/var(--s));color:var(--base-1000);--c-text:var(--base-1000)}   /* поля по бокам — от .container */
+    .cutout_text{order:1;position:relative;top:auto;bottom:auto;padding-block:calc(64rem/var(--s)) calc(32rem/var(--s));color:var(--base-1000);--c-text:var(--base-1000)}   /* поля по бокам — от .container */
     .cutout_quote{grid-column:1 / 5}
   }
 </style>

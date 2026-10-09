@@ -98,7 +98,12 @@ const u = tr(lang).ui;
     .types_pag{position:relative;top:auto;margin-top:calc(16rem/var(--s))}
     .statement{min-height:0}
     .statement_in{padding-top:calc(120rem/var(--s));padding-bottom:calc(120rem/var(--s))}
-    .types_card{order:0}.types_titles{order:1}.types_pag{order:2}.types_row{order:3}
+    /* как у ERA (apart-type на телефоне): фото → название → комнаты и площадь в одну строку по центру →
+       текст и кнопка по центру → листание */
+    .types_card{order:0}.types_titles{order:1}.types_row{order:2}.types_pag{order:3;margin-top:calc(32rem/var(--s))}
+    .types_spec{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:center;column-gap:calc(40rem/var(--s));text-align:center}
+    .types_spec .u-24{display:none}
+    .types_desc{text-align:center}
     .statement_text{width:100%;margin-top:calc(48rem/var(--s))}
     .statement_text{font-size:calc(30rem/var(--s))}
     .types_title{font-size:calc(40rem/var(--s))}
