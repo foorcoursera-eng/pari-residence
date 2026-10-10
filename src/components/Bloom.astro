@@ -1,0 +1,27 @@
+---
+/* Каскад цветущей сакуры — один в один как .flower у ERA (бугенвиллея): квадрат 800 × 800 единиц макета на ПК
+   и 400 × 400 на телефоне (96 % ширины), стоит по точным отступам ERA от своего блока, поворот или зеркало —
+   как в их CSS (rotate(90deg), scaleY(-1) …). Видео — Blender (renders/make-sakura-3d.py, каскады c1…c7 по образцу
+   роликов ERA 01…07: всё свисает с верхнего края кадра, срез — за краем блока), рисует scripts/rose.js;
+   движение на прокрутке — scripts/bloom.js (как у ERA: ползёт вниз −10 → 10 %, над фото — вверх и т. д.).
+     clip — ролик s1…s7 (src/data/flower-video.json);
+     d / m — место на ПК / телефоне: { l, t, r, b, w } — числа в единицах макета (1600 = ширина ПК, 416 — телефона)
+             или готовые строки CSS; нет m — на телефоне цветка нет, нет d — только на телефоне;
+     tf / tfm — поворот или отражение (ПК / телефон), как transform у ERA;
+     motion — down (по умолчанию), up, hs-x (уезжает влево с горизонтальной лентой), exit-y (уходит вниз в конце
+              главы), none (двигает сцена — «Архитектура», scripts/archi.js). */
+import clips from '../data/flower-video.json';
+type Box = { l?: number | string; t?: number | string; r?: number | string; b?: number | string; w: number | string };
+interface Props { clip: string; d?: Box; m?: Box; tf?: string; tfm?: string; motion?: 'down' | 'up' | 'hs-x' | 'exit-y' | 'none' }
+const { clip, d, m, tf = 'none', tfm, motion = 'down' } = Astro.props;
+const vdata = clips[clip];
+const u = (v: number | string | undefined) => v === undefined ? 'auto' : typeof v === 'number' ? `calc(${v}rem/var(--s))` : v;
+const vars = (b: Box | undefined, p: string) => b ? `--${p}l:${u(b.l)};--${p}t:${u(b.t)};--${p}r:${u(b.r)};--${p}b:${u(b.b)};--${p}w:${u(b.w)}` : '';
+const style = [vars(d, 'd'), vars(m, 'm'), `--dtf:${tf}`, `--mtf:${tfm ?? tf}`].filter(Boolean).join(';');
+const cls = ['flower', 'bloom', m ? 'has-mob' : '', d ? '' : 'is-mob-only', m ? '' : 'is-desk-only'].filter(Boolean).join(' ');
+---
+<div class={cls} style={style} aria-hidden="true" data-flower data-clip={clip} data-flip="0" data-depth="0" data-bloom={motion}>
+  <div class="flower_in">
+    <img src={vdata.img + '-900.webp'} srcset={`${vdata.img}-480.webp 480w, ${vdata.img}-900.webp 900w, ${vdata.img}-1350.webp 1350w`} sizes="(max-width: 991px) 96vw, 50vw" alt="" loading="lazy" decoding="async" width={vdata.w} height={vdata.h} />
+  </div>
+</div>

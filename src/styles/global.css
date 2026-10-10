@@ -249,6 +249,13 @@ html:not(.has-motion) .bfly .bfly_wing{animation:none}
   .flower{display:none}
   .flower.has-mob{display:block;--fw:var(--wm);--fd:var(--dm)}   /* размеры — из стиля компонента */
 }
+/* каскады сакуры (Bloom.astro) — места и повороты ERA .flower.*: отступы от своего блока, поворот вокруг центра */
+.flower.bloom{width:var(--dw);height:var(--dw);left:var(--dl);top:var(--dt);right:var(--dr);bottom:var(--db)}
+.flower.bloom .flower_in{transform-origin:50% 50%;transform:var(--dtf)}
+@media (max-width:991px){
+  .flower.bloom.has-mob{width:var(--mw);height:var(--mw);left:var(--ml);top:var(--mt);right:var(--mr);bottom:var(--mb)}
+  .flower.bloom.has-mob .flower_in{transform:var(--mtf)}
+}
 
 /* ---------- арка (ERA section.arch): верх секции — дуга огромного круга ---------- */
 .section.arch{background:transparent!important}

@@ -2,7 +2,8 @@
 /* Сцена 9 ERA (section.arch, ~3000 px): светлая арка поднимается над кадром удобств;
    h1 в три строки + каллиграфия a1; коллаж: тёмный блок с вертикальным кадром
    слева, горизонтальный кадр справа; h5 + p1 + l1 + круглая кнопка;
-   розы поверх кадра сада, как у ERA (interior: цветок над верхом фото сада, едет вверх быстрее страницы) —
+   каскад сакуры поверх кадра сада, как у ERA (interior: квадрат во всю ширину фото, top −64, едет вверх быстрее
+   страницы; s6); раньше здесь были розы —
    09.10.2026 по просьбе владельца (раньше ветку здесь убрали по гайдбуку §5.1 «один визуальный центр»);
    срез куста — сверху и слева, на тёмном блоке: тёмная листва уходит в тёмный фон;
    внизу слайдер интерьеров 1123×702 с пагинацией. */
@@ -11,7 +12,7 @@ const { lang = 'ru' } = Astro.props;
 const { space } = tr(lang);
 const u = tr(lang).ui;
 import BtnCircle from './BtnCircle.astro';
-import Flower from './Flower.astro';
+import Bloom from './Bloom.astro';
 ---
 <section class="section arch clip space" data-ui="light" style="--arch-bg:var(--base-0)">
   <div class="arch_shape" aria-hidden="true"></div>
@@ -20,10 +21,10 @@ import Flower from './Flower.astro';
     <h3 class="a1 a-center space_script">{space.script}</h3>
 
     <div class="space_collage">
-      <!-- телефон (как ERA interior): тёмная рамка во всю ширину, фото сада по центру, белые розы свисают из её
-           верхнего правого угла — срезы куста по краям рамки -->
-      <div class="space_block" aria-hidden="true"><Flower corner="tr" w={600} d={220} wm={330} dm={120} clip="2" mobOnly /></div>
+      <div class="space_block" aria-hidden="true"></div>
       <div class="space_garden" data-parallax="10"><img src="/img/scenes/garden2-700.webp" alt={u.alt.garden} loading="lazy" decoding="async" width="700" height="933" /></div>
+      <!-- ERA interior: каскад во всю ширину фото сада, на 64 выше его верха (там же, где фото: ПК 88/150, телефон по центру) -->
+      <Bloom clip="s6" d={{ l: 88, t: 86, w: 368 }} m={{ l: 'calc(50% - 115rem/var(--s))', t: -9, w: 230 }} motion="up" />
       <div class="space_terrace" data-parallax="-8"><img src="/img/scenes/terrace2-1200.webp" alt={u.alt.terrace} loading="lazy" decoding="async" width="1200" height="900" /></div>
     </div>
 
