@@ -11,7 +11,7 @@ const NAMES = {
   ru: { title: 'Новая заявка — PARI Residence', name: 'Имя', phone: 'Телефон', page: 'Страница',
         source: 'Источник', campaign: 'Кампания', landing: 'Точка входа', referrer: 'Переход с',
         rooms: 'Интересует', flat: 'Квартира',
-        device: 'Устройство', lang: 'Язык', site: 'Сайт' },
+        device: 'Устройство', lang: 'Язык', site: 'Сайт', cta: 'Кнопка' },
 };
 
 /**
@@ -35,6 +35,7 @@ async function sendLead(lead) {
   if (lead.site) { lines.splice(1, 0, `${L.site}: ${lead.site}`); }
   if (lead.rooms) { lines.splice(3, 0, `${L.rooms}: ${lead.rooms}`); }
   if (lead.flat) { lines.splice(3, 0, `${L.flat}: ${lead.flat}`); }
+  if (lead.cta) { lines.push(`${L.cta}: «${lead.cta}»${lead.block ? ` — блок «${lead.block}»` : ''}`); }
   const src = [lead.source, lead.medium, lead.campaign].filter(Boolean).join(' / ');
   if (src) { lines.push(`${L.source}: ${src}`); }
   if (lead.content || lead.term) { lines.push(`${L.campaign}: ${[lead.content, lead.term].filter(Boolean).join(' / ')}`); }

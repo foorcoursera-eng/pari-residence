@@ -101,8 +101,9 @@ $$('footer.footer').forEach((f) => {
   try {
     if (!sessionStorage.getItem('pari-visit')) {
       const q = new URLSearchParams(location.search);
-      const v = { landing_page: location.pathname + location.search, referrer: document.referrer.slice(0, 200) };
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => { if (q.get(k)) v[k] = q.get(k); });
+      const v = { landing_page: location.pathname + location.search, referrer: document.referrer.slice(0, 200), visit_at: new Date().toISOString() };
+      /* метки рекламы и отметки клика (Google gclid, Директ yclid, Facebook/Instagram fbclid) — для CRM */
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'yclid', 'fbclid'].forEach((k) => { if (q.get(k)) v[k] = q.get(k); });
       sessionStorage.setItem('pari-visit', JSON.stringify(v));
     }
   } catch (e) { /* приватный режим — без меток */ }
@@ -128,6 +129,22 @@ function track(event, params = {}) {
 const trackNow = (event, params = {}) => send(event, { page: location.pathname, ...params });
 window.pariTrack = track;
 
+/* кнопка, которой открыли окно заявки: её подпись и блок страницы уходят в CRM («откуда заявка») */
+let leadFrom = null;
+const textOf = (el) => {
+  if (!el) return '';
+  const sr = el.querySelector('.visually-hidden');                 /* заголовки разрезаны на буквы — читаем их скрытую копию */
+  return (sr ? sr.textContent : el.textContent).replace(/\s+/g, ' ').trim().slice(0, 120);
+};
+function leadPlace(from) {
+  if (!from) return {};
+  const cta = (from.getAttribute('aria-label') || textOf(from)).slice(0, 80);
+  if (from.closest('[data-mnav]')) return { cta, block: 'меню телефона' };
+  if (from.closest('[data-header-nav]')) return { cta, block: 'шапка' };
+  const sec = from.closest('section, footer');
+  return { cta, block: textOf(sec && sec.querySelector('h1, h2, h3')) };
+}
+
 function leadContext() {
   let visit = {};
   try { visit = JSON.parse(sessionStorage.getItem('pari-visit') || '{}'); } catch (e) { /* нет хранилища */ }
@@ -138,6 +155,8 @@ function leadContext() {
     language: document.documentElement.lang,
     device: matchMedia('(max-width: 991px)').matches ? 'mobile' : 'desktop',
     site: 'pari-residence.uz',
+    title: document.title.slice(0, 160),
+    ...leadPlace(leadFrom),
   };
   if (flatInfo) {
     /* значения — из data-атрибутов (их пишет scripts/flat.js при выборе квартиры), а не из текста
@@ -228,6 +247,7 @@ if (menuBtn && menuNav) {
       closing = false;
       /* открыли из меню телефона: кнопка в меню спрячется, фокус потом вернётся на «Меню» */
       opener = from && from.closest('[data-mnav]') ? menuBtn : from;
+      leadFrom = from || null;
       if (!sending) status.textContent = '';                       /* старое «Спасибо» или ошибка — от прошлого раза */
       if (!dlg.open) dlg.showModal();
       lockScroll(true);
