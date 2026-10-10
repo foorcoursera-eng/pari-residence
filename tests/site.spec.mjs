@@ -372,17 +372,21 @@ test.describe('главная', () => {
     await expect(page.locator('[data-tab-text]').nth(1)).toHaveClass(/is-active/);
   });
 
-  /* 28.09: ветка вишни — WebGL; с 09.10 — живые розы (видео с прозрачностью в WebGL); без WebGL остаётся картинка */
-  test('розы оживают: холст вместо неподвижной картинки', async ({ page }) => {
+  /* 28.09: ветка вишни — WebGL; 09.10 — живые розы; с 10.10 — каскады сакуры как цветы ERA (видео с прозрачностью
+     в WebGL); без WebGL остаётся картинка */
+  test('каскад сакуры оживает: холст вместо неподвижной картинки, размер и место как у ERA', async ({ page }) => {
     await open(page, '/');
     const gl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
     test.skip(!gl, 'в этом браузере нет WebGL — остаётся картинка');
-    /* розы — в нижних углах блока, два ролика (слева и справа): оба должны ожить */
+    /* ERA apart-info: один куст из левого нижнего угла блока, квадрат в половину ширины экрана */
     await page.evaluate(() => { const s = document.querySelector('.statement'); scrollTo(0, s.getBoundingClientRect().bottom + scrollY - innerHeight); });
     const fl = page.locator('.statement .flower');
-    await expect(fl).toHaveCount(2);
-    for (let i = 0; i < 2; i++) await expect(fl.nth(i)).toHaveClass(/is-gl/, { timeout: 10_000 });
-    await expect(page.locator('.statement .flower canvas.flower_gl')).toHaveCount(2);
+    await expect(fl).toHaveCount(1);
+    await expect(fl).toHaveClass(/is-gl/, { timeout: 10_000 });
+    await expect(page.locator('.statement .flower canvas.flower_gl')).toHaveCount(1);
+    const box = await fl.evaluate((el) => ({ w: el.offsetWidth, vw: innerWidth, left: el.offsetLeft }));
+    expect(Math.abs(box.w - box.vw / 2)).toBeLessThan(2);               /* 800 из 1600 */
+    expect(box.left).toBeLessThan(0);                                     /* срез — за левым краем */
   });
 
   /* 29.09: скрытые в раскладке холсты лепестков (display:none) давали нулевой прямоугольник в 0,0 и считались
