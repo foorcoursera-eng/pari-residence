@@ -592,6 +592,12 @@ test.describe('готовые файлы', () => {
     /* «Контакты» в шапке и меню — страница, а не якорь подвала */
     expect(readFileSync(dist('index.html'), 'utf8')).not.toContain('href="#contacts"');
   });
+  /* 10.10: перенаправление прежнего сайта /contacts/ → /#contacts перекрывало новую страницу на сервере */
+  test('перенаправления сервера не перекрывают страницы сайта', () => {
+    const cfg = JSON.parse(readFileSync(new URL('../deploy/vercel.json', import.meta.url), 'utf8'));
+    const hidden = (cfg.redirects || []).map((r) => r.source).filter((src) => !/[:(*]/.test(src) && existsSync(dist(src.replace(/^\//, '') + 'index.html')));
+    expect(hidden).toEqual([]);
+  });
 
   /* 29.09: 19 из 62 планировок (почти все 3- и 4-комнатные) были доступны поисковику только через карту сайта */
   test('все страницы планировок достижимы по ссылкам из каталога', () => {
