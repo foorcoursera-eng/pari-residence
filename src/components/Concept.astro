@@ -73,8 +73,8 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
         <p class="p1">{concept.sideText}</p>
       </div>
       <div class="concept-btn"><BtnCircle label={concept.cta} href="#masterplan" butterfly />
-        <!-- телефон: ERA loc-intro — низ блока «Район» (bottom 0, left −96 от колонки), перевёрнут на 180° -->
-        <Bloom clip="s2" m={{ l: -188, b: 0, w: 400 }} tf="rotate(180deg)" />
+        <!-- телефон: ERA loc-intro — низ блока «Район» (bottom 0, left −96 от колонки и ещё −40: у нас колонка текста шире, куст не закрывает текст), перевёрнут на 180° -->
+        <Bloom clip="s2" m={{ l: -228, b: 0, w: 400 }} tf="rotate(180deg)" />
       </div>   {/* страницы «Расположение» пока нет — ведём на генплан этой же страницы */}
 
       <!-- панель 3: город и путь -->
