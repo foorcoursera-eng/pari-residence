@@ -101,11 +101,6 @@
       "permanent": true
     },
     {
-      "source": "/contacts/",
-      "destination": "/#contacts",
-      "permanent": true
-    },
-    {
       "source": "/project/",
       "destination": "/",
       "permanent": true
@@ -148,11 +143,6 @@
     {
       "source": "/uz/location/",
       "destination": "/uz/#masterplan",
-      "permanent": true
-    },
-    {
-      "source": "/uz/contacts/",
-      "destination": "/uz/#contacts",
       "permanent": true
     },
     {

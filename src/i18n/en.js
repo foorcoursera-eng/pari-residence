@@ -123,6 +123,19 @@ export const thanks = {
   text: 'We have received your request. A manager will contact you to arrange a time for the meeting.',
 };
 
+/* Contact page (like ERA: columns, area map, social links) */
+export const contactPage = {
+  meta: { title: 'Contact PARI Residence — sales office in Samarkand',
+    description: 'PARI Residence sales office: 6/1 Gurugli Street, Samarkand, daily 09:00–20:00. Phone +998 55 705 05 05, email, Telegram, Instagram and Facebook.' },
+  title: 'Contact us', crumb: 'Contact',
+  write: 'Write us', talk: 'Talk to us', location: 'Location',
+  locLines: ['Gurugli Street, Zaliniya district', 'Samarkand, Uzbekistan'],
+  social: 'PARI Residence on social media',
+  map: { gurugli: 'Gurugli St.', gagarin: 'Gagarin St.', rudaki: 'Rudaki St.', rumi: 'Jalaliddin Rumi Park' },
+  mapAlt: 'Area map: PARI Residence sales office on Gurugli Street, Samarkand',
+  osm: '© OpenStreetMap contributors',
+};
+
 export const form = {
   script: 'À bientôt',
   title: 'Picture your life here.',

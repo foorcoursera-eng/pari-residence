@@ -1,0 +1,175 @@
+---
+/* Страница «Контакты» — как contact у ERA (10.10.2026, владелец: «хочу вкладку Контакты как у ERA,
+   отдельной страницей, с картой и соцсетями»). Порядок ERA: огромный заголовок; три колонки
+   «Напишите нам» (почта) | «Офис продаж» (адрес) + «Расположение» | «Позвоните нам» (телефон, Telegram);
+   карта района на всю ширину с тёмной меткой офиса и знаком; слева рамка с соцсетями, справа круглая кнопка
+   записи; затем финальный кадр и подвал с тем же переходом, что на главной (scripts/ending.js).
+   На телефоне: заголовок, колонки одна под другой (почта, телефон, офис, расположение), карта шире экрана,
+   под ней соцсети и кнопка.
+   Все данные — подтверждённые (i18n contacts; почта и Facebook — от владельца 10.10). Карта — схема из
+   OpenStreetMap (renders/make-map.py), подписи — HTML поверх неё, на языке страницы. */
+import Base from '../layouts/Base.astro';
+import BtnCircle from '../components/BtnCircle.astro';
+import FinalCta from '../components/FinalCta.astro';
+import Footer from '../components/Footer.astro';
+import parts from '../data/logo-parts.json';
+import map from '../data/map.json';
+import { t, href } from '../i18n/index.js';
+import { contactLd } from '../data/seo.js';
+interface Props { lang: string }
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.contacts;
+const P = d.contactPage;
+const u = d.ui;
+const crumbs = [{ t: u.home, href: href(lang, '/') }, { t: P.crumb }];
+const hours = c.hours.replace(/,\s*/, ' ');
+/* пункт-ссылка с подменой подписи при наведении (ERA nav-item, hover="text") */
+const item = (text: string) => `<span class="nav-item_label"><span class="nav-item_label_text l1">${text}</span><span class="nav-item_label_text is-2 l1" aria-hidden="true">${text}</span></span>`;
+const SOCIAL = [
+  { name: 'Telegram', href: c.telegram, svg: '<path fill="currentColor" fill-rule="evenodd" d="M21.4 3.3 2.6 10.6c-1.1.4-1 1.6 0 1.9l4.6 1.5 1.8 5.7c.2.7 1.1.9 1.6.4l2.6-2.5 4.6 3.4c.6.4 1.4.1 1.6-.6L23 4.6c.2-.9-.7-1.6-1.6-1.3ZM9.7 14.4l-.4 3.9-1.4-4.4 10.2-6.4-8.4 6.9Z"/>' },
+  { name: 'Instagram', href: c.instagram, svg: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>' },
+  { name: 'Facebook', href: c.facebook, svg: '<path fill="currentColor" d="M13.5 21.5v-8h2.7l.4-3.1h-3.1V8.5c0-.9.3-1.5 1.5-1.5h1.7V4.2c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.6v3.1h2.7v8h3.2Z"/>' },
+];
+---
+<Base lang={lang} path="/contacts/" title={P.meta.title} description={P.meta.description} crumbs={crumbs} jsonld={contactLd(lang, crumbs)} scrollbar={false}>
+  <section class="section clip theme_on-brand contact" data-ui="light">
+    <div class="container">
+      <div class="contact_head">
+        <h1 class="h1 a-center contact_title" style={`--chars:${P.title.length}`}>{P.title}</h1>
+      </div>
+      <div class="grid contact_info" data-reveal-w>
+        <div class="contact_col contact_email">
+          <h2 class="l1 reg a-center">{P.write}</h2>
+          <div class="u-4"></div>
+          <a class="nav-item" href={`mailto:${c.email}`} set:html={item(c.email)} />
+        </div>
+        <div class="contact_col contact_loc">
+          <div class="contact_loc_item">
+            <h3 class="l1 reg a-center">{c.office}</h3>
+            <div class="u-4"></div>
+            <a class="nav-item" href={c.route} target="_blank" rel="noopener" set:html={item(c.address)} />
+          </div>
+          <div class="contact_loc_item">
+            <h3 class="l1 reg a-center">{P.location}</h3>
+            <div class="u-4"></div>
+            <a class="nav-item" href={c.yandex} target="_blank" rel="noopener" set:html={item(P.locLines.join('<br>'))} />
+          </div>
+        </div>
+        <div class="contact_col contact_phone">
+          <h3 class="l1 reg a-center">{P.talk}</h3>
+          <div class="u-4"></div>
+          <a class="nav-item" href={`tel:${c.tel}`} set:html={item(c.phone)} />
+          <a class="nav-item" href={c.telegram} target="_blank" rel="noopener" set:html={item('Telegram')} />
+        </div>
+      </div>
+      <div class="grid contact_stage" data-reveal-w>
+        <div class="contact_map">
+          <div class="contact_map_c" data-parallax="4">
+            <img class="contact_map_img" src="/img/map/pari-map.svg" alt={P.mapAlt} width={map.w} height={map.h} loading="eager" decoding="async" />
+            {map.labels.map((l) => (
+              <span class:list={['contact_lbl', { 'is-dot': l.dot }]} style={`left:${l.x}%;top:${l.y}%;--a:${l.a || 0}deg`} aria-hidden="true">{P.map[l.key]}</span>
+            ))}
+            <div class="contact_pin" style={`left:${map.pin.x}%;top:${map.pin.y}%`}>
+              <a class="contact_pin_c theme_on-dark" href={c.route} target="_blank" rel="noopener" aria-label={`${c.office}: ${c.address}. ${u.route}`}>
+                <span class="contact_pin_info">
+                  <span class="l2">{c.office}</span>
+                  <span class="l2 reg">{hours}</span>
+                </span>
+                <span class="contact_pin_logo" aria-hidden="true"><svg viewBox={parts.viewBox} fill="currentColor" set:html={parts.script}></svg></span>
+              </a>
+            </div>
+            <span class="contact_osm" aria-hidden="true">{P.osm}</span>
+          </div>
+        </div>
+        <nav class="contact_social" aria-label={P.social}>
+          <ul class="contact_social_list">
+            {SOCIAL.map((s) => (
+              <li><a class="contact_social_btn" href={s.href} target="_blank" rel="noopener" aria-label={s.name}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.svg}></svg></a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="contact_btn"><BtnCircle label={u.meeting} dialog /></div>
+      </div>
+    </div>
+  </section>
+  <FinalCta lang={lang} />
+  <Footer lang={lang} scene />
+  <script>
+    /* переход «финальный кадр → подвал», как на главной; общий код страниц — scripts/site.js (Base.astro) */
+    import '../scripts/ending.js';
+  </script>
+</Base>
+
+<style>
+  .contact{position:relative;overflow:clip}
+  .contact_head{padding-top:calc(48rem/var(--s))}
+  /* Cormorant шире узкой антиквы ERA: при 192 заголовок наезжал на меню шапки — 150 (≈ половина ширины, как у ERA) */
+  .contact_title{white-space:nowrap;font-size:calc(150rem/var(--s))}
+  .contact_info{margin-top:calc(120rem/var(--s))}
+  .contact_col{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .contact_col .nav-item{text-align:center}
+  .contact_email{grid-column:2 / 4}
+  .contact_loc{grid-column:5 / 7;gap:calc(32rem/var(--s))}
+  .contact_phone{grid-column:8 / 10}
+  .contact_loc_item{display:flex;flex-direction:column;align-items:center}
+
+  /* сцена с картой: карта на всю ширину экрана (за поля контейнера), поверх — соцсети и кнопка */
+  .contact_stage{margin-top:calc(100rem/var(--s));align-items:center;grid-template-columns:repeat(10,minmax(0,1fr))}
+  .contact_map{grid-area:1 / 1 / 2 / 11;position:relative;z-index:0;margin-inline:calc(-48rem/var(--s))}
+  .contact_map_c{position:relative;width:100%;aspect-ratio:1600 / 1000}
+  .contact_map_img{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
+  .contact_social{grid-area:1 / 2 / 2 / 4;z-index:2;justify-self:center;margin-top:calc(-120rem/var(--s))}
+  .contact_btn{grid-area:1 / 8 / 2 / 10;z-index:2;justify-self:center;margin-top:calc(-120rem/var(--s))}
+
+  /* подписи карты: улицы — вдоль улицы, чуть в стороне от неё; парк — точка и подпись (как у ERA) */
+  .contact_lbl{position:absolute;font-family:var(--font-text);font-weight:600;font-size:max(8px,calc(8.5rem/var(--s)));line-height:1.25;
+    letter-spacing:.14em;text-transform:uppercase;color:#6F5A3C;white-space:nowrap;pointer-events:none;
+    transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(-11rem/var(--s)))}
+  .contact_lbl.is-dot{transform:translate(calc(-4rem/var(--s)),-50%);white-space:normal;width:calc(150rem/var(--s));padding-left:calc(14rem/var(--s))}
+  .contact_lbl.is-dot::before{content:'';position:absolute;left:0;top:calc(50% - 3rem/var(--s));width:calc(6rem/var(--s));height:calc(6rem/var(--s));border-radius:50%;background:currentColor}
+  .contact_osm{position:absolute;right:calc(48rem/var(--s));bottom:calc(16rem/var(--s));font-family:var(--font-text);font-size:max(9px,calc(8rem/var(--s)));color:#6F5A3C;opacity:.6}
+
+  /* метка офиса: тёмная плашка «Офис продаж · часы» со знаком, уголок указывает на офис (ERA contact-s_map_pin) */
+  .contact_pin{position:absolute;width:0;height:0;z-index:2}
+  .contact_pin_c{position:absolute;right:calc(-24rem/var(--s));bottom:calc(10rem/var(--s));display:flex;align-items:center;gap:calc(16rem/var(--s));
+    padding:calc(12rem/var(--s)) calc(12rem/var(--s)) calc(12rem/var(--s)) calc(24rem/var(--s));background:var(--dark);color:var(--white);white-space:nowrap;
+    transition:background-color var(--dur-s) var(--ease-out)}
+  .contact_pin_c::after{content:'';position:absolute;top:100%;right:calc(17rem/var(--s));border:calc(7rem/var(--s)) solid transparent;border-top-color:var(--dark);border-bottom:0;transition:border-color var(--dur-s) var(--ease-out)}
+  .contact_pin_c:hover{background:#2B2620}
+  .contact_pin_c:hover::after{border-top-color:#2B2620}
+  .contact_pin_info{display:flex;flex-direction:column;align-items:flex-end;gap:calc(4rem/var(--s))}
+  .contact_pin_logo{width:calc(44rem/var(--s));min-width:34px;color:var(--accent)}
+  .contact_pin_logo svg{display:block;width:100%;height:auto}
+
+  /* соцсети: рамка в столбик, значки через короткие черты (ERA social-btn) */
+  .contact_social_list{list-style:none;margin:0;background:var(--brand);padding:calc(8rem/var(--s)) 0;border:1px solid var(--base-1000);display:flex;flex-direction:column;align-items:center}
+  .contact_social_list li{display:flex;flex-direction:column;align-items:center}
+  .contact_social_list li + li::before{content:'';width:calc(12rem/var(--s));height:1px;background:var(--base-1000);opacity:.6}
+  .contact_social_btn{display:flex;align-items:center;justify-content:center;width:max(44px,calc(46rem/var(--s)));height:max(44px,calc(46rem/var(--s)));color:var(--base-1000)}
+  .contact_social_btn svg{width:max(16px,calc(17rem/var(--s)));height:auto;transition:transform var(--dur-s) var(--ease-out)}
+  .contact_social_btn:hover svg{transform:scale(1.18)}
+
+  @media (max-width:991px){
+    .contact_head{padding-top:calc(150rem/var(--s))}
+    .contact{padding-bottom:calc(72rem/var(--s))}                  /* ERA u-272 b-mob: кнопка не прижата к финальному кадру */
+    /* одной строкой во всю ширину: средняя буква Cormorant в прописных ≈ .68 em */
+    .contact_title{font-size:min(calc(96rem/var(--s)),calc(86vw / var(--chars) / .68))}
+    .contact_info{margin-top:calc(64rem/var(--s));row-gap:calc(32rem/var(--s))}
+    .contact_email{grid-area:1 / 1 / 2 / 5}
+    .contact_phone{grid-area:2 / 1 / 3 / 5}
+    .contact_loc{grid-area:3 / 1 / 4 / 5}
+    /* minmax(0, 1fr): карта шире экрана не раздвигает колонки (иначе кнопка уезжала вправо) */
+    .contact_stage{margin-top:calc(24rem/var(--s));row-gap:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+    /* карта шире экрана (ERA: margin −65 / −75): метка офиса — посередине экрана, края уходят за поля.
+       Левый край карты — на 23vw левее экрана; метка (56 % ширины карты) — на 72vw, плашка левее неё */
+    .contact_map{grid-area:1 / 1 / 2 / 5;width:170vw;margin:0 0 0 calc(-23vw - 24rem/var(--s))}
+    .contact_social{grid-area:2 / 1 / 3 / 2;justify-self:start;margin-top:calc(-40rem/var(--s))}
+    .contact_btn{grid-area:2 / 2 / 3 / 5;margin-top:calc(-40rem/var(--s))}
+    .contact_osm{right:calc(47vw + 8px);bottom:2px}
+    .contact_lbl{font-size:7px}
+    .contact_pin_c{padding:8px 8px 8px 14px;gap:10px}
+    .contact_pin_info .l2{font-size:9px;letter-spacing:.16em}
+    .contact_pin_logo{min-width:28px}
+  }
+</style>

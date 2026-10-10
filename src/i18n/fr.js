@@ -123,6 +123,19 @@ export const thanks = {
   text: 'Nous avons bien reçu votre demande. Un conseiller vous contactera pour convenir de l’heure du rendez-vous.',
 };
 
+/* page Contact (comme ERA : colonnes, plan du quartier, réseaux sociaux) */
+export const contactPage = {
+  meta: { title: 'Contact PARI Residence — bureau de vente à Samarcande',
+    description: 'Bureau de vente PARI Residence : 6/1 rue Gurugli, Samarcande, tous les jours 09:00–20:00. Téléphone +998 55 705 05 05, e-mail, Telegram, Instagram et Facebook.' },
+  title: 'Contact', crumb: 'Contact',
+  write: 'Écrivez-nous', talk: 'Appelez-nous', location: 'Emplacement',
+  locLines: ['Rue Gurugli, quartier Zaliniya', 'Samarcande, Ouzbékistan'],
+  social: 'PARI Residence sur les réseaux sociaux',
+  map: { gurugli: 'Rue Gurugli', gagarin: 'Rue Gagarine', rudaki: 'Rue Roudaki', rumi: 'Parc Djalal ad-Din Roumi' },
+  mapAlt: 'Plan du quartier : bureau de vente PARI Residence rue Gurugli, Samarcande',
+  osm: '© contributeurs OpenStreetMap',
+};
+
 export const form = {
   script: 'À bientôt',
   title: 'Imaginez votre vie ici.',

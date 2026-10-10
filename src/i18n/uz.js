@@ -124,6 +124,19 @@ export const thanks = {
   text: 'Arizangizni oldik. Menejer uchrashuv vaqtini kelishish uchun siz bilan bogʻlanadi.',
 };
 
+/* «Aloqa» sahifasi (ERA kabi: ustunlar, xarita, ijtimoiy tarmoqlar) */
+export const contactPage = {
+  meta: { title: 'PARI Residence aloqa — Samarqanddagi savdo boʻlimi',
+    description: 'PARI Residence savdo boʻlimi: Samarqand, Goʻroʻgʻli koʻchasi, 6/1, har kuni 09:00–20:00. Telefon +998 55 705 05 05, pochta, Telegram, Instagram va Facebook.' },
+  title: 'Aloqa', crumb: 'Aloqa',
+  write: 'Bizga yozing', talk: 'Qoʻngʻiroq qiling', location: 'Joylashuv',
+  locLines: ['Goʻroʻgʻli koʻchasi, «Zaliniya» mahallasi', 'Samarqand, Oʻzbekiston'],
+  social: 'PARI Residence ijtimoiy tarmoqlarda',
+  map: { gurugli: 'Goʻroʻgʻli koʻch.', gagarin: 'Gagarin koʻch.', rudaki: 'Rudakiy koʻch.', rumi: 'Jaloliddin Rumiy bogʻi' },
+  mapAlt: 'Hudud sxemasi: Samarqand, Goʻroʻgʻli koʻchasidagi PARI Residence savdo boʻlimi',
+  osm: '© OpenStreetMap ishtirokchilari',
+};
+
 export const form = {
   script: 'À bientôt',
   title: 'Hayotingizni shu yerda tasavvur qiling.',

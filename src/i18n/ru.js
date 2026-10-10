@@ -162,6 +162,10 @@ export const contacts = {
   telegram: 'https://t.me/pari_residence',
   instagram: 'https://www.instagram.com/pari_residence/',
   route: 'https://2gis.uz/samarkand/firm/70000001117257081',
+  /* 10.10.2026 владелец прислал почту и страницу в Facebook (для страницы «Контакты», как у ERA) */
+  email: 'info@pariresidence.uz',
+  facebook: 'https://www.facebook.com/pari.residence/',
+  yandex: 'https://yandex.uz/maps/org/pari_residence/232714893979/',
 };
 
 /* ── заявка на встречу (ERA: модальное окно Book a call) — «Этап 1», блок 13 ── */
@@ -169,6 +173,21 @@ export const contacts = {
 export const thanks = {
   meta: 'Спасибо — PARI Residence', title: 'Спасибо!',
   text: 'Мы получили вашу заявку. Менеджер свяжется с вами, чтобы согласовать время встречи.',
+};
+
+/* страница «Контакты» (10.10.2026, владелец: «вкладка Контакты как у ERA — отдельной страницей, с картой и соцсетями»):
+   колонки ERA «Write us / Sales office + Location / Talk to us», карта района с меткой офиса, соцсети, кнопка записи.
+   Расположение — те же строки, что у генплана; подписи карты — названия улиц и парка из OpenStreetMap */
+export const contactPage = {
+  meta: { title: 'Контакты PARI Residence — офис продаж в Самарканде',
+    description: 'Офис продаж PARI Residence: Самарканд, ул. Гуругли, 6/1, ежедневно 09:00–20:00. Телефон +998 55 705 05 05, почта, Telegram, Instagram и Facebook.' },
+  title: 'Контакты', crumb: 'Контакты',
+  write: 'Напишите нам', talk: 'Позвоните нам', location: 'Расположение',
+  locLines: ['Улица Гуругли, район «Залиния»', 'Самарканд, Узбекистан'],
+  social: 'PARI Residence в соцсетях',
+  map: { gurugli: 'ул. Гуругли', gagarin: 'ул. Гагарина', rudaki: 'ул. Рудаки', rumi: 'Парк Джалалиддина Руми' },
+  mapAlt: 'Схема района: офис продаж PARI Residence на улице Гуругли в Самарканде',
+  osm: '© участники OpenStreetMap',
 };
 
 export const form = {

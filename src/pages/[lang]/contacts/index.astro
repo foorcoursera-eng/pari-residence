@@ -1,0 +1,7 @@
+---
+/* «Контакты» на узбекском, английском и французском: /uz/contacts/, /en/contacts/, /fr/contacts/ */
+import ContactsView from '../../../views/ContactsView.astro';
+export function getStaticPaths() { return ['uz', 'en', 'fr'].map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+---
+<ContactsView lang={lang} />

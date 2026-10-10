@@ -2,7 +2,7 @@
    Структурированные данные (schema.org, JSON-LD) — только то, что видно на странице и подтверждено:
      WebSite       — название сайта для выдачи (главные страницы);
      Organization  — название, логотип, телефон, офис продаж и ссылки из подвала (главные страницы);
-     BreadcrumbList — «хлебные крошки», которые показаны слева на каталоге и страницах планировок.
+     BreadcrumbList — «хлебные крошки», которые показаны слева на каталоге, планировках и «Контактах».
    Цен, наличия, рейтингов, отзывов и сроков здесь нет и быть не должно: этих данных на сайте нет.
    Разметка не обещает расширенный сниппет — решение за поисковой системой.
    ========================================================================== */
@@ -50,7 +50,31 @@ export function homeLd(lang) {
       telephone: c.tel,
       address: { '@type': 'PostalAddress', streetAddress: street.join(', '), addressLocality: city, addressCountry: 'UZ' },
       contactPoint: { '@type': 'ContactPoint', telephone: c.tel, contactType: 'sales', areaServed: 'UZ' },
-      sameAs: [c.telegram, c.instagram],
+      sameAs: [c.telegram, c.instagram, c.facebook],
+    },
+  ];
+}
+
+/* страница «Контакты»: та же организация (тот же @id) с тем, что на этой странице видно, — почта, офис продаж
+   и ссылки на соцсети; плюс «хлебные крошки» */
+export function contactLd(lang, crumbs) {
+  const d = t(lang);
+  const c = d.contacts;
+  const [city, ...street] = c.address.split(', ');
+  const site = abs('/');
+  return [
+    breadcrumbLd(crumbs, '/contacts/', lang),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': site + '#organization',
+      name: 'PARI Residence',
+      url: site,
+      telephone: c.tel,
+      email: c.email,
+      address: { '@type': 'PostalAddress', streetAddress: street.join(', '), addressLocality: city, addressCountry: 'UZ' },
+      contactPoint: { '@type': 'ContactPoint', telephone: c.tel, email: c.email, contactType: 'sales', areaServed: 'UZ' },
+      sameAs: [c.telegram, c.instagram, c.facebook],
     },
   ];
 }
