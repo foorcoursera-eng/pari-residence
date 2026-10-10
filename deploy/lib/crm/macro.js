@@ -3,10 +3,12 @@
 
    Документация: https://api.macroserver.ru/docs/api/v2/
    Метод: POST /v2/estateBuy/create, JSON, авторизация Bearer.
+   Сервер — узбекский api.macroserver.uz (аккаунт PARI там, 10.10.2026 подсказал владелец):
+   на api.macroserver.ru ключ этого аккаунта отвечал 401 «Unauthorized request».
 
    Переменные окружения (задаются в настройках проекта на Vercel, не в коде):
      MACRO_APP_SECRET  — API-ключ вида macro-<номер>-<значение> (обязательно)
-     MACRO_API_URL     — адрес метода, по умолчанию https://api.macroserver.ru/v2/estateBuy/create
+     MACRO_API_URL     — адрес метода, по умолчанию https://api.macroserver.uz/v2/estateBuy/create
      MACRO_DOMAIN      — сайт из «Компания → Интеграции» (необязательно; влияет на распределение заявки)
 
    Без MACRO_APP_SECRET адаптер молча пропускается.
@@ -14,7 +16,7 @@
 
 'use strict';
 
-const DEFAULT_URL = 'https://api.macroserver.ru/v2/estateBuy/create';
+const DEFAULT_URL = 'https://api.macroserver.uz/v2/estateBuy/create';
 
 const isConfigured = () => Boolean(process.env.MACRO_APP_SECRET);
 
