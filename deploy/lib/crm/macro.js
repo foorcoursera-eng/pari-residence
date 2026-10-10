@@ -56,7 +56,7 @@ function noteOf(lead) {
   const pageUrl = `https://${SITE}${lead.page || '/'}`;
   const parts = [
     [
-      `www: ${SITE}`,
+      SITE,                                                          /* CRM сама ставит впереди «www: » — как «www: Touchlink - Fb» */
       `Форма: запись на встречу${lead.cta ? ` — кнопка «${lead.cta}»` : ''}${lead.block ? `, блок «${lead.block}»` : ''}`,
       `Страница: ${pageUrl}${lead.title ? ` (${lead.title})` : ''}`,
     ],
