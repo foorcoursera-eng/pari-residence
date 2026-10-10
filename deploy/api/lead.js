@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const result = await crm.createLead(body);
+    const result = await crm.createLead(body, { ip: clientIp(req), userAgent: String(req.headers['user-agent'] || '') });
     if (result.status === 'failed') {
       /* техническую причину пишем в лог, наружу отдаём нейтральный код */
       return res.status(502).json({ ok: false, error: 'delivery_failed' });

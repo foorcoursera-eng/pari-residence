@@ -37,6 +37,15 @@ function normalizePhone(raw) {
  * @property {string} device
  * @property {string} language
  * @property {string} site             с какого сайта заявка (новый дизайн — «pari-redesign»)
+ * @property {string} cta              кнопка, которой открыли окно заявки («Записаться на встречу», «Выбрать квартиру»…)
+ * @property {string} block            блок страницы, где была кнопка (заголовок секции)
+ * @property {string} title            заголовок страницы
+ * @property {string} visitAt          начало визита, ISO-8601 (из браузера)
+ * @property {string} gclid            отметка клика Google Ads
+ * @property {string} yclid            отметка клика Яндекс Директа
+ * @property {string} fbclid           отметка клика Facebook / Instagram
+ * @property {string} ip               адрес посетителя (из заголовков запроса, не из формы)
+ * @property {string} userAgent        браузер посетителя (из заголовков запроса)
  * @property {string} createdAt        ISO-8601
  */
 
@@ -44,9 +53,10 @@ const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
 /**
  * @param {Object} body тело запроса
+ * @param {{ip?: string, userAgent?: string}} [meta] сведения из самого запроса — их форма не присылает
  * @returns {Lead}
  */
-function toLead(body) {
+function toLead(body, meta = {}) {
   return {
     name: clip(body.name, 120),
     phone: normalizePhone(body.phone),
@@ -64,6 +74,15 @@ function toLead(body) {
     device: clip(body.device, 20),
     language: clip(body.language, 5),
     site: clip(body.site, 60),
+    cta: clip(body.cta, 80),
+    block: clip(body.block, 120),
+    title: clip(body.title, 160),
+    visitAt: clip(body.visit_at, 40),
+    gclid: clip(body.gclid, 200),
+    yclid: clip(body.yclid, 200),
+    fbclid: clip(body.fbclid, 300),
+    ip: clip(meta.ip, 64),
+    userAgent: clip(meta.userAgent, 300),
     createdAt: new Date().toISOString(),
   };
 }
