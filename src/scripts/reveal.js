@@ -241,7 +241,7 @@ const RULES = [
   ['slide', '.reasons-card, .types_card, .concept-terrace, .concept-relief, .space_garden, .space_terrace, .space_slides'],
   ['line', '.reasons-line, .team_line, .amen_line'],
   ['flower', '[data-flower]'],
-  ['ctn', '.btn-circle, .pill, .pag, .reasons-symbol, .concept-symbol, .footer_symbol, .reasons-arc, .concept-path_map, .apt-sim .acard'],
+  ['ctn', '.btn-circle, .pill, .pag, .reasons-symbol, .concept-symbol, .footer_symbol, .reasons-arc, .concept-path_map, .apt-sim .acard, .contact_col, .contact_social, .contact_map'],
   ['h', '.h1, .h2, .h3, .h4, .h5, .h6, .c1'],                     /* c1 (разрядка) — по буквам, как у ERA (cta-s: h3.c1 data-scroll-reveal="h") */
   ['a', '.a1, .a2'],
   ['p', '.p1, .l1'],

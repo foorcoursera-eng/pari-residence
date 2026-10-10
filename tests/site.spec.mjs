@@ -502,6 +502,41 @@ test.describe('страница планировки', () => {
   });
 });
 
+/* 10.10.2026: «Контакты» — отдельная страница, как у ERA (карта, соцсети, кнопка записи) */
+test.describe('контакты', () => {
+  test('данные, карта с меткой офиса, соцсети, кнопка записи; шапка ведёт сюда', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.locator('.header-nav_item[href="/contacts/"]')).toHaveCount(1);
+    await open(page, '/contacts/');
+    await expect(page.locator('h1')).toHaveText('Контакты');
+    await expect(page.locator('main a[href="tel:+998557050505"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="mailto:info@pariresidence.uz"]')).toHaveCount(1);
+    const social = page.locator('.contact_social a');
+    await expect(social).toHaveCount(3);
+    expect(await social.evaluateAll((as) => as.map((a) => [a.getAttribute('aria-label'), a.target]))).toEqual([['Telegram', '_blank'], ['Instagram', '_blank'], ['Facebook', '_blank']]);
+    const map = page.locator('.contact_map_img');
+    await map.scrollIntoViewIfNeeded();
+    await expect.poll(() => map.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await expect(page.locator('.contact_pin_c')).toBeVisible();
+    await page.locator('.contact_btn [data-open-dialog]').click();
+    await expect(page.locator('[data-dialog]')).toBeVisible();
+  });
+  test('телефон: без прокрутки вбок, заголовок целиком на экране', async ({ browser }) => {
+    const ctx = await browser.newContext(MOBILE);
+    const page = await ctx.newPage();
+    for (const url of ['/contacts/', '/en/contacts/', '/uz/contacts/', '/fr/contacts/']) {
+      await open(page, url);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(390);
+      const r = await page.locator('h1').boundingBox();
+      expect(r.x, url).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width, url).toBeLessThanOrEqual(390);
+      const w = await page.locator('h1').evaluate((h) => h.scrollWidth <= h.clientWidth + 1);
+      expect(w, url).toBe(true);
+    }
+    await ctx.close();
+  });
+});
+
 test.describe('готовые файлы', () => {
   /* та же сборка, что раздаёт сервер тестов (DIST — другая сборка для сравнения) */
   const root = process.env.DIST ? pathToFileURL(process.env.DIST.replace(/\/?$/, '/')) : new URL('../dist/', import.meta.url);
@@ -520,7 +555,7 @@ test.describe('готовые файлы', () => {
     const state = JSON.parse(readFileSync(new URL('../src/data/lastmod.json', import.meta.url), 'utf8'));
     const urls = [...xml.matchAll(/<url>\s*<loc>https:\/\/pari-residence\.uz([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
     expect(urls.length).toBe((xml.match(/<url>/g) || []).length);
-    expect(urls.length).toBe(256);
+    expect(urls.length).toBe(260);                                 /* 10.10: + «Контакты» на четырёх языках */
     for (const [, path, date] of urls) {
       expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       if (!process.env.DIST) expect(date).toBe(state[path].d);
@@ -543,6 +578,19 @@ test.describe('готовые файлы', () => {
       const s = JSON.stringify(ld(p));
       expect(s).not.toMatch(/offers|price|aggregateRating|review|availability/i);
     }
+  });
+
+  test('«Контакты»: в карте сайта на всех языках, организация с почтой и соцсетями', () => {
+    const xml = readFileSync(dist('sitemap.xml'), 'utf8');
+    for (const l of ['', 'uz/', 'en/', 'fr/']) expect(xml).toContain(`<loc>https://pari-residence.uz/${l}contacts/</loc>`);
+    const ld = [...readFileSync(dist('contacts/index.html'), 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(ld.map((x) => x['@type'])).toEqual(['BreadcrumbList', 'Organization']);
+    expect(ld[1].email).toBe('info@pariresidence.uz');
+    expect(ld[1].sameAs).toContain('https://www.facebook.com/pari.residence/');
+    expect(JSON.stringify(ld)).not.toMatch(/offers|price|aggregateRating|review|availability/i);
+    expect(existsSync(dist('img/map/pari-map.svg'))).toBe(true);
+    /* «Контакты» в шапке и меню — страница, а не якорь подвала */
+    expect(readFileSync(dist('index.html'), 'utf8')).not.toContain('href="#contacts"');
   });
 
   /* 29.09: 19 из 62 планировок (почти все 3- и 4-комнатные) были доступны поисковику только через карту сайта */

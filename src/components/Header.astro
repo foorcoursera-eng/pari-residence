@@ -46,7 +46,7 @@ const langPath = path === '/404/' ? '/' : path;
   <button class="nav-item header-nav_item" type="button" data-open-dialog aria-label={u.meeting}>
     <span class="nav-item_label"><span class="nav-item_label_text l2">{u.meeting}</span><span class="nav-item_label_text is-2 l2" aria-hidden="true">{u.meeting}</span></span>
   </button>
-  <a class="nav-item header-nav_item" href="#contacts" aria-label={u.contacts}>
+  <a class={`nav-item header-nav_item ${path === '/contacts/' ? 'is-current' : ''}`} href={href(lang, '/contacts/')} aria-label={u.contacts} aria-current={path === '/contacts/' ? 'page' : undefined}>
     <span class="nav-item_label"><span class="nav-item_label_text l2">{u.contacts}</span><span class="nav-item_label_text is-2 l2" aria-hidden="true">{u.contacts}</span></span>
   </a>
   <nav class="header-nav_lang l2" aria-label={u.langLabel}>
@@ -66,7 +66,7 @@ const langPath = path === '/404/' ? '/' : path;
   <nav class="mnav_links" aria-label={u.menu}>
     <a class="h4 mnav_link" href={href(lang, '/apartments/')}>{u.pick}</a>
     <button class="h4 mnav_link" type="button" data-open-dialog>{u.meeting}</button>
-    <a class="h4 mnav_link" href="#contacts">{u.contacts}</a>
+    <a class="h4 mnav_link" href={href(lang, '/contacts/')}>{u.contacts}</a>
     {path !== '/' && <a class="h4 mnav_link" href={href(lang, '/')}>{u.home}</a>}
   </nav>
   <!-- позвонить и написать — прямо из меню, не листая до подвала (данные те же, что в подвале) -->
