@@ -44,6 +44,11 @@ function normalizePhone(raw) {
  * @property {string} gclid            отметка клика Google Ads
  * @property {string} yclid            отметка клика Яндекс Директа
  * @property {string} fbclid           отметка клика Facebook / Instagram
+ * @property {string} pages            путь по сайту за визит: «/ → /apartments/ → …»
+ * @property {number} pagesCount       сколько страниц посмотрел
+ * @property {string} browserLang      язык браузера (ru-RU, uz-UZ…)
+ * @property {string} city             город по IP (Vercel)
+ * @property {string} country          страна по IP, код (UZ, RU…)
  * @property {string} ip               адрес посетителя (из заголовков запроса, не из формы)
  * @property {string} userAgent        браузер посетителя (из заголовков запроса)
  * @property {string} createdAt        ISO-8601
@@ -53,7 +58,7 @@ const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
 /**
  * @param {Object} body тело запроса
- * @param {{ip?: string, userAgent?: string}} [meta] сведения из самого запроса — их форма не присылает
+ * @param {{ip?: string, userAgent?: string, city?: string, country?: string}} [meta] сведения из самого запроса — их форма не присылает
  * @returns {Lead}
  */
 function toLead(body, meta = {}) {
@@ -81,6 +86,11 @@ function toLead(body, meta = {}) {
     gclid: clip(body.gclid, 200),
     yclid: clip(body.yclid, 200),
     fbclid: clip(body.fbclid, 300),
+    pages: clip(body.pages, 900),
+    pagesCount: Math.max(0, Math.min(999, parseInt(body.pages_count, 10) || 0)),
+    browserLang: clip(body.browser_lang, 20),
+    city: clip(meta.city, 80),
+    country: clip(meta.country, 4),
     ip: clip(meta.ip, 64),
     userAgent: clip(meta.userAgent, 300),
     createdAt: new Date().toISOString(),

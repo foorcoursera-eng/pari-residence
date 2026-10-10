@@ -11,7 +11,7 @@ const { toLead, normalizePhone } = require('./normalize');
 
 /**
  * @param {Object} body тело запроса с формы
- * @param {{ip?: string, userAgent?: string}} [meta] адрес и браузер посетителя — из заголовков запроса
+ * @param {{ip?: string, userAgent?: string, city?: string, country?: string}} [meta] адрес, браузер и город посетителя — из заголовков запроса
  * @returns {Promise<{status:'sent'|'failed', lead:import('./normalize').Lead, delivered:string[], failed:string[], crmId?:string}>}
  */
 async function createLead(body, meta) {

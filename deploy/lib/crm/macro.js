@@ -50,30 +50,67 @@ function sourceOf(lead) {
   return `переход с сайта — ${host}`;
 }
 
+/* +998 93 352 00 44 — как набирают в Узбекистане; другие номера — как есть */
+const phoneOf = (p) => {
+  const d = String(p || '').replace(/\D/g, '');
+  return d.length === 12 && d.startsWith('998') ? `+998 ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8, 10)} ${d.slice(10)}` : p;
+};
+
+/* модель устройства из строки браузера — без библиотек, только то, что видно сразу */
+function deviceOf(lead) {
+  const ua = lead.userAgent || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const br = /YaBrowser/.test(ua) ? 'Яндекс Браузер' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera'
+    : /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /Telegram/.test(ua) ? 'Telegram'
+    : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : '';
+  const kind = DEVICES[lead.device] || lead.device || '';
+  return [kind, [os, br].filter(Boolean).join(', ')].filter(Boolean).join(' — ');
+}
+
+/* сколько был на сайте до заявки: «12 мин», «1 ч 05 мин» */
+function stayOf(lead) {
+  const a = Date.parse(lead.visitAt), b = Date.parse(lead.createdAt);
+  if (!a || !b || b < a) return '';
+  const m = Math.round((b - a) / 60000);
+  if (m < 1) return 'меньше минуты';
+  return m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч ${String(m % 60).padStart(2, '0')} мин`;
+}
+
 /* Текст в ленте событий заявки — как у заявок с рекламных форм (www / форма / страница / ответы / кампания):
-   менеджер сразу видит, откуда человек, что смотрел и чем заинтересовался. */
+   менеджер сразу видит, кто, когда, откуда, что смотрел и чем заинтересовался. CRM сама ставит впереди «www: ». */
 function noteOf(lead) {
   const pageUrl = `https://${SITE}${lead.page || '/'}`;
+  const lang = LANGS[lead.language] || lead.language;
+  const stay = stayOf(lead);
+  const place = [lead.city, lead.country].filter(Boolean).join(', ');
   const parts = [
     [
-      SITE,                                                          /* CRM сама ставит впереди «www: » — как «www: Touchlink - Fb» */
+      SITE,
       `Форма: запись на встречу${lead.cta ? ` — кнопка «${lead.cta}»` : ''}${lead.block ? `, блок «${lead.block}»` : ''}`,
-      `Страница: ${pageUrl}${lead.title ? ` (${lead.title})` : ''}`,
+      `Страница заявки: ${pageUrl}${lead.title ? ` (${lead.title})` : ''}`,
     ],
-    [`Имя: ${lead.name || '—'}`, `Телефон: ${lead.phone}`],
+    [
+      `Имя: ${lead.name || '—'}`,
+      `Телефон: ${phoneOf(lead.phone)}`,
+      lang && `Язык: ${lang}${lead.browserLang ? ` (браузер ${lead.browserLang})` : ''}`,
+      `Оставил заявку: ${local(lead.createdAt)} по Самарканду`,
+    ],
     [lead.flat && `Квартира: ${lead.flat}`, lead.rooms && `Интересует: ${lead.rooms}`],
     [
       `Источник: ${sourceOf(lead)}`,
       lead.campaign && `Кампания: ${lead.campaign}`,
       lead.content && `Объявление: ${lead.content}`,
       lead.term && `Ключевое слово: ${lead.term}`,
-      lead.landingPage && `Первая страница визита: https://${SITE}${lead.landingPage}`,
       lead.referrer && `Пришёл с: ${lead.referrer}`,
-      lead.visitAt && `Начало визита: ${local(lead.visitAt)}`,
+      lead.landingPage && `Первая страница: https://${SITE}${lead.landingPage}`,
+      lead.visitAt && `Зашёл на сайт: ${local(lead.visitAt)}${stay ? ` — пробыл ${stay}` : ''}`,
+      lead.pagesCount > 0 && `Посмотрел страниц: ${lead.pagesCount}`,
+      lead.pages && `Путь по сайту: ${lead.pages}`,
     ],
     [
-      [lead.device && `Устройство: ${DEVICES[lead.device] || lead.device}`, lead.language && `язык сайта: ${LANGS[lead.language] || lead.language}`].filter(Boolean).join(', '),
-      `Создано: ${local(lead.createdAt)} (Самарканд)`,
+      deviceOf(lead) && `Устройство: ${deviceOf(lead)}`,
+      place && `Город по IP: ${place}`,
     ],
   ];
   return parts.map((p) => p.filter(Boolean).join('\n')).filter(Boolean).join(`\n${LINE}\n`);
