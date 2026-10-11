@@ -210,16 +210,31 @@ h1,h2,h3,h4,h5,h6,p{margin:0;font-weight:400}
 .btn-circle:hover .btn-circle_arc{stroke-dasharray:325.155 650.31}
 .btn-circle_ring{stroke:var(--c-line,var(--white-line))}
 .btn-circle_link{position:absolute;inset:0;z-index:3;border-radius:50%;cursor:pointer;background:none;border:0}
-/* бабочка на кольце (scripts/butterfly.js): центр бабочки — в центре круга, положение — transform */
-.bfly{--bw:max(34px,calc(46rem/var(--s)));position:absolute;left:50%;top:50%;z-index:4;width:var(--bw);height:calc(var(--bw) * .8125);margin:calc(var(--bw) * -.40625) 0 0 calc(var(--bw) * -.5);pointer-events:none;opacity:0;will-change:transform}
-.bfly svg{display:block;overflow:visible}
+/* бабочка на кольце (scripts/butterfly.js): центр бабочки — в центре круга, положение — transform.
+   12.10.2026 — фотореалистичная (components/BtnCircle.astro): крылья — отдельные слои, машут поворотом вокруг шарнира
+   у тельца (rotateY) в перспективе: поднятое крыло сужается, кончик ближе и чуть крупнее — как у живой бабочки сверху.
+   В покое (CSS, видеокарта, без скрипта): крылья раскрыты, изредка медленно складываются и раскрываются, иногда
+   короткое вздрагивание; тень под крыльями сужается вместе с ними. Вне экрана — на паузе. */
+.bfly{--bw:max(52px,calc(76rem/var(--s)));position:absolute;left:50%;top:50%;z-index:4;width:var(--bw);height:calc(var(--bw) * var(--bh,.64));margin:calc(var(--bw) * var(--bh,.64) * -.5) 0 0 calc(var(--bw) * -.5);pointer-events:none;opacity:0;will-change:transform;perspective:calc(var(--bw) * 2.2)}
 .bfly.is-flying,.bfly.is-landed{opacity:1}
-.bfly_wing{transform-box:view-box;transform-origin:32px 26px}
-.bfly.is-landed .bfly_wing{animation:bflyRest 6.5s ease-in-out infinite}
-.bfly.is-landed.is-far .bfly_wing{animation-play-state:paused}
-html:not(.has-motion) .bfly .bfly_wing{animation:none}
-@keyframes bflyRest{0%,58%,100%{transform:scaleX(1)}64%{transform:scaleX(.34)}70%{transform:scaleX(1)}77%{transform:scaleX(.6)}83%{transform:scaleX(1)}}
-@media (max-width:991px){.bfly{--bw:max(32px,calc(40rem/var(--s)))}}
+.bfly_in{position:absolute;inset:0;transform-style:preserve-3d}
+.bfly_w,.bfly_b{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block;user-select:none;-webkit-user-drag:none}
+.bfly_w{backface-visibility:visible;will-change:transform}
+.bfly_w-l{transform-origin:var(--hl,49%) 50%}
+.bfly_w-r{transform-origin:var(--hr,51%) 50%}
+.bfly_b{transform:translateZ(1px)}
+.bfly_shadow{position:absolute;left:8%;right:8%;top:16%;bottom:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(70,52,22,.26),rgba(70,52,22,.12) 55%,rgba(70,52,22,0));
+  transform:translate(5%,9%);filter:blur(2px);opacity:0;transition:opacity .9s var(--ease-out)}
+.bfly.is-landed .bfly_shadow{opacity:1}
+.bfly.is-landed .bfly_w-l{animation:bflyRestL 9s ease-in-out infinite}
+.bfly.is-landed .bfly_w-r{animation:bflyRestR 9s ease-in-out infinite}
+.bfly.is-landed .bfly_shadow{animation:bflyRestS 9s ease-in-out infinite}
+.bfly.is-landed.is-far .bfly_w,.bfly.is-landed.is-far .bfly_shadow{animation-play-state:paused}
+html:not(.has-motion) .bfly .bfly_w,html:not(.has-motion) .bfly .bfly_shadow{animation:none}
+@keyframes bflyRestL{0%,38%,60%,74%,83%,100%{transform:rotateY(0)}47%,50%{transform:rotateY(64deg)}76.5%{transform:rotateY(30deg)}79%{transform:rotateY(4deg)}81%{transform:rotateY(20deg)}}
+@keyframes bflyRestR{0%,38%,60%,74%,83%,100%{transform:rotateY(0)}47%,50%{transform:rotateY(-64deg)}76.5%{transform:rotateY(-30deg)}79%{transform:rotateY(-4deg)}81%{transform:rotateY(-20deg)}}
+@keyframes bflyRestS{0%,38%,60%,74%,83%,100%{transform:translate(5%,9%) scaleX(1)}47%,50%{transform:translate(5%,9%) scaleX(.5)}76.5%{transform:translate(5%,9%) scaleX(.74)}79%{transform:translate(5%,9%) scaleX(.97)}81%{transform:translate(5%,9%) scaleX(.82)}}
+@media (max-width:991px){.bfly{--bw:max(46px,calc(58rem/var(--s)))}}
 @media (max-width:991px){.btn-circle{width:max(150px,calc(136rem/var(--s)));height:max(150px,calc(136rem/var(--s)))}.btn-circle.is-m{width:max(140px,calc(120rem/var(--s)));height:max(140px,calc(120rem/var(--s)))}}
 
 /* ---------- кнопка-пилюля (ERA .btn-pill): тонкая рамка, на наведении — заливка ---------- */

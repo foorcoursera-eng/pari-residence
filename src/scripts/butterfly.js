@@ -4,6 +4,9 @@
    неровно — на каждом взмахе чуть поднимается, её слегка ведёт в сторону, — у круга
    замедляется, зависает и садится на край кольца (около «часа дня») головой к центру,
    крылья раскрыты. В покое изредка вздрагивает крыльями (CSS, на паузе вне экрана).
+   12.10.2026 — фотореалистичная (components/BtnCircle.astro): крылья — отдельные слои, взмах — поворот вокруг шарнира
+   у тельца в перспективе (поднятое крыло сужается и чуть темнеет), взмах вниз быстрее подъёма, в полёте — короткие
+   планирования; частота ниже прежней (6 → 3 взмаха в секунду у посадки) — движение плавнее.
    При наведении на кнопку вспархивает и садится снова.
    Полёт считается в общем кадре (scripts/ticker.js: hold на время полёта), своих
    requestAnimationFrame нет. «Меньше движения» — бабочка сразу сидит на круге.
@@ -20,8 +23,8 @@ const bez = (a, b, c, d, u) => { const m = 1 - u; return m * m * m * a + 3 * m *
 
 document.querySelectorAll('[data-butterfly]').forEach((bf) => {
   const btn = bf.closest('.btn-circle');
-  const wings = [...bf.querySelectorAll('[data-wing]')];
-  if (!btn || wings.length < 2) return;
+  const wl = bf.querySelector('[data-wing="l"]'), wr = bf.querySelector('[data-wing="r"]');
+  if (!btn || !wl || !wr) return;
 
   let R = 0, L = { x: 0, y: 0 }, N = { x: 0, y: 0 };
   const geo = () => {
@@ -32,10 +35,23 @@ document.querySelectorAll('[data-butterfly]').forEach((bf) => {
   const place = (x, y, rot, s = 1) => {
     bf.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${s.toFixed(3)})`;
   };
-  const flap = (k) => { const v = `scaleX(${k.toFixed(3)})`; wings.forEach((w) => { w.style.transform = v; }); };
+  /* раскрытие 1 — крылья плашмя, 0 — сложены вверх (76°); наклонённое крыло темнее — уходит от света */
+  const MAXA = 76;
+  const flap = (open) => {
+    const a = (1 - open) * MAXA;
+    wl.style.transform = `rotateY(${a.toFixed(2)}deg)`;
+    wr.style.transform = `rotateY(${(-a).toFixed(2)}deg)`;
+    const f = `brightness(${(1 - .16 * Math.sin(a * Math.PI / 180)).toFixed(3)})`;
+    wl.style.filter = f; wr.style.filter = f;
+  };
+  /* один взмах (p — доля цикла от 0): сверху (сложены) вниз быстрее — 40 % цикла, подъём — 60 %; развороты мягкие */
+  const stroke = (p, lo) => {
+    const e = p < .4 ? smooth(p / .4) : 1 - smooth((p - .4) / .6);
+    return lo + (1 - lo) * e;
+  };
   const land = () => {
     place(L.x, L.y, REST);
-    wings.forEach((w) => { w.style.transform = ''; });   /* дальше крыльями двигает CSS (вздрагивание в покое) */
+    [wl, wr].forEach((w) => { w.style.transform = ''; w.style.filter = ''; });   /* дальше крыльями двигает CSS (покой) */
     bf.classList.remove('is-flying');
     bf.classList.add('is-landed');
   };
@@ -89,17 +105,20 @@ document.querySelectorAll('[data-butterfly]').forEach((bf) => {
       rot = rot === null ? want : rot + ((((want - rot + 540) % 360) - 180) * Math.min(1, dt * 7));
       r = rot;
       s = 1.28 - .28 * smooth(k);                                    /* «опускается» к поверхности */
-      hz = k < .8 ? 9 : 9 - 4 * smooth((k - .8) / .2);
+      hz = k < .8 ? 6 : 6 - 2.8 * smooth((k - .8) / .2);
     } else {
       /* вспархивание: отрывается от кольца наружу, пара взмахов, садится обратно */
       const a = Math.sin(Math.PI * k);
       x = L.x + N.x * R * .2 * a;
       y = L.y + N.y * R * .2 * a - R * .06 * a;
       r = REST + 14 * Math.sin(TAU * k) * a;
-      hz = 11;
+      hz = 7;
     }
-    phase += dt * hz * TAU;
-    const open = k >= 1 ? 1 : .22 + .78 * Math.abs(Math.cos(phase / 2));
+    /* планирование: в полёте раз в ~1,1 с крылья на мгновение замирают почти раскрытыми (не у посадки и не во вспархивании) */
+    const glide = mode === 'fly' && k < .78 ? Math.max(0, Math.sin(now / 1100 * TAU) - .72) / .28 : 0;
+    phase += dt * hz * TAU * (1 - .9 * glide);
+    const beat = stroke((phase / TAU) % 1, mode === 'fly' ? .16 : .3);
+    const open = k >= 1 ? 1 : beat + (.88 - beat) * glide;
     place(x, y, r, s);
     flap(open);
     if (k >= 1) { mode = null; land(); release('butterfly'); }

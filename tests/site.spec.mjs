@@ -596,6 +596,17 @@ test.describe('готовые файлы', () => {
     /* «Контакты» в шапке и меню — страница, а не якорь подвала */
     expect(readFileSync(dist('index.html'), 'utf8')).not.toContain('href="#contacts"');
   });
+  /* 12.10: реалистичная бабочка — три слоя (крылья и тельце), файлы на месте */
+  test('бабочка у «Изучить расположение»: крылья и тельце отдельными слоями', () => {
+    const html = readFileSync(dist('index.html'), 'utf8');
+    const box = html.split('data-butterfly')[1].split('</span></span>')[0];
+    for (const k of ['l', 'r', 'b']) {
+      expect(box).toContain(`/img/brand/bfly-${k}-400.webp`);
+      for (const w of [400, 800]) expect(existsSync(dist(`img/brand/bfly-${k}-${w}.webp`)), `${k}-${w}`).toBe(true);
+    }
+    expect(box).toContain('data-wing="l"');
+    expect(box).toContain('data-wing="r"');
+  });
   /* 10.10: перенаправление прежнего сайта /contacts/ → /#contacts перекрывало новую страницу на сервере */
   test('перенаправления сервера не перекрывают страницы сайта', () => {
     const cfg = JSON.parse(readFileSync(new URL('../deploy/vercel.json', import.meta.url), 'utf8'));
