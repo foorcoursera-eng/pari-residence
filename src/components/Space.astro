@@ -24,7 +24,9 @@ import Bloom from './Bloom.astro';
       <div class="space_block" aria-hidden="true"></div>
       <div class="space_garden" data-parallax="10"><img src="/img/scenes/garden2-700.webp" srcset="/img/scenes/garden2-700.webp 700w, /img/scenes/garden2-1050.webp 1050w" sizes="(max-width: 991px) 56vw, 24vw" alt={u.alt.garden} loading="lazy" decoding="async" width="700" height="933" /></div>
       <!-- ERA interior: каскад во всю ширину фото сада, на 64 выше его верха (там же, где фото: ПК 88/150, телефон по центру) -->
-      <Bloom clip="s6" d={{ l: 88, t: 86, w: 368 }} m={{ l: 'calc(50% - 115rem/var(--s))', t: 0, w: 230 }} motion="up" />
+      <!-- 12.10, владелец («и не только там»): у ролика s6 ветки упираются в верх и правый край кадра; над фото, на тёмной
+           рамке, оба среза читались ровными линиями (и пока фото раскрывается шторкой — над пустой рамкой). Края растушёваны -->
+      <Bloom clip="s6" d={{ l: 88, t: 86, w: 368 }} m={{ l: 'calc(50% - 115rem/var(--s))', t: 0, w: 230 }} motion="up" fade="tr" />
       <div class="space_terrace" data-parallax="-8"><img src="/img/scenes/terrace3-1200.webp" srcset="/img/scenes/terrace3-1200.webp 1200w, /img/scenes/terrace3-1800.webp 1800w" sizes="40vw" alt={u.alt.terrace} loading="lazy" decoding="async" width="1200" height="900" /></div>
     </div>
 
