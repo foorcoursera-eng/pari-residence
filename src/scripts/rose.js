@@ -167,6 +167,18 @@ if (MOTION && els.length) {
     playPause();
   }), { rootMargin: '15% 0px 15% 0px' });
   items.forEach((it) => io.observe(it.el));
+  /* 11.10: ролик качается заранее — за полтора экрана до куста (по горизонтали — за экран, для ленты «Района»).
+     Раньше загрузка начиналась, когда куст уже у экрана: ролик в 1–3 МБ не успевал прийти, и куст проезжал
+     неподвижной картинкой. Заранее — только загрузка; играет и рисуется по-прежнему лишь куст у экрана */
+  const pre = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const it = items.find((x) => x.el === e.target);
+    pre.unobserve(e.target);
+    if (!it || failed) return;
+    const go = () => { if (!gl) setup(); if (gl) startVideo(it.clip); };
+    if (armed) go(); else Promise.resolve(window.__pariLoader).then(() => setTimeout(go, 1500));
+  }), { rootMargin: '150% 100% 150% 100%' });
+  items.forEach((it) => pre.observe(it.el));
 
   /* кадр страницы: новый кадр ролика — перерисовать его видимые кусты; облегчённый режим — через кадр */
   let odd = false;
