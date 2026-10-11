@@ -407,6 +407,33 @@ function start() {
   }), { threshold: 0 });
   groups.forEach((g) => { prepIO.observe(g.trigger); playIO.observe(g.trigger); });
 
+  /* 11.10, владелец: «смотри, чтобы сайт вообще не лагал». Подготовка заранее — в простое: по одной группе,
+     ближайшие ниже экрана первыми и только когда страница не прокручивается. Раньше вся подготовка шла по
+     prepIO прямо во время прокрутки: разбивка на буквы и строки с замером строк — задачи 30–50 мс на телефоне,
+     рывок под пальцем. prepIO остаётся запасным путём (прыжок по якорю, быстрый пролёт). */
+  const ric = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 10 }), 120));
+  let scrolledAt = 0;
+  window.addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
+  const nextIdle = () => {
+    let best = null, bestD = Infinity;
+    const y = window.innerHeight;
+    groups.forEach((g) => {
+      if (g.state !== 'idle') return;
+      const t = g.trigger.getBoundingClientRect().top;
+      const d = t >= 0 ? t - y : 1e6 - t;                          /* ниже экрана — по близости; выше — в конце */
+      if (d < bestD) { bestD = d; best = g; }
+    });
+    return best;
+  };
+  const idle = (dl) => {
+    if (performance.now() - scrolledAt < 450 || dl.timeRemaining() < 8) { ric(idle); return; }
+    const g = nextIdle();
+    if (!g) return;
+    prepGroup(g);
+    ric(idle);
+  };
+  Promise.resolve(window.__pariLoader).then(() => FONTS).then(() => setTimeout(() => ric(idle), 1200));
+
   /* ширина изменилась до появления (поворот телефона, окно): строки подготовленных абзацев режутся заново */
   let w = window.innerWidth, tm = 0;
   window.addEventListener('resize', () => {

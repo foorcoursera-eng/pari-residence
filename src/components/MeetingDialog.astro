@@ -206,5 +206,7 @@ const MARK_BOX = '129.96 249.28 407.1 182.3';
     .mdlg.is-kb .mdlg_field input{min-height:40px;padding:2px 0 6px}
     .mdlg.is-kb .mdlg_b{gap:10px}
   }
-  :global(html:has(.mdlg[open])){overflow:hidden}
+  /* класс ставит scripts/ui.js. Было html:has(.mdlg[open]): с :has() на <html> браузер перепроверял корень при каждой
+     вставке узлов в документ (разбивка текста на буквы при появлении) — лишние пересчёты стилей при прокрутке */
+  :global(html.is-dialog-open){overflow:hidden}
 </style>

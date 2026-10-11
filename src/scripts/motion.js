@@ -25,7 +25,20 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 /* ---------- Lenis ---------- */
 let scrollVelocity = 0;
 let scrollDir = 1; /* направление последней прокрутки: вниз = +1 (по часовой), вверх = −1 */
-if (MOTION) {
+/* 11.10: Lenis — только для мыши и тачпада. На сенсорном экране страницу ведёт палец (Lenis без syncTouch её
+   не сглаживает), а на каждое событие прокрутки Lenis читал её положение и заставлял браузер раскладывать
+   страницу заново (телефон, процессор ×4: ~0,8 с за прокрутку главной). Блокировка прокрутки под меню и окном
+   записи — в CSS (html.is-menu-open, :has(.mdlg[open])); скорость для медальона — из шага прокрутки за кадр. */
+if (MOTION && !FINE) {
+  let prevY = window.scrollY;
+  onFrame('scroll', () => {
+    const y = window.scrollY;
+    scrollVelocity = y - prevY;                                         /* как velocity Lenis: путь за кадр */
+    if (Math.abs(scrollVelocity) > .05) scrollDir = scrollVelocity > 0 ? 1 : -1;
+    prevY = y;
+  });
+}
+if (MOTION && FINE) {
   const lenis = new Lenis({ duration: 1.2, smoothWheel: true, wheelMultiplier: 2, touchMultiplier: 2 }); /* у ERA один щелчок колеса = 2× путь */
   lenis.on('scroll', (e) => {
     scrollVelocity = e.velocity;

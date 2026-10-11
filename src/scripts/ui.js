@@ -44,6 +44,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const scenes = $$('[data-ui], [data-ui-m], [data-hero]');
   const Y = 70;
   let light = null, away = false, lastY = window.scrollY, fadeBg = '';
+  const fadeEl = $('.header-fade');
   const bgs = new WeakMap();                                         /* цвет фона сцены: тема не меняется — меряем один раз */
   const clear = (c) => /^rgba\(.*,\s*0\)$|transparent/.test(c);
   const sceneBg = (el) => {
@@ -70,7 +71,9 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
        под их краями фото */
     const bg = on && mob.matches ? sceneBg(hit) : '';
     if (bg !== fadeBg) {
-      if (bg) root.style.setProperty('--hdr-bg', bg);
+      /* цвет — на самой подложке: переменная на <html> наследуется всеми элементами, и её смена заставляла браузер
+         пересчитать стили всей страницы (11.10, телефон: до 100 мс на смене сцены — рывок под пальцем) */
+      if (bg && fadeEl) fadeEl.style.setProperty('--hdr-bg', bg);
       if (!bg !== !fadeBg) root.classList.toggle('is-hdr-fade', !!bg);
       fadeBg = bg;
     }
@@ -260,6 +263,7 @@ if (menuBtn && menuNav) {
       leadFrom = from || null;
       if (!sending) status.textContent = '';                       /* старое «Спасибо» или ошибка — от прошлого раза */
       if (!dlg.open) dlg.showModal();
+      root.classList.add('is-dialog-open');                        /* прокрутка страницы закрыта (MeetingDialog.astro) */
       lockScroll(true);
       track('lead_form_open');
       if (MOTION) {
@@ -284,6 +288,7 @@ if (menuBtn && menuNav) {
     const done = () => {
       stop();
       if (dlg.open) dlg.close();
+      root.classList.remove('is-dialog-open');
       dlg.classList.remove('is-kb'); dlg.style.removeProperty('--vvh'); dlg.style.removeProperty('--vvt');
       lockScroll(root.classList.contains('is-menu-open'));
       if (opener && opener.isConnected) opener.focus({ preventScroll: true });
@@ -316,6 +321,7 @@ if (menuBtn && menuNav) {
     $('[data-close-dialog]', dlg)?.addEventListener('click', close);
     dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === over) close(); });
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    dlg.addEventListener('close', () => root.classList.remove('is-dialog-open'));
 
     /* ошибки полей: текст под полем связан с ним (aria-describedby), поле помечено aria-invalid */
     const fieldOf = (input) => input.closest('.mdlg_field, .mdlg_consent');
