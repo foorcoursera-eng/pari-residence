@@ -28,7 +28,7 @@ import BtnCircle from './BtnCircle.astro';
     </div>
     <!-- розы в обёртках: обёртку двигает сцена, сам куст — параллакс и видео (blossom.js, rose.js).
          Оба куста — из нижних углов, как у ERA; уходят за кадр, пока проём растёт -->
-    <div class="archi_fl" data-archi-fl="l"><Bloom clip="s5" d={{ l: -144, b: -96, w: 800 }} tf="rotate(-150deg)" motion="none" /></div>
+    <div class="archi_fl" data-archi-fl="l"><Bloom clip="s5" d={{ l: -144, b: -96, w: 800 }} tf="rotate(-150deg)" motion="none" fade="lr" />   {/* 11.10: левый край ролика (обрезанные ветки) смотрел вниз-вправо — ровный срез у низа экрана */}</div>
     <div class="archi_fl" data-archi-fl="r"><Bloom clip="s7" d={{ r: -96, b: -96, w: 800 }} tf="rotate(65deg)" motion="none" /></div>
     <div class="container archi_text theme_on-color" data-archi-text data-no-reveal>
       <div class="grid">

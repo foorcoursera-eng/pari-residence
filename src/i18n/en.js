@@ -79,6 +79,9 @@ export const amenities = [
   { name: 'Coming home', img: 'amen-home',
     head: 'A familiar entrance, soft light and the feeling that you are where you belong.',
     text: '' },
+  { name: 'Parking', img: 'amen-parking',
+    head: 'Underground parking for 377 cars.',
+    text: 'Four parking zones on the underground level of the residence.' },
 ];
 
 export const space = {
@@ -88,7 +91,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'ter-e', 'ter-n', 'ter-w'],   // 7–9 — террасы 14 этажа по 3D-модели и чертежам (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {
@@ -197,9 +200,9 @@ export const ui = {
     type: '{type} apartment: interior. Project visualisation',
     amen: '{name}: PARI Residence project visualisation',
     garden: 'A garden corner in the PARI Residence courtyard: a lounge chair among flowers. Project visualisation',
-    terrace: 'An upper-floor terrace at PARI Residence overlooking the courtyard. Project visualisation',
+    terrace: 'A 14th-floor apartment terrace at PARI Residence overlooking the courtyard. Project visualisation',
     interior: 'A PARI Residence apartment interior. Project visualisation',
-    terraceSlide: 'A PARI Residence apartment terrace. Project visualisation; surroundings per the city master plan, indicative',
+    terraceSlide: 'A 14th-floor apartment terrace at PARI Residence (5.65 × 9.7 m per the plan) overlooking the courtyard and the residence buildings. Project visualisation',
     architecture: 'PARI Residence — the corner building: stone, brass and the rhythm of windows. Project visualisation',
     cta: 'View of Samarkand from an upper-floor terrace of PARI Residence. Project visualisation',
     plan: 'Layout: {type}, {area} m²',

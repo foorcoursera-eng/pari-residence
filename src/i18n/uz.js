@@ -80,6 +80,9 @@ export const amenities = [
   { name: 'Qaytish', img: 'amen-home',
     head: 'Tanish kirish joyi, yumshoq yorugʻlik va oʻz joyingizda ekanligingiz hissi.',
     text: '' },
+  { name: 'Avtoturargoh', img: 'amen-parking',
+    head: '377 oʻrinli yer osti avtoturargohi.',
+    text: 'Majmuaning yer osti qavatida toʻrtta avtoturargoh zonasi.' },
 ];
 
 export const space = {
@@ -89,7 +92,7 @@ export const space = {
   text: 'Tarhlar shaxsiy va umumiy hududlarni ajratishga imkon beradi, panoramali derazalar esa xonalarni yorugʻlikka toʻldiradi.',
   note: 'Pardozni egasi oʻzi tanlaydi.',
   cta: 'Xonadon tanlash',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'ter-e', 'ter-n', 'ter-w'],   // 7–9 — террасы 14 этажа по 3D-модели и чертежам (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {
@@ -198,9 +201,9 @@ export const ui = {
     type: '{type} xonadon: interyer. Loyiha vizualizatsiyasi',
     amen: '{name}: PARI Residence loyiha vizualizatsiyasi',
     garden: 'PARI Residence hovlisidagi bog‘ burchagi: gullar orasida kreslo. Loyiha vizualizatsiyasi',
-    terrace: 'PARI Residence yuqori qavatidagi hovliga qaragan terrasa. Loyiha vizualizatsiyasi',
+    terrace: 'PARI Residence 14-qavatidagi xonadon terrasasi, majmua hovlisiga qaragan. Loyiha vizualizatsiyasi',
     interior: 'PARI Residence xonadoni interyeri. Loyiha vizualizatsiyasi',
-    terraceSlide: 'PARI Residence xonadoni terrasasi. Loyiha vizualizatsiyasi; atrof — shahar bosh rejasi boʻyicha, taxminiy',
+    terraceSlide: 'PARI Residence 14-qavatidagi xonadon terrasasi (chizma boʻyicha 5,65 × 9,7 m), hovli va majmua binolariga koʻrinish. Loyiha vizualizatsiyasi',
     architecture: 'PARI Residence — burchakdagi bino: tosh, latun va derazalar ritmi. Loyiha vizualizatsiyasi',
     cta: 'PARI Residence yuqori qavat terrasasidan Samarqand manzarasi. Loyiha vizualizatsiyasi',
     plan: 'Tarh: {type}, {area} m²',

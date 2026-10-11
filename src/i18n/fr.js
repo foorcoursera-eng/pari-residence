@@ -79,6 +79,9 @@ export const amenities = [
   { name: 'Le retour', img: 'amen-home',
     head: 'Une entrée familière, une lumière douce et le sentiment d’être à sa place.',
     text: '' },
+  { name: 'Parking', img: 'amen-parking',
+    head: 'Un parking souterrain de 377 places.',
+    text: 'Quatre zones de stationnement au niveau souterrain de la résidence.' },
 ];
 
 export const space = {
@@ -88,7 +91,7 @@ export const space = {
   text: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière.',
   note: 'Le propriétaire choisit lui-même les finitions.',
   cta: 'Choisir un appartement',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'ter-e', 'ter-n', 'ter-w'],   // 7–9 — террасы 14 этажа по 3D-модели и чертежам (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {
@@ -197,9 +200,9 @@ export const ui = {
     type: 'Appartement {type} : intérieur. Visualisation du projet',
     amen: '{name} : visualisation du projet PARI Residence',
     garden: 'Un coin de jardin dans la cour de PARI Residence : un fauteuil parmi les fleurs. Visualisation du projet',
-    terrace: 'Une terrasse en étage élevé de PARI Residence avec vue sur la cour. Visualisation du projet',
+    terrace: 'La terrasse d’un appartement au 14e étage de PARI Residence, avec vue sur la cour. Visualisation du projet',
     interior: 'Intérieur d’un appartement PARI Residence. Visualisation du projet',
-    terraceSlide: 'Terrasse d’un appartement PARI Residence. Visualisation du projet ; environnement selon le plan directeur de la ville, indicatif',
+    terraceSlide: 'Terrasse d’un appartement au 14e étage de PARI Residence (5,65 × 9,7 m selon le plan), vue sur la cour et les bâtiments de la résidence. Visualisation du projet',
     architecture: 'PARI Residence — le bâtiment d’angle : pierre, laiton et rythme des fenêtres. Visualisation du projet',
     cta: 'Vue sur Samarcande depuis une terrasse en étage élevé de PARI Residence. Visualisation du projet',
     plan: 'Plan : {type}, {area} m²',
