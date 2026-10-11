@@ -42,7 +42,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
       <!-- каскады сакуры как цветы ERA: loc-info — над концепцией (ERA top −96, left −64 − 48), loc-intro — у низа
            главы «Район» (bottom −144, left 1328, rotate 90°); на телефоне loc-info — над концепцией (top −48 от неё,
            left −32), loc-intro — в блоке кнопки ниже -->
-      <Bloom clip="s1" d={{ l: -64, t: -96, w: 800 }} m={{ l: -32, t: 16, w: 400 }} />
+      <Bloom clip="s1" d={{ l: -64, t: -96, w: 800 }} m={{ l: -32, t: 0, w: 400 }} />   {/* телефон: верх куста (срез) — ровно по краю фото над главой; при 16 ровный срез лепестков был виден на светлом фоне */}
       <Bloom clip="s2" d={{ l: 1328, b: -144, w: 800 }} tf="rotate(90deg)" motion="hs-x" />
       <!-- loc-path: рамка со срезом у правого края экрана в конце ленты (ERA .loc-path-w_flower: 736 × 656, right −48) -->
       <div class="concept-flp" aria-hidden="true"><Bloom clip="s3" d={{ l: 0, t: -144, w: 800 }} tf="scaleX(-1)" motion="exit-y" /></div>
@@ -73,8 +73,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
         <p class="p1">{concept.sideText}</p>
       </div>
       <div class="concept-btn"><BtnCircle label={concept.cta} href="#masterplan" butterfly />
-        <!-- телефон: ERA loc-intro — низ блока «Район» (bottom 0, left −96 от колонки и ещё −40: у нас колонка текста шире, куст не закрывает текст), перевёрнут на 180° -->
-        <Bloom clip="s2" m={{ l: -228, b: 0, w: 400 }} tf="rotate(180deg)" />
+        <!-- телефон: ERA loc-intro — низ блока «Район» (bottom 0), перевёрнут на 180°. 11.10: при −228 гуща куста
+             закрывала начало строк абзаца над кнопкой (замер 390 и 360 px) — сдвинут левее, к краю экрана,
+             текст лежит выше куста (.concept-side z-index) -->
+        <Bloom clip="s2" m={{ l: -272, b: 0, w: 400 }} tf="rotate(180deg)" />
       </div>   {/* страницы «Расположение» пока нет — ведём на генплан этой же страницы */}
 
       <!-- панель 3: город и путь -->
@@ -187,7 +189,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-place{font-size:calc(64rem/var(--s));white-space:normal;text-align:center;max-width:none;margin-bottom:0}
     /* как ERA loc-intro на телефоне: кадр 3:4 в колонках 2–4 (прижат вправо), текст и кнопка — там же */
     .concept-terrace{width:75%;height:auto;aspect-ratio:3/4;align-self:flex-end}
-    .concept-side{width:75%;align-self:flex-end}
+    .concept-side{width:75%;align-self:flex-end;position:relative;z-index:5}
+    /* куст у кнопки перевёрнут и стоит посреди главы (границы фона там нет): срез внизу и край кадра вверху
+       растворяются, а не обрываются ровной линией */
+    .concept-btn :global(.flower.bloom){--fade:linear-gradient(to top,transparent,#000 28%,#000 84%,transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
     .concept-btn{align-self:flex-end;width:75%}
     .concept-city{width:100%}
     .concept-city_a{margin:calc(-16rem/var(--s)) 0 calc(-20rem/var(--s))}

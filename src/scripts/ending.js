@@ -6,7 +6,7 @@
    знак, телефон, адрес и строки появляются (ERA onEnter, задержка .1); вернулись выше — уходят (onLeaveBack).
    09.10.2026, владелец: «у ERA каждый блок с анимацией… почему у нас не так».
    ========================================================================== */
-import { onFrame, desktop } from './ticker.js';
+import { onFrame, desktop, viewRect } from './ticker.js';
 import { smooth } from './smooth.js';
 import { sceneText } from './reveal.js';
 
@@ -29,7 +29,9 @@ if (MOTION && clipEl && foot && inner) {
   const set = smooth(draw, .35);
   set.jump(0);
   onFrame('read', () => {
-    const r = foot.getBoundingClientRect(), H = window.innerHeight;
+    /* положение — из общего кеша (viewRect), не getBoundingClientRect: живой замер в каждом кадре заставлял браузер
+       заново раскладывать страницу (11.10, телефон, процессор ×4: 1,7 с из 5,5 с работы скриптов за прокрутку главной) */
+    const r = viewRect(foot), H = window.innerHeight;
     if (r.top > H * 1.2) { if (shown) { shown = false; sceneText(inner, 'hide'); } set(0); return; }   /* далеко — ничего не меряем */
     const start = H * .3, end = H - r.height;                      /* верх подвала: 30 % экрана → подвал целиком на экране */
     set(clamp01((start - r.top) / Math.max(1, start - end)));

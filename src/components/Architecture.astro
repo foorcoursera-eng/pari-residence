@@ -78,7 +78,10 @@ import BtnCircle from './BtnCircle.astro';
     .archi_frame{position:relative;inset:auto;transform:none;width:100%;height:auto;aspect-ratio:1/2.1}
     .archi_fl{display:none}
     .archi_frame img{position:static;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transform:none}
-    .archi_grad{opacity:1;background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,0) 22%),linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 78%,rgba(0,0,0,.72))}
+    /* 11.10: новый кадр в 4K светлее — белый текст на светлом фасаде читался плохо: затемнение начинается выше
+       и плотнее под заголовком (тёплый тёмный, как у финального кадра) */
+    .archi_grad{opacity:1;background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,0) 22%),linear-gradient(rgba(28,20,12,0) 34%,rgba(28,20,12,.5) 52%,rgba(28,20,12,.74) 70%,rgba(28,20,12,.82))}
+    .archi_text{text-shadow:0 1px 14px rgba(20,14,8,.35)}
     .archi_word{font-size:min(calc(58rem/var(--s)),calc(88vw / (var(--chars) * .64)));top:calc(24rem/var(--s))}
     .archi_text{position:absolute;left:0;right:0;bottom:calc(40rem/var(--s));opacity:1;transform:none;margin-top:0}
     .archi_copy,.archi_btn{grid-column:1 / 5}

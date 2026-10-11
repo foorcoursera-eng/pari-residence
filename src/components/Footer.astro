@@ -67,9 +67,13 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
   @media (max-width:991px){
     .footer_pattern{
       background-size:calc(110rem/var(--s)) auto;   /* на телефоне слово ≈ четверть ширины экрана */
-      --m-win:radial-gradient(60% 22% at 50% 24%,transparent 0,transparent 70%,#000 100%);
-      --m-band:linear-gradient(transparent 0,#000 10%,#000 56%,transparent 68%);
+      /* 11.10: доли высоты на телефоне не попадали в текст — узор ложился под номер и строку «© PARI Residence».
+         Теперь границы — от содержимого: узор начинается под адресом офиса (≈ 360 единиц от верха подвала;
+         у подвала-сцены узор сдвинут на 200 вниз) и гаснет над нижним блоком (бренд и ссылки ≈ 330 px снизу) */
+      --m-win:linear-gradient(transparent calc(360rem/var(--s) - var(--shift,0px)),#000 calc(430rem/var(--s) - var(--shift,0px)));
+      --m-band:linear-gradient(to top,transparent 330px,#000 390px);
     }
+    .footer.is-scene .footer_pattern{--shift:calc(200rem/var(--s))}
   }
   .footer.is-near .footer_pattern{background-image:url(/img/brand/pari-pattern.svg)}   /* класс ставит scripts/ui.js */
   .footer_in{position:relative;z-index:1}
