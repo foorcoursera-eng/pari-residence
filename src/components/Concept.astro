@@ -4,13 +4,16 @@
    [концепция по центру] → c1 «Spain» + h1 «New Golden Mile» поверх вертикального
    кадра → h5 + p1 + круглая кнопка → h3 «The coast you wanted / yours / this year»
    и линия пути loc_path с точками окружения. Ветки — по углам.
-   Все позиции — номинал ERA при 1600 px (px@1440 / 0.9) в единицах --s. */
+   Все позиции — номинал ERA при 1600 px (px@1440 / 0.9) в единицах --s.
+   Каскады сакуры — места ERA (замер 10.10.2026): loc-info (s1) — над концепцией из левого верхнего угла,
+   loc-intro (s2, rotate 90°) — у низа главы «Район», уезжает влево с лентой, loc-path (s3, зеркально) —
+   над линией пути у правого края, в рамке 736 × 656 со срезом. На телефоне — loc-info и loc-intro (180°). */
 import parts from '../data/logo-parts.json';
 import { t as tr, href } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const { concept, places, home } = tr(lang);
 const u = tr(lang).ui;
-import Flower from './Flower.astro';
+import Bloom from './Bloom.astro';
 import BtnCircle from './BtnCircle.astro';
 
 /* расстояние по прямой от квартала (км) — из координат */
@@ -34,15 +37,15 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
 ---
 <section class="section clip theme_on-light concept" data-ui="light" data-hscroll>
   <div class="concept-w" data-hscroll-w>
-    <!-- телефон (как ERA loc-info / loc-intro): белые розы из верхнего левого и нижнего левого углов главы -->
-    <Flower corner="tl" w={600} d={220} wm={320} dm={115} clip="1" mobOnly />
-    <Flower corner="bl" w={600} d={220} wm={300} dm={105} clip="2" mobOnly />
     <div class="concept-track" data-hscroll-track>
 
-      <!-- белые розы: из левого нижнего угла панели 1 (срезы куста — за краями экрана) и в панели 2 — из-за кадра
-           района: рамка .concept-fl2 кончается у его левого края, правый срез куста уходит под кадр -->
-      <Flower corner="bl" w={900} d={370} clip="2" />
-      <div class="concept-fl2" aria-hidden="true"><Flower corner="br" w={680} d={260} clip="1" /></div>
+      <!-- каскады сакуры как цветы ERA: loc-info — над концепцией (ERA top −96, left −64 − 48), loc-intro — у низа
+           главы «Район» (bottom −144, left 1328, rotate 90°); на телефоне loc-info — над концепцией (top −48 от неё,
+           left −32), loc-intro — в блоке кнопки ниже -->
+      <Bloom clip="s1" d={{ l: -64, t: -96, w: 800 }} m={{ l: -32, t: 16, w: 400 }} />
+      <Bloom clip="s2" d={{ l: 1328, b: -144, w: 800 }} tf="rotate(90deg)" motion="hs-x" />
+      <!-- loc-path: рамка со срезом у правого края экрана в конце ленты (ERA .loc-path-w_flower: 736 × 656, right −48) -->
+      <div class="concept-flp" aria-hidden="true"><Bloom clip="s3" d={{ l: 0, t: -144, w: 800 }} tf="scaleX(-1)" motion="exit-y" /></div>
 
       <!-- панель 1: концепция -->
       <div class="concept-p1" data-reveal-w>
@@ -69,7 +72,10 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
         <div class="u-24"></div>
         <p class="p1">{concept.sideText}</p>
       </div>
-      <div class="concept-btn"><BtnCircle label={concept.cta} href="#masterplan" butterfly /></div>   {/* страницы «Расположение» пока нет — ведём на генплан этой же страницы */}
+      <div class="concept-btn"><BtnCircle label={concept.cta} href="#masterplan" butterfly />
+        <!-- телефон: ERA loc-intro — низ блока «Район» (bottom 0, left −96 от колонки и ещё −40: у нас колонка текста шире, куст не закрывает текст), перевёрнут на 180° -->
+        <Bloom clip="s2" m={{ l: -228, b: 0, w: 400 }} tf="rotate(180deg)" />
+      </div>   {/* страницы «Расположение» пока нет — ведём на генплан этой же страницы */}
 
       <!-- панель 3: город и путь -->
       <h2 class="h3 a-center concept-city">
@@ -121,7 +127,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
 
   .concept-country{left:calc(1596rem/var(--s));top:calc(196rem/var(--s));z-index:2}
   .concept-place{left:calc(1590rem/var(--s));top:calc(249rem/var(--s));z-index:3;font-size:calc(140rem/var(--s));white-space:nowrap;max-width:calc(680rem/var(--s))}
-  .concept-fl2{left:calc(1600rem/var(--s));top:0;width:calc(712rem/var(--s));height:100%;overflow:hidden;pointer-events:none;z-index:0}
+  .concept-flp{left:calc(4212rem/var(--s));top:0;width:calc(736rem/var(--s));height:calc(656rem/var(--s));overflow:hidden;pointer-events:none;z-index:4}   /* правый край — край экрана + 48 в конце ленты (4900 + 48 − 736) */
   .concept-terrace{left:calc(2312rem/var(--s));top:calc(48rem/var(--s));width:calc(592rem/var(--s));height:max(calc(904rem/var(--s)),calc(100vh - 48rem/var(--s)));overflow:hidden;z-index:1}   /* до низа экрана и на 16:10 — под кадр уходит срез куста роз (.concept-fl2) */
   .concept-terrace img{width:100%;height:100%;object-fit:cover}
   .concept-side{left:calc(2968rem/var(--s));top:calc(760rem/var(--s));width:calc(440rem/var(--s))}
@@ -169,7 +175,9 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-w{position:relative;height:auto;overflow:visible}
     .concept-track{width:100%;height:auto;display:flex;flex-direction:column;align-items:center;padding:calc(64rem/var(--s)) calc(24rem/var(--s));gap:calc(40rem/var(--s))}
     .concept-track>*{position:relative;left:auto!important;top:auto!important;bottom:auto!important}
-    .concept-track>:global(.flower),.concept-fl2{display:none}   /* на телефоне цветов в ленте нет: мало места */
+    .concept-flp{display:none}                                     /* ERA: у линии пути на телефоне куста нет */
+    .concept-track>:global(.flower.has-mob){position:absolute;left:var(--ml)!important;top:var(--mt)!important}   /* ERA loc-info: над концепцией */
+    .concept-btn{position:relative}
     .concept-p1{width:100%;height:auto;min-height:80svh;justify-content:center}
     .concept-label{margin-top:0}
     .concept-title{width:100%}
@@ -184,7 +192,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
     .concept-city{width:100%}
     .concept-city_a{margin:calc(-16rem/var(--s)) 0 calc(-20rem/var(--s))}
     .concept-path_lbl.is-first{transform:translate(-12px,calc(-100% - 14px));align-items:flex-start;text-align:left}
-    .concept-p1{min-height:0}
+    .concept-p1{min-height:0;padding-top:calc(208rem/var(--s))}   /* ERA loc-info-s_t на телефоне: u-48 + u-160 — пустое место, где висит куст */
     /* путь — как ERA loc-path на телефоне: линия в 2,5 раза шире экрана, листается пальцем вбок */
     .concept-path{width:calc(100% + 48rem/var(--s));margin-inline:calc(-24rem/var(--s));overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-inline:calc(24rem/var(--s))}
     .concept-path::-webkit-scrollbar{display:none}

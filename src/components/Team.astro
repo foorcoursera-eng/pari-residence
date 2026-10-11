@@ -1,17 +1,17 @@
 ---
 /* Сцена 11 ERA: рефрен, затем столбец строк h3 со звёздочкой (Developer* /
    Sales & Marketing* / License obtained* / 2026*); при наведении под строкой
-   появляется подсказка p1, остальные строки приглушаются. Белые розы — из обоих нижних углов. */
+   появляется подсказка p1, остальные строки приглушаются. Каскад сакуры — как ERA other: справа сверху, под 45°
+   (s7), right −160, top 0; на телефоне right −96. */
 import { t as tr, href } from '../i18n/index.js';
-import Flower from './Flower.astro';
+import Bloom from './Bloom.astro';
 const { lang = 'ru' } = Astro.props;
 const { team } = tr(lang);
 const u = tr(lang).ui;
 ---
 <section class="section clip theme_on-light team" data-ui="light">
-  <!-- белые розы из обоих нижних углов: ниже — тёмный кадр финального призыва, кусты растут будто из-за него -->
-  <Flower corner="bl" w={760} d={300} wm={300} dm={110} clip="2" />
-  <Flower corner="br" w={800} d={320} clip="1" />
+  <!-- ERA other: каскад справа у списка, повёрнут на 45° -->
+  <Bloom clip="s7" d={{ r: -160, t: 0, w: 800 }} m={{ r: -96, t: 0, w: 400 }} tf="rotate(45deg)" />
   <div class="container team_in" data-reveal-w>
     <p class="l1 a-center team_label" data-reveal>{team.label}</p>
     <div class="team_line" aria-hidden="true"></div>

@@ -2,9 +2,10 @@
 /* Сцены 6–7 ERA:
    типологии — карточка 3:4 по центру, слева «Bedrooms / Area up to», справа абзац и
    кнопка-пилюля, ниже огромный заголовок h2 поверх края карточки, пагинация;
-   затем утверждение о составе h4 на той же поверхности, белые розы — из левого нижнего угла. */
+   затем утверждение о составе h4 на той же поверхности; каскад сакуры — как ERA apart-info: из левого нижнего угла
+   вверх (s4, scaleY(-1)), left −64, bottom −32; на телефоне left −32. */
 import { t as tr, href } from '../i18n/index.js';
-import Flower from './Flower.astro';
+import Bloom from './Bloom.astro';
 const { lang = 'ru' } = Astro.props;
 const { types, typesText, typesCta, statement, refrain } = tr(lang);
 const u = tr(lang).ui;
@@ -50,9 +51,8 @@ const u = tr(lang).ui;
 </section>
 
 <section class="section clip theme_on-brand statement" data-ui="light">
-  <!-- белые розы из обоих нижних углов: ниже — тёмная секция удобств, кусты растут будто из-за неё -->
-  <Flower corner="bl" w={800} d={320} wm={340} dm={130} clip="1" />
-  <Flower corner="br" w={760} d={300} clip="2" />
+  <!-- ERA apart-info: каскад растёт вверх из левого нижнего угла (ниже — тёмная секция удобств) -->
+  <Bloom clip="s4" d={{ l: -64, b: -32, w: 800 }} m={{ l: -32, b: -32, w: 400 }} tf="scaleY(-1)" />
   <div class="container statement_in" data-reveal-w>
     <p class="l1 a-center statement_refrain" data-reveal>{refrain}</p>
     <h3 class="h4 a-center statement_text" data-split>{statement.head}</h3>
