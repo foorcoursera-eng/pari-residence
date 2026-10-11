@@ -45,6 +45,10 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
     mask:linear-gradient(#000 0 0),var(--frame) 50% var(--hy) / var(--hole) auto no-repeat;mask-composite:exclude;
   }
   .preloader.is-opening{pointer-events:none}
+  /* 12.10: во время «нырка» кадр первого экрана ещё уменьшен (0,75 → 1, origin сверху), а окно уже шире его — по бокам
+     проглядывал белый фон страницы («белый экран по краям рендера», снимок владельца). Под кадром — то же золото,
+     что у заставки: граница окна по бокам совпадает с краем кадра, пока он не вырастет до экрана */
+  .pre-dive .hero-w_bg{background:#B3832B}
   .preloader.is-done{display:none}
   .preloader_ctn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:0 3vw}
   .preloader_t,.preloader_b{transition:opacity .5s cubic-bezier(.25,1,.5,1)}
@@ -142,12 +146,14 @@ const [, , fw, fh] = brand.frameBox.split(' ').map(Number);
       if (zoom || !MOTION) return;
       zoom = document.querySelector('.hero-w_bg_master');
       if (zoom) { zoom.style.transformOrigin = '50% 0'; zoom.style.willChange = 'transform'; zoom.style.transform = 'scale(' + HS + ')'; }
+      if (zoom && HS < 1) root.classList.add('pre-dive');
     };
 
     var closed = false;
     var finish = function () {
       if (closed) return; closed = true; el.classList.add('is-done'); el.setAttribute('aria-hidden', 'true');
       if (zoom) { zoom.style.transform = ''; zoom.style.transformOrigin = ''; zoom.style.willChange = ''; }
+      root.classList.remove('pre-dive');
       try { performance.mark('pari:preloader-done'); } catch (e) { /* старый браузер */ }
     };
     /* раскрытие (как ERA animatePreloaederIntro, «Out»):
