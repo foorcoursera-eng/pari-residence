@@ -89,7 +89,7 @@ export const space = {
   text: 'Tarhlar shaxsiy va umumiy hududlarni ajratishga imkon beradi, panoramali derazalar esa xonalarni yorugʻlikka toʻldiradi.',
   note: 'Pardozni egasi oʻzi tanlaydi.',
   cta: 'Xonadon tanlash',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6'],
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
 };
 
 export const architecture = {
@@ -200,6 +200,7 @@ export const ui = {
     garden: 'PARI Residence hovlisidagi bog‘ burchagi: gullar orasida kreslo. Loyiha vizualizatsiyasi',
     terrace: 'PARI Residence yuqori qavatidagi hovliga qaragan terrasa. Loyiha vizualizatsiyasi',
     interior: 'PARI Residence xonadoni interyeri. Loyiha vizualizatsiyasi',
+    terraceSlide: 'PARI Residence xonadoni terrasasi. Loyiha vizualizatsiyasi; atrof — shahar bosh rejasi boʻyicha, taxminiy',
     architecture: 'PARI Residence — burchakdagi bino: tosh, latun va derazalar ritmi. Loyiha vizualizatsiyasi',
     cta: 'PARI Residence yuqori qavat terrasasidan Samarqand manzarasi. Loyiha vizualizatsiyasi',
     plan: 'Tarh: {type}, {area} m²',

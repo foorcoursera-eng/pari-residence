@@ -88,7 +88,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6'],
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
 };
 
 export const architecture = {
@@ -199,6 +199,7 @@ export const ui = {
     garden: 'A garden corner in the PARI Residence courtyard: a lounge chair among flowers. Project visualisation',
     terrace: 'An upper-floor terrace at PARI Residence overlooking the courtyard. Project visualisation',
     interior: 'A PARI Residence apartment interior. Project visualisation',
+    terraceSlide: 'A PARI Residence apartment terrace. Project visualisation; surroundings per the city master plan, indicative',
     architecture: 'PARI Residence — the corner building: stone, brass and the rhythm of windows. Project visualisation',
     cta: 'View of Samarkand from an upper-floor terrace of PARI Residence. Project visualisation',
     plan: 'Layout: {type}, {area} m²',
