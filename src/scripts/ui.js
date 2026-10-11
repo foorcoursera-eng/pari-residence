@@ -106,6 +106,10 @@ $$('footer.footer').forEach((f) => {
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'yclid', 'fbclid'].forEach((k) => { if (q.get(k)) v[k] = q.get(k); });
       sessionStorage.setItem('pari-visit', JSON.stringify(v));
     }
+    /* путь по сайту за визит (последние 15 страниц) — менеджер видит, что человек смотрел */
+    const path = location.pathname + location.search;
+    const pages = JSON.parse(sessionStorage.getItem('pari-pages') || '[]');
+    if (pages[pages.length - 1] !== path) { pages.push(path); sessionStorage.setItem('pari-pages', JSON.stringify(pages.slice(-15))); }
   } catch (e) { /* приватный режим — без меток */ }
 }
 /* цели Метрики и GA — те же имена, что на прежнем сайте: отчёты и конверсии не ломаются */
@@ -146,8 +150,11 @@ function leadPlace(from) {
 }
 
 function leadContext() {
-  let visit = {};
-  try { visit = JSON.parse(sessionStorage.getItem('pari-visit') || '{}'); } catch (e) { /* нет хранилища */ }
+  let visit = {}, pages = [];
+  try {
+    visit = JSON.parse(sessionStorage.getItem('pari-visit') || '{}');
+    pages = JSON.parse(sessionStorage.getItem('pari-pages') || '[]');
+  } catch (e) { /* нет хранилища */ }
   const flatInfo = document.querySelector('[data-flat]');
   const ctx = {
     ...visit,
@@ -156,6 +163,9 @@ function leadContext() {
     device: matchMedia('(max-width: 991px)').matches ? 'mobile' : 'desktop',
     site: 'pari-residence.uz',
     title: document.title.slice(0, 160),
+    pages: pages.join(' → ').slice(0, 900),
+    pages_count: pages.length,
+    browser_lang: (navigator.language || '').slice(0, 20),
     ...leadPlace(leadFrom),
   };
   if (flatInfo) {

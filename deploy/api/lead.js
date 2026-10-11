@@ -62,7 +62,9 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const result = await crm.createLead(body, { ip: clientIp(req), userAgent: String(req.headers['user-agent'] || '') });
+    /* город и страна — по IP, их определяет сам Vercel (заголовки x-vercel-ip-*) */
+    const hdr = (k) => { try { return decodeURIComponent(String(req.headers[k] || '')); } catch (e) { return ''; } };
+    const result = await crm.createLead(body, { ip: clientIp(req), userAgent: String(req.headers['user-agent'] || ''), city: hdr('x-vercel-ip-city'), country: hdr('x-vercel-ip-country') });
     if (result.status === 'failed') {
       /* техническую причину пишем в лог, наружу отдаём нейтральный код */
       return res.status(502).json({ ok: false, error: 'delivery_failed' });

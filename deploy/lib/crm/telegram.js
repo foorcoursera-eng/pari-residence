@@ -42,6 +42,8 @@ async function sendLead(lead) {
   if (lead.landingPage && lead.landingPage !== lead.page) { lines.push(`${L.landing}: ${lead.landingPage}`); }
   if (lead.referrer) { lines.push(`${L.referrer}: ${lead.referrer}`); }
   if (lead.device) { lines.push(`${L.device}: ${lead.device}${lead.language ? ' · ' + lead.language : ''}`); }
+  if (lead.city || lead.country) { lines.push(`Город по IP: ${[lead.city, lead.country].filter(Boolean).join(', ')}`); }
+  if (lead.pagesCount > 1) { lines.push(`Страниц за визит: ${lead.pagesCount}`); }
 
   const send = (to) => fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
