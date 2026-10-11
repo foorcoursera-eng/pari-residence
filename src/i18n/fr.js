@@ -88,7 +88,7 @@ export const space = {
   text: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière.',
   note: 'Le propriétaire choisit lui-même les finitions.',
   cta: 'Choisir un appartement',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6'],
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
 };
 
 export const architecture = {
@@ -199,6 +199,7 @@ export const ui = {
     garden: 'Un coin de jardin dans la cour de PARI Residence : un fauteuil parmi les fleurs. Visualisation du projet',
     terrace: 'Une terrasse en étage élevé de PARI Residence avec vue sur la cour. Visualisation du projet',
     interior: 'Intérieur d’un appartement PARI Residence. Visualisation du projet',
+    terraceSlide: 'Terrasse d’un appartement PARI Residence. Visualisation du projet ; environnement selon le plan directeur de la ville, indicatif',
     architecture: 'PARI Residence — le bâtiment d’angle : pierre, laiton et rythme des fenêtres. Visualisation du projet',
     cta: 'Vue sur Samarcande depuis une terrasse en étage élevé de PARI Residence. Visualisation du projet',
     plan: 'Plan : {type}, {area} m²',

@@ -119,7 +119,7 @@ export const space = {
   text: 'Планировки позволяют развести личные и общие зоны, а панорамные окна наполняют комнаты светом.',
   note: 'Отделку хозяин выбирает сам.',
   cta: 'Выбрать квартиру',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6'],
+  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'live-7', 'live-8', 'live-9'],   // 7–9 — террасы (renders/make-site-renders.py)
 };
 
 /* ── архитектура (ERA: Architecture, by Schiemann Weyers) — «Этап 1», блок 03 ── */
@@ -258,6 +258,7 @@ export const ui = {
     garden: 'Уголок сада во дворе PARI Residence: кресло среди цветов. Визуализация проекта',
     terrace: 'Терраса на верхнем этаже PARI Residence с видом на двор. Визуализация проекта',
     interior: 'Интерьер квартиры PARI Residence. Визуализация проекта',
+    terraceSlide: 'Терраса квартиры PARI Residence. Визуализация проекта; окружение — по генплану города, ориентировочно',
     architecture: 'PARI Residence — угловой корпус: камень, латунь, ритм окон. Визуализация проекта',
     cta: 'Вид на Самарканд с террасы верхнего этажа PARI Residence. Визуализация проекта',
     plan: 'Планировка: {type}, {area} м²',

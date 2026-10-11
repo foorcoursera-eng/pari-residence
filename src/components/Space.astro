@@ -39,7 +39,7 @@ import Bloom from './Bloom.astro';
       <div class="space_slides" data-ui-m="dark">
         {space.slides.map((s, i) => (
           <div class={`space_slide ${i === 0 ? 'is-active' : ''}`} data-slide-img>
-            <img src={`/img/scenes/${s}-1200.webp`} srcset={`/img/scenes/${s}-700.webp 700w, /img/scenes/${s}-1200.webp 1200w, /img/scenes/${s}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 70vw" alt={u.alt.interior} loading="lazy" decoding="async" width="1200" height="750" />
+            <img src={`/img/scenes/${s}-1200.webp`} srcset={`/img/scenes/${s}-700.webp 700w, /img/scenes/${s}-1200.webp 1200w, /img/scenes/${s}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 70vw" alt={['live-7', 'live-8', 'live-9'].includes(s) ? u.alt.terraceSlide : u.alt.interior} loading="lazy" decoding="async" width="1200" height="750" />
           </div>
         ))}
       </div>
