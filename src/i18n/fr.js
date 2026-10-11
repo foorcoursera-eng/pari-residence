@@ -54,9 +54,9 @@ export const masterplan = {
 };
 
 export const types = [
-  { rooms: '1', title: '1 pièce', img: 'type-1', from: '36,84', to: '45,34' },
-  { rooms: '2', title: '2 pièces', img: 'type-2', from: '41,46', to: '74,03' },
-  { rooms: '3', title: '3 pièces', img: 'type-3', from: '74,71', to: '95,13' },
+  { rooms: '1', title: '1 pièce', img: 'type-1k', from: '36,84', to: '45,34' },
+  { rooms: '2', title: '2 pièces', img: 'type-2k', from: '41,46', to: '74,03' },
+  { rooms: '3', title: '3 pièces', img: 'type-3k', from: '74,71', to: '95,13' },
 ];
 export const typesText = 'Commencez par ce qui compte pour vous : le nombre de pièces, la surface et l’étage. Comparez les plans et trouvez l’appartement où vous imaginez facilement vos journées.';
 export const typesCta = 'Voir les plans';
@@ -67,19 +67,19 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Cour-jardin', img: 'amen-yard',
+  { name: 'Cour-jardin', img: 'amen-yardk',
     head: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant.',
     text: 'On y trouve la place d’une promenade sans hâte et d’une courte pause entre deux occupations.' },
-  { name: 'Promenade', img: 'amen-walk',
+  { name: 'Promenade', img: 'amen-walkk',
     head: 'Sortir de chez soi sans se presser.',
     text: 'Passer sous les arches, s’attarder près de la cour verdoyante et choisir son chemin.' },
-  { name: 'Rencontres', img: 'amen-meet',
+  { name: 'Rencontres', img: 'amen-meetk',
     head: 'Prendre le temps d’une conversation.',
     text: 'Rester près de chez soi et sentir que la journée vous appartient.' },
-  { name: 'Le retour', img: 'amen-home',
+  { name: 'Le retour', img: 'amen-homek',
     head: 'Une entrée familière, une lumière douce et le sentiment d’être à sa place.',
     text: '' },
-  { name: 'Parking', img: 'amen-parking',
+  { name: 'Parking', img: 'amen-parkingk',
     head: 'Un parking souterrain de 377 places.',
     text: 'Quatre zones de stationnement au niveau souterrain de la résidence.' },
 ];
@@ -91,7 +91,7 @@ export const space = {
   text: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière.',
   note: 'Le propriétaire choisit lui-même les finitions.',
   cta: 'Choisir un appartement',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'ter-e', 'ter-n', 'ter-w'],   // 7–9 — террасы 14 этажа по 3D-модели и чертежам (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tp-a', 'tp-b', 'tp-c'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–9 — террасы на фоне официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {

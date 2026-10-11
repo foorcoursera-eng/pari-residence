@@ -72,7 +72,7 @@ const data = {
   s: { noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt, floorNone: F.floorNone, floorAlt: d.ui.alt.floor, floorTitle: F.floorPlan, flatGo: `${A.types[L.type]} · {flat}` },
 };
 /* интерьеры 25.09.2026: гостиная, спальня с барельефом, гостиная с текстилем; семейным — ещё детская */
-const gallery = ['live-1', 'live-3', 'live-2', ...(L.rooms >= 3 && !L.studio ? ['live-4'] : [])];
+const gallery = ['live-1k', 'live-3k', 'live-2k', ...(L.rooms >= 3 && !L.studio ? ['live-4k'] : [])];
 const catalog = href(lang, '/apartments/');
 const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: catalog }, { t: `${typeName}, ${area} ${d.ui.m2}` }];
 ---

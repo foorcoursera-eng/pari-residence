@@ -54,9 +54,9 @@ export const masterplan = {
 };
 
 export const types = [
-  { rooms: '1', title: '1-room', img: 'type-1', from: '36.84', to: '45.34' },
-  { rooms: '2', title: '2-room', img: 'type-2', from: '41.46', to: '74.03' },
-  { rooms: '3', title: '3-room', img: 'type-3', from: '74.71', to: '95.13' },
+  { rooms: '1', title: '1-room', img: 'type-1k', from: '36.84', to: '45.34' },
+  { rooms: '2', title: '2-room', img: 'type-2k', from: '41.46', to: '74.03' },
+  { rooms: '3', title: '3-room', img: 'type-3k', from: '74.71', to: '95.13' },
 ];
 export const typesText = 'Start with what matters to you: the number of rooms, the area and the floor. Compare the layouts and find the apartment where you can easily picture your day.';
 export const typesCta = 'View layouts';
@@ -67,19 +67,19 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Garden courtyard', img: 'amen-yard',
+  { name: 'Garden courtyard', img: 'amen-yardk',
     head: 'Plane trees, chestnuts and lindens give the courtyard its green character.',
     text: 'There is room for an unhurried walk and a short pause between errands.' },
-  { name: 'Walks', img: 'amen-walk',
+  { name: 'Walks', img: 'amen-walkk',
     head: 'Leave home without hurrying.',
     text: 'Walk beneath the arches, linger by the green courtyard and choose your own route.' },
-  { name: 'Meetings', img: 'amen-meet',
+  { name: 'Meetings', img: 'amen-meetk',
     head: 'Find time for a conversation.',
     text: 'Stay close to home and feel that the day belongs to you.' },
-  { name: 'Coming home', img: 'amen-home',
+  { name: 'Coming home', img: 'amen-homek',
     head: 'A familiar entrance, soft light and the feeling that you are where you belong.',
     text: '' },
-  { name: 'Parking', img: 'amen-parking',
+  { name: 'Parking', img: 'amen-parkingk',
     head: 'Underground parking for 377 cars.',
     text: 'Four parking zones on the underground level of the residence.' },
 ];
@@ -91,7 +91,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'ter-e', 'ter-n', 'ter-w'],   // 7–9 — террасы 14 этажа по 3D-модели и чертежам (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tp-a', 'tp-b', 'tp-c'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–9 — террасы на фоне официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {

@@ -55,9 +55,9 @@ export const masterplan = {
 };
 
 export const types = [
-  { rooms: '1', title: 'Bir xonali', img: 'type-1', from: '36,84', to: '45,34' },
-  { rooms: '2', title: 'Ikki xonali', img: 'type-2', from: '41,46', to: '74,03' },
-  { rooms: '3', title: 'Uch xonali', img: 'type-3', from: '74,71', to: '95,13' },
+  { rooms: '1', title: 'Bir xonali', img: 'type-1k', from: '36,84', to: '45,34' },
+  { rooms: '2', title: 'Ikki xonali', img: 'type-2k', from: '41,46', to: '74,03' },
+  { rooms: '3', title: 'Uch xonali', img: 'type-3k', from: '74,71', to: '95,13' },
 ];
 export const typesText = 'Siz uchun muhim narsadan boshlang: xonalar soni, maydon va qavat. Tarhlarni solishtiring va kuningizni qulay tasavvur qila oladigan xonadonni toping.';
 export const typesCta = 'Tarhni koʻrish';
@@ -68,19 +68,19 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Bogʻ-hovli', img: 'amen-yard',
+  { name: 'Bogʻ-hovli', img: 'amen-yardk',
     head: 'Chinorlar, kashtan va joʻkalar hovlining yashil qiyofasini yaratadi.',
     text: 'Bu yerda shoshilmasdan sayr qilish va ishlar orasida qisqa tanaffus uchun joy topiladi.' },
-  { name: 'Sayr', img: 'amen-walk',
+  { name: 'Sayr', img: 'amen-walkk',
     head: 'Uydan shoshilmay chiqish.',
     text: 'Arkalar ostidan oʻtish, yashil hovli yonida toʻxtash va oʻz yoʻlingizni tanlash.' },
-  { name: 'Uchrashuvlar', img: 'amen-meet',
+  { name: 'Uchrashuvlar', img: 'amen-meetk',
     head: 'Suhbat uchun vaqt topish.',
     text: 'Uy yonida qolish va kun sizga tegishli ekanini his qilish.' },
-  { name: 'Qaytish', img: 'amen-home',
+  { name: 'Qaytish', img: 'amen-homek',
     head: 'Tanish kirish joyi, yumshoq yorugʻlik va oʻz joyingizda ekanligingiz hissi.',
     text: '' },
-  { name: 'Avtoturargoh', img: 'amen-parking',
+  { name: 'Avtoturargoh', img: 'amen-parkingk',
     head: '377 oʻrinli yer osti avtoturargohi.',
     text: 'Majmuaning yer osti qavatida toʻrtta avtoturargoh zonasi.' },
 ];
@@ -92,7 +92,7 @@ export const space = {
   text: 'Tarhlar shaxsiy va umumiy hududlarni ajratishga imkon beradi, panoramali derazalar esa xonalarni yorugʻlikka toʻldiradi.',
   note: 'Pardozni egasi oʻzi tanlaydi.',
   cta: 'Xonadon tanlash',
-  slides: ['live-1', 'live-2', 'live-3', 'live-4', 'live-5', 'live-6', 'ter-e', 'ter-n', 'ter-w'],   // 7–9 — террасы 14 этажа по 3D-модели и чертежам (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tp-a', 'tp-b', 'tp-c'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–9 — террасы на фоне официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {
