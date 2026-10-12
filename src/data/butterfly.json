@@ -1,8 +1,9 @@
 {
+ "name": "pink",
  "w": 1682,
- "h": 1083,
- "hingeL": 48.93,
- "hingeR": 51.07,
+ "h": 1246,
+ "hingeL": 49.108,
+ "hingeR": 50.892,
  "axis": 50.0,
- "source": "Higgsfield nano_banana_pro 4K, renders/make-butterfly.py"
+ "source": "Higgsfield nano_banana_pro 4K (pink.png), renders/make-butterfly.py"
 }

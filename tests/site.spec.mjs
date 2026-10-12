@@ -600,9 +600,10 @@ test.describe('готовые файлы', () => {
   test('бабочка у «Изучить расположение»: крылья и тельце отдельными слоями', () => {
     const html = readFileSync(dist('index.html'), 'utf8');
     const box = html.split('data-butterfly')[1].split('</span></span>')[0];
+    const name = JSON.parse(readFileSync(new URL('../src/data/butterfly.json', import.meta.url), 'utf8')).name;
     for (const k of ['l', 'r', 'b']) {
-      expect(box).toContain(`/img/brand/bfly-${k}-400.webp`);
-      for (const w of [400, 800]) expect(existsSync(dist(`img/brand/bfly-${k}-${w}.webp`)), `${k}-${w}`).toBe(true);
+      expect(box).toContain(`/img/brand/bfly-${name}-${k}-400.webp`);
+      for (const w of [400, 800]) expect(existsSync(dist(`img/brand/bfly-${name}-${k}-${w}.webp`)), `${k}-${w}`).toBe(true);
     }
     expect(box).toContain('data-wing="l"');
     expect(box).toContain('data-wing="r"');

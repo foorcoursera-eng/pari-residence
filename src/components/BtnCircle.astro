@@ -5,12 +5,13 @@
    (scripts/butterfly.js; сейчас — только «Изучить расположение»). */
 interface Props { label: string; href?: string; dialog?: boolean; size?: 'l' | 'm'; class?: string; butterfly?: boolean }
 const { label, href, dialog = false, size = 'l', class: cls = '', butterfly = false } = Astro.props;
-/* бабочка (12.10.2026, владелец: «хочу очень реалистичную красивую бабочку с плавной анимацией»): фотореалистичная
-   бабочка-клеопатра (Gonepteryx cleopatra) строго сверху — renders/make-butterfly.py режет её на три слоя одного
+/* бабочка (12.10.2026, владелец: «хочу очень реалистичную красивую бабочку с плавной анимацией», затем «посмотри,
+   какая бабочка подходит, и сделай такого цвета и стиля»): нежно-розовая по его образцу от 28.09 — в тон сакуре,
+   фотореалистичная, строго сверху (Higgsfield) — renders/make-butterfly.py режет её на три слоя одного
    размера: левое и правое крыло (машут поворотом вокруг шарнира у тельца, в перспективе) и тельце с усиками поверх.
    Раньше — рисованная SVG-бабочка, крылья только сжимались по ширине. Тень под крыльями — когда сидит на кольце. */
 import bfly from '../data/butterfly.json';
-const bf = (k: string) => ({ src: `/img/brand/bfly-${k}-400.webp`, srcset: `/img/brand/bfly-${k}-400.webp 400w, /img/brand/bfly-${k}-800.webp 800w` });
+const bf = (k: string) => ({ src: `/img/brand/bfly-${bfly.name}-${k}-400.webp`, srcset: `/img/brand/bfly-${bfly.name}-${k}-400.webp 400w, /img/brand/bfly-${bfly.name}-${k}-800.webp 800w` });
 const BF_H = Math.round(400 * bfly.h / bfly.w);
 ---
 <div class={`btn-circle ${size === 'm' ? 'is-m' : ''} ${cls}`} data-magnetic>
