@@ -91,7 +91,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tp-a', 'tp-b', 'tp-c'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–9 — террасы на фоне официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tq-a', 'tq-b'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–8 — терраса верхнего этажа: перила 1,1 м и мебель посчитаны в метрах под камеру официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
 };
 
 export const architecture = {
