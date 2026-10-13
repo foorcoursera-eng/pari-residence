@@ -24,9 +24,12 @@ import Bloom from './Bloom.astro';
       <div class="space_block" aria-hidden="true"></div>
       <div class="space_garden" data-parallax="10"><img src="/img/scenes/garden3-700.webp" srcset="/img/scenes/garden3-700.webp 700w, /img/scenes/garden3-1050.webp 1050w" sizes="(max-width: 991px) 56vw, 24vw" alt={u.alt.garden} loading="lazy" decoding="async" width="700" height="933" /></div>
       <!-- ERA interior: каскад во всю ширину фото сада, на 64 выше его верха (там же, где фото: ПК 88/150, телефон по центру) -->
-      <!-- 12.10, владелец («и не только там»): у ролика s6 ветки упираются в верх и правый край кадра; над фото, на тёмной
-           рамке, оба среза читались ровными линиями (и пока фото раскрывается шторкой — над пустой рамкой). Края растушёваны -->
-      <Bloom clip="s6" d={{ l: 88, t: 86, w: 368 }} m={{ l: 'calc(50% - 115rem/var(--s))', t: 0, w: 230 }} motion="up" fade="tr" />
+      <!-- 13.10, владелец: «хочу, чтобы сакура выходила из-за чёрного фона, как у ERA». У ERA куст (.flower.interior) — внутри
+           тёмного блока, и блок его обрезает (overflow: clip): квадрат во всю ширину блока у правого края, чуть выше его верха.
+           Срезы ролика совпадают с верхним и правым краем блока — ветки будто выходят из-за рамки и свисают на фото.
+           Здесь так же: окно .space_fl повторяет тёмный блок и лежит над фото; у ролика s6 срезы как раз сверху и справа.
+           Верх — с запасом 70: куст едет вверх по прокрутке (до 10 % своего размера), срез не должен показаться -->
+      <div class="space_fl" aria-hidden="true"><Bloom clip="s6" d={{ r: -2, t: -70, w: 600 }} m={{ r: -2, t: -12, w: 300 }} motion="up" /></div>
       <div class="space_terrace" data-parallax="-8"><img src="/img/scenes/terrace5-1200.webp" srcset="/img/scenes/terrace5-1200.webp 1200w, /img/scenes/terrace5-1800.webp 1800w" sizes="40vw" alt={u.alt.terrace} loading="lazy" decoding="async" width="1200" height="900" /></div>
     </div>
 
@@ -66,6 +69,8 @@ import Bloom from './Bloom.astro';
   .space_block{position:absolute;left:calc(-48rem/var(--s));top:calc(40rem/var(--s));width:calc(600rem/var(--s));height:calc(760rem/var(--s));background:var(--dark)}
   .space_garden{position:absolute;left:calc(88rem/var(--s));top:calc(150rem/var(--s));width:calc(368rem/var(--s));aspect-ratio:3/4;overflow:hidden}
   .space_garden img,.space_terrace img{width:100%;height:100%;object-fit:cover}
+  /* окно куста — тот же прямоугольник, что тёмный блок, поверх фото; всё, что за краями блока, обрезано */
+  .space_fl{position:absolute;left:calc(-48rem/var(--s));top:calc(40rem/var(--s));width:calc(600rem/var(--s));height:calc(760rem/var(--s));overflow:clip;z-index:2;pointer-events:none}
   .space_terrace{position:absolute;right:calc(-48rem/var(--s));top:0;width:calc(640rem/var(--s));aspect-ratio:4/3;overflow:hidden}
   .space_text{position:relative;margin-top:calc(-280rem/var(--s));row-gap:calc(24rem/var(--s));z-index:2}
   .space_statement{grid-column:6 / 10}
@@ -89,6 +94,7 @@ import Bloom from './Bloom.astro';
     .space_collage{height:calc(430rem/var(--s));margin-top:calc(48rem/var(--s))}
     .space_block{left:0;right:0;top:0;width:auto;height:calc(430rem/var(--s));overflow:hidden}
     .space_garden{left:calc(50% - 115rem/var(--s));top:calc(55rem/var(--s));width:calc(230rem/var(--s));z-index:1}
+    .space_fl{left:0;right:0;top:0;width:auto;height:calc(430rem/var(--s))}
     .space_terrace{display:none}
     .space_text{margin-top:calc(24rem/var(--s))}
     .space_statement,.space_p,.space_note,.space_btn{grid-column:1 / 5;grid-row:auto;margin-top:0}
