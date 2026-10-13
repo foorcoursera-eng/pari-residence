@@ -91,7 +91,7 @@ export const space = {
   text: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière.',
   note: 'Le propriétaire choisit lui-même les finitions.',
   cta: 'Choisir un appartement',
-  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tq-a', 'tq-b'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–8 — терраса верхнего этажа: перила 1,1 м и мебель посчитаны в метрах под камеру официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tz-a', 'tz-b', 'tz-c'],   // 13.10: 7–9 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
@@ -200,9 +200,9 @@ export const ui = {
     type: 'Appartement {type} : intérieur. Visualisation du projet',
     amen: '{name} : visualisation du projet PARI Residence',
     garden: 'Un coin de jardin dans la cour de PARI Residence : un fauteuil parmi les fleurs. Visualisation du projet',
-    terrace: 'La terrasse d’un appartement au 14e étage de PARI Residence, avec vue sur la cour. Visualisation du projet',
+    terrace: 'Une terrasse en étage élevé de PARI Residence : un gradin avec jardinières en pierre et garde-corps en verre. Visualisation du promoteur',
     interior: 'Intérieur d’un appartement PARI Residence. Visualisation du projet',
-    terraceSlide: 'Terrasse d’un appartement au 14e étage de PARI Residence (5,65 × 9,7 m selon le plan), vue sur la cour et les bâtiments de la résidence. Visualisation du projet',
+    terraceSlide: 'Les terrasses des étages élevés de PARI Residence : gradins des 12e–14e étages et couronne de la tour, conformes au projet. Visualisation du promoteur',
     architecture: 'PARI Residence — le bâtiment d’angle : pierre, laiton et rythme des fenêtres. Visualisation du projet',
     cta: 'Vue sur Samarcande depuis une terrasse en étage élevé de PARI Residence. Visualisation du projet',
     plan: 'Plan : {type}, {area} m²',

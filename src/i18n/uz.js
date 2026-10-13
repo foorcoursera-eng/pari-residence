@@ -92,7 +92,7 @@ export const space = {
   text: 'Tarhlar shaxsiy va umumiy hududlarni ajratishga imkon beradi, panoramali derazalar esa xonalarni yorugʻlikka toʻldiradi.',
   note: 'Pardozni egasi oʻzi tanlaydi.',
   cta: 'Xonadon tanlash',
-  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tq-a', 'tq-b'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–8 — терраса верхнего этажа: перила 1,1 м и мебель посчитаны в метрах под камеру официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tz-a', 'tz-b', 'tz-c'],   // 13.10: 7–9 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
@@ -201,9 +201,9 @@ export const ui = {
     type: '{type} xonadon: interyer. Loyiha vizualizatsiyasi',
     amen: '{name}: PARI Residence loyiha vizualizatsiyasi',
     garden: 'PARI Residence hovlisidagi bog‘ burchagi: gullar orasida kreslo. Loyiha vizualizatsiyasi',
-    terrace: 'PARI Residence 14-qavatidagi xonadon terrasasi, majmua hovlisiga qaragan. Loyiha vizualizatsiyasi',
+    terrace: 'PARI Residence yuqori qavatidagi terrasa: tosh guldonlar va shisha toʻsiqli pogʻona. Quruvchi vizualizatsiyasi',
     interior: 'PARI Residence xonadoni interyeri. Loyiha vizualizatsiyasi',
-    terraceSlide: 'PARI Residence 14-qavatidagi xonadon terrasasi (chizma boʻyicha 5,65 × 9,7 m), hovli va majmua binolariga koʻrinish. Loyiha vizualizatsiyasi',
+    terraceSlide: 'PARI Residence yuqori qavatlaridagi terrasalar: 12–14-qavat pogʻonalari va minora toji, loyihadagidek. Quruvchi vizualizatsiyasi',
     architecture: 'PARI Residence — burchakdagi bino: tosh, latun va derazalar ritmi. Loyiha vizualizatsiyasi',
     cta: 'PARI Residence yuqori qavat terrasasidan Samarqand manzarasi. Loyiha vizualizatsiyasi',
     plan: 'Tarh: {type}, {area} m²',

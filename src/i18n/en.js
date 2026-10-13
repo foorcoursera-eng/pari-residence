@@ -91,7 +91,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tq-a', 'tq-b'],   // 12.10: интерьеры «пересняты» как кадр кинокамеры, 7–8 — терраса верхнего этажа: перила 1,1 м и мебель посчитаны в метрах под камеру официального рендера Вид-9 (renders/make-site-renders.py; новые имена — мимо 7-дневного кэша картинок)
+  slides: ['live-1k', 'live-2k', 'live-3k', 'live-4k', 'live-5k', 'live-6k', 'tz-a', 'tz-b', 'tz-c'],   // 13.10: 7–9 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
@@ -200,9 +200,9 @@ export const ui = {
     type: '{type} apartment: interior. Project visualisation',
     amen: '{name}: PARI Residence project visualisation',
     garden: 'A garden corner in the PARI Residence courtyard: a lounge chair among flowers. Project visualisation',
-    terrace: 'A 14th-floor apartment terrace at PARI Residence overlooking the courtyard. Project visualisation',
+    terrace: 'An upper-floor terrace at PARI Residence: a building setback with stone planters and a glass balustrade. Developer’s visualisation',
     interior: 'A PARI Residence apartment interior. Project visualisation',
-    terraceSlide: 'A 14th-floor apartment terrace at PARI Residence (5.65 × 9.7 m per the plan) overlooking the courtyard and the residence buildings. Project visualisation',
+    terraceSlide: 'Upper-floor terraces at PARI Residence: the setbacks of floors 12–14 and the tower crown, as designed. Developer’s visualisation',
     architecture: 'PARI Residence — the corner building: stone, brass and the rhythm of windows. Project visualisation',
     cta: 'View of Samarkand from an upper-floor terrace of PARI Residence. Project visualisation',
     plan: 'Layout: {type}, {area} m²',
