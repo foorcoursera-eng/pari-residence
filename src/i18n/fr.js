@@ -10,7 +10,9 @@ export const hero = { left: 'Le charme de Paris.', right: 'L’âme de Samarcand
 
 export const reasons = {
   arc: 'Trois raisons de choisir PARI',
-  left: 'Samarqand',
+  /* 16.10, носитель языка (Анна): во французском тексте город — Samarcande; Samarqand остаётся только в названии
+     бренда под логотипом (hero.script) и на загрузочном экране */
+  left: 'Samarcande',
   right: 'Zaliniya',
   items: [
     { title: 'Architecture', img: 'reasons-arch',
@@ -20,7 +22,7 @@ export const reasons = {
     { title: 'Samarcande', img: 'reasons-city',
       text: 'PARI Residence se trouve rue Gurugli. Découvrez les environs, les trajets familiers et les lieux qui feront partie de votre quotidien.' },
   ],
-  note: 'La retenue européenne. La chaleur de Samarcande.',
+  note: 'La discrétion européenne. La chaleur de Samarcande.',
 };
 
 export const arch = {
@@ -32,9 +34,9 @@ export const arch = {
 
 export const concept = {
   label: 'Le caractère de PARI',
-  title: 'La retenue européenne. La chaleur de Samarcande.',
+  title: 'La discrétion européenne. La chaleur de Samarcande.',
   text: 'Chez PARI, des lignes architecturales strictes rencontrent la douceur des arches et un ornement délicat. La lumière, les teintes naturelles et le soin du détail composent une image de la maison que l’on reconnaît.',
-  country: 'Samarqand',
+  country: 'Samarcande',
   place: ['Quartier', 'Zaliniya'],
   sideTitle: 'La résidence grandit avec le quartier',
   sideText: 'La résidence se construit en même temps que le quartier : un parc, des promenades piétonnes, de nouvelles écoles, une crèche, une université et un centre commercial verront le jour à proximité.',
