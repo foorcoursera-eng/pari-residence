@@ -43,7 +43,7 @@ const similar = next && !near.slice(0, 3).includes(next) ? [...near.slice(0, 2),
 /* карточки похожих — той же функцией, что каталог (scripts/acard.js), с заголовком h3 под h2 блока */
 const cardS = {
   types: A.types, roomsShort: A.roomsShort, finish: A.finish, noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt,
-  same: A.same, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, alt: d.ui.alt.plan, altFloor: d.ui.alt.floor,
+  same: A.same, same1: A.same1, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, alt: d.ui.alt.plan, altFloor: d.ui.alt.floor,
   pd: Object.fromEntries(similar.filter((s) => s.plan).map((s) => { const z = webpSize(`/img/plans/${s.plan}-800.webp`); return [s.plan, z ? [z.w, z.h] : [900, 900]]; })),
 };
 const simHTML = similar.map((s) => {

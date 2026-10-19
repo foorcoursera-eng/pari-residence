@@ -57,7 +57,7 @@ const PAGE = 24;
 const pd = Object.fromEntries([...PLANS].map((p) => { const s = webpSize(`/img/plans/${p}-800.webp`); return [p, s ? [s.w, s.h] : [900, 900]]; }));
 const strings = {
   types: A.types, roomsShort: A.roomsShort, finish: A.finish, noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt,
-  same: A.same, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, benefits: A.benefits, empty: A.empty, found: A.found,
+  same: A.same, same1: A.same1, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, benefits: A.benefits, empty: A.empty, found: A.found,
   alt: d.ui.alt.plan, altFloor: d.ui.alt.floor, pd,
 };
 /* первые 24 карточки и вставки — в HTML (страница видна без JS); та же функция рисует их в браузере */

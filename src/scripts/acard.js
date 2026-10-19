@@ -48,7 +48,7 @@ export function cardHTML(r, i, S, h = 'h2') {
     + '<div class="u-16"></div>'
     + `<p class="acard_info h5"><span>${esc(S.roomsShort[r.t])}</span><span class="acard_sl">/</span><span>${area(S.lang, r.a)} ${esc(S.m2)}</span></p>`
     + '<div class="u-16"></div>'
-    + `<p class="acard_add l1">${r.c > 1 ? esc(fill(S.same, { n: r.c - 1 })) : '&nbsp;'}</p>`
+    + `<p class="acard_add l1">${r.c > 1 ? esc(fill(r.c === 2 && S.same1 ? S.same1 : S.same, { n: r.c - 1 })) : '&nbsp;'}</p>`
     + '</div></div></a>';
 }
 

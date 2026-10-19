@@ -144,7 +144,7 @@ export const contactPage = {
 export const form = {
   script: 'À bientôt',
   title: 'Imaginez votre vie ici.',
-  name: 'Votre nom', namePh: 'Comment vous appeler',
+  name: 'Votre nom', namePh: 'Comment vous appelez-vous ?',   /* 20.10, носитель (Fati): «Comment vous appeler» — неправильно */
   phone: 'Téléphone', phonePh: '+998 …',
   consent: 'J’accepte le traitement de mes données personnelles afin d’être recontacté au sujet de ma demande',
   submit: 'Prendre rendez-vous',
@@ -217,7 +217,7 @@ export const apts = {
   title: 'Appartements',
   crumb: 'Choisir un appartement',
   fType: 'Pièces', fEnt: 'Entrée', fSort: 'Trier',
-  all: 'Tous',
+  all: 'Toutes',                                   /* 20.10, носитель (Fati): «pièces» и «entrée» — женского рода */
   types: { s: 'Studio', 1: '1 pièce', 2: '2 pièces', 3: '3 pièces', 4: '4 pièces' },
   sort: { rel: 'Recommandés', asc: 'Surface croissante', desc: 'Surface décroissante' },
   reset: 'Réinitialiser',
@@ -227,7 +227,9 @@ export const apts = {
   finish: 'Finition : white-box',
   noFmt: 'N° {n}', entFmt: 'Entrée {n}', floorFmt: '{n}e étage',
   roomsShort: { s: 'studio', 1: '1 p.', 2: '2 p.', 3: '3 p.', 4: '4 p.' },
-  same: '+ {n} autres de ce plan',
+  /* 20.10, носитель (Fati): после 1 — «autre» без -s; «plan» здесь не годится — «agencement» (как «layout» в EN) */
+  same: '+ {n} autres avec cet agencement',
+  same1: '+ {n} autre avec cet agencement',
   benefits: [
     { title: 'Architecture', img: 'apt-arch',
       text: 'Des façades expressives en pierre naturelle aux éléments décoratifs, des halls d’entrée signés par des designers, des arcades le long des rez-de-chaussée.' },
@@ -245,8 +247,8 @@ export const apts = {
 export const flat = {
   no: 'N°',
   rooms: 'Pièces', area: 'Surface', floor: 'Étage', ent: 'Entrée',
-  pick: 'Appartements de ce plan',
-  count: '{n} {flats} de ce plan',
+  pick: 'Appartements avec cet agencement',
+  count: '{n} {flats} avec cet agencement',
   flatsForms: ['appartement', 'appartements'],
   tabs: ['Infos', 'Atouts'],
   info: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière. Appartements livrés en white-box — le propriétaire choisit lui-même les finitions.',
