@@ -180,6 +180,7 @@ export const ui = {
   loading: 'Yuklanmoqda',
   home: 'Bosh sahifa',
   toTop: 'Yuqoriga',
+  zoom: 'Kattaroq ochish', viewer: 'Rasmlarni koʻrish',
   render: 'Loyiha vizualizatsiyasi',
   day: 'Kunduzi', night: 'Kechqurun',
   pins: ['Yorugʻlik va tekstura', 'Fasadlar ritmi', 'Arkalar va galereyalar'],

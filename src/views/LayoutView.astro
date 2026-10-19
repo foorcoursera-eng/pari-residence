@@ -12,6 +12,7 @@ import Select from '../components/apts/Select.astro';
 import Amenities from '../components/Amenities.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { layouts, FLOORS } from '../data/flats.js';
 import { t, href, fill, fmtArea, plural } from '../i18n/index.js';
 import { webpSize } from '../data/imagesize.js';
@@ -93,21 +94,21 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
               <figcaption class="l2 reg">{F.plan}</figcaption>
               <img src={`/img/plans/${L.plan}-1400.webp`} srcset={`/img/plans/${L.plan}-s900.webp 900w, /img/plans/${L.plan}-1400.webp ${sheet ? sheet.w : 1600}w`} sizes="(max-width: 991px) 92vw, 52vw"
                 width={sheet ? sheet.w : undefined} height={sheet ? sheet.h : undefined}
-                alt={fill(d.ui.alt.plan, { type: typeName, area })} decoding="async" fetchpriority="high" />
+                alt={fill(d.ui.alt.plan, { type: typeName, area })} decoding="async" fetchpriority="high" data-lbx-src={`/img/plans/${L.plan}-1400.webp`} />
             </figure>
           ) : (
             <p class="p1 apt_plan-none">{F.planNone}</p>
           )}
           <figure class="apt_floor" data-floor>
             <figcaption class="l2 reg" data-floor-title>{F.floorPlan}</figcaption>
-            <div class="apt_floor_w" style={f0Size ? `aspect-ratio:${f0Size[0]} / ${f0Size[1]}` : undefined}>
+            <div class="apt_floor_w" style={f0Size ? `aspect-ratio:${f0Size[0]} / ${f0Size[1]}` : undefined} data-lbx-src="floor">
               <img data-floor-img alt="" decoding="async" loading="lazy" />
               <svg data-floor-svg aria-hidden="true"></svg>
             </div>
             <p class="p1 apt_floor-none" data-floor-none hidden>{F.floorNone}</p>
           </figure>
           {gallery.map((g) => (
-            <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-700.webp 700w, /img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={d.ui.alt.interior} loading="lazy" decoding="async" width="1200" height="750" /></div>
+            <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-700.webp 700w, /img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={d.ui.alt.interior} loading="lazy" decoding="async" width="1200" height="750" data-lbx-src={`/img/scenes/${g}-1536.webp`} /></div>
           ))}
         </div>
 
@@ -170,10 +171,12 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
 
   <FinalCta lang={lang} />
   <Footer lang={lang} />
+  <Lightbox lang={lang} />
   <script type="application/json" id="flat-data" set:html={JSON.stringify(data)}></script>
   <script>
     import '../scripts/flat.js';
     import '../scripts/slides.js';   /* вкладки удобств */
+    import '../scripts/lightbox.js'; /* чертёж, план этажа и интерьеры крупно (как lightbox у ERA) */
   </script>
 </Base>
 

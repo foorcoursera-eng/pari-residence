@@ -181,6 +181,7 @@ export const ui = {
   loading: 'Chargement',
   home: 'Accueil',
   toTop: 'Haut de page',
+  zoom: 'Agrandir', viewer: 'Visionneuse d’images',
   render: 'Visualisation du projet',
   day: 'Jour', night: 'Soir',
   pins: ['Lumière et matière', 'Rythme des façades', 'Arches et galeries'],

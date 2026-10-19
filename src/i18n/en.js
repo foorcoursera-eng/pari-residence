@@ -10,7 +10,9 @@ export const hero = { left: 'Parisian charm.', right: 'Samarkand soul.', script:
 
 export const reasons = {
   arc: 'Three reasons to choose PARI',
-  left: 'Samarqand',
+  /* 20.10: подписи — на языке страницы, как во французской (правка носителя 16.10): в тексте Samarkand.
+     Samarqand остаётся только как название бренда под логотипом (hero.script) и на загрузочном экране */
+  left: 'Samarkand',
   right: 'Zaliniya',
   items: [
     { title: 'Architecture', img: 'reasons-arch',
@@ -34,7 +36,7 @@ export const concept = {
   label: 'The character of PARI',
   title: 'European restraint. Samarkand warmth.',
   text: 'At PARI, strict architectural lines meet the soft curves of arches and delicate ornament. Light, natural tones and attention to detail come together in a recognisable image of home.',
-  country: 'Samarqand',
+  country: 'Samarkand',
   place: ['Zaliniya', 'district'],
   sideTitle: 'The quarter grows with the district',
   sideText: 'The quarter is being built together with the district: a park, pedestrian boulevards, new schools, a kindergarten, a city university and a shopping centre will appear nearby.',
@@ -131,7 +133,7 @@ export const contactPage = {
   meta: { title: 'Contact PARI Residence — sales office in Samarkand',
     description: 'PARI Residence sales office: 6/1 Gurugli Street, Samarkand, daily 09:00–20:00. Phone +998 55 705 05 05, email, Telegram, Instagram and Facebook.' },
   title: 'Contact us', crumb: 'Contact',
-  write: 'Write us', talk: 'Talk to us', location: 'Location',
+  write: 'Write to us', talk: 'Talk to us', location: 'Location',
   locLines: ['Gurugli Street, Zaliniya district', 'Samarkand, Uzbekistan'],
   social: 'PARI Residence on social media',
   map: { gurugli: 'Gurugli St.', gagarin: 'Gagarin St.', rudaki: 'Rudaki St.', rumi: 'Jalaliddin Rumi Park' },
@@ -142,7 +144,7 @@ export const contactPage = {
 export const form = {
   script: 'À bientôt',
   title: 'Picture your life here.',
-  name: 'Your name', namePh: 'How should we address you',
+  name: 'Your name', namePh: 'How should we address you?',
   phone: 'Phone', phonePh: '+998 …',
   consent: 'I agree to the processing of my personal data so that you can contact me about my request',
   submit: 'Book a meeting',
@@ -179,6 +181,7 @@ export const ui = {
   loading: 'Loading',
   home: 'Home',
   toTop: 'To top',
+  zoom: 'Open full size', viewer: 'Image viewer',
   render: 'Project visualisation',
   day: 'Day', night: 'Evening',
   pins: ['Light and texture', 'Façade rhythm', 'Arches and galleries'],

@@ -1,0 +1,74 @@
+---
+/* Просмотр изображений крупно — как lightbox у ERA (initLightbox + initImageZoom, страница квартиры /apartments/011).
+   20.10.2026, владелец: «что можно ещё подобрать от era-residence». На странице планировки: чертёж, план этажа
+   (с подсвеченной квартирой) и интерьеры открываются поверх страницы в тонкой рамке; внизу справа — стрелки, номер
+   и полоса прогресса (как у ERA modal_lightbox_pag); крестик — справа вверху.
+   ПК: щелчок по картинке — увеличение во всю ширину, картинка едет за мышью; ещё щелчок или Esc — обратно.
+   Телефон: два пальца — увеличение, одним — сдвиг увеличенной, двойное касание — увеличить / вернуть,
+   смахивание вбок (без увеличения) — соседняя картинка. Логика — scripts/lightbox.js. */
+import { t } from '../i18n/index.js';
+const { lang = 'ru' } = Astro.props;
+const u = t(lang).ui;
+const f = t(lang).form;
+---
+<dialog class="lbx" data-lbx aria-label={u.viewer} data-zoom-label={u.zoom} data-lenis-prevent>
+  <div class="lbx_decor" aria-hidden="true"></div>
+  <div class="lbx_stage" data-lbx-stage></div>
+  <button class="lbx_close" type="button" data-lbx-close aria-label={f.close}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2 2 14" /></svg>
+  </button>
+  <div class="pag lbx_pag" data-lbx-pag>
+    <button class="pag_btn pag_prev" type="button" data-lbx-prev aria-label={u.prev}><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M8 1 3 6l5 5"/></svg></button>
+    <span class="l1" data-lbx-i>01</span>
+    <span class="pag_track"><span class="pag_fill" data-lbx-fill></span></span>
+    <span class="l1" data-lbx-n>01</span>
+    <button class="pag_btn pag_next" type="button" data-lbx-next aria-label={u.next}><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m4 1 5 5-5 5"/></svg></button>
+  </div>
+</dialog>
+
+<style>
+  .lbx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--base-0);color:var(--base-1000);overflow:hidden;
+    --c-line:var(--base-1000-line)}
+  .lbx::backdrop{background:transparent}
+  .lbx:not([open]){display:none}
+  /* рамка как у ERA modal_decor: тонкая линия с отступом от краёв экрана */
+  .lbx_decor{position:absolute;inset:calc(24rem/var(--s));border:1px solid rgba(179,131,43,.35);pointer-events:none;transition:transform var(--dur-m) var(--ease-out)}
+  .lbx.is-zoom .lbx_decor{transform:scale(1.03)}
+  .lbx_stage{position:absolute;inset:calc(64rem/var(--s)) calc(120rem/var(--s)) calc(112rem/var(--s));display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+  .lbx_close{position:absolute;z-index:3;right:calc(40rem/var(--s));top:calc(40rem/var(--s));width:max(44px,calc(48rem/var(--s)));height:max(44px,calc(48rem/var(--s)));border-radius:50%;
+    border:1px solid var(--base-1000-line);background:var(--base-0);display:flex;align-items:center;justify-content:center;
+    transition:transform var(--dur-m) var(--ease-out),border-color var(--dur-s) var(--ease-out)}
+  .lbx_close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.2}
+  .lbx_close:hover{border-color:var(--accent)}
+  .lbx_pag{position:absolute;z-index:3;right:calc(48rem/var(--s));bottom:calc(40rem/var(--s));transition:transform var(--dur-m) var(--ease-out),opacity var(--dur-m) var(--ease-out)}
+  .lbx_pag.is-one{display:none}
+  /* увеличение: интерфейс уходит с картинки (ERA hideUI: пагинация вниз, крестик вправо) */
+  .lbx.is-zoom .lbx_pag{transform:translateY(160%);opacity:0}
+  .lbx.is-zoom .lbx_close{transform:translateX(250%)}
+  .lbx :global(.lbx_item){position:relative;flex:none;transform-origin:50% 50%;will-change:transform;cursor:zoom-in}
+  .lbx.is-zoom :global(.lbx_item){cursor:zoom-out}
+  .lbx :global(.lbx_item img){display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+  .lbx :global(.lbx_item svg){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .lbx :global(.lbx_item path){fill:transparent;stroke:transparent}
+  .lbx :global(.lbx_item path.is-same){fill:rgba(197,160,89,.12);stroke:rgba(197,160,89,.7);stroke-dasharray:6 5;stroke-width:2}
+  .lbx :global(.lbx_item path.is-cur){fill:rgba(197,160,89,.5);stroke:var(--accent);stroke-width:2}
+  /* чертежи — на белом, как на странице */
+  .lbx :global(.lbx_item.is-sheet){background:#fff}
+  @media (max-width:991px){
+    .lbx_decor{inset:8px}
+    .lbx_stage{inset:64px 12px 88px}
+    .lbx_close{right:16px;top:14px}
+    .lbx_pag{left:0;right:0;bottom:22px}
+  }
+  @media (prefers-reduced-motion:reduce){.lbx_decor,.lbx_close,.lbx_pag{transition:none}}
+  :global(html.is-lbx-open){overflow:hidden}
+  /* кнопка «открыть крупно» на картинках страницы (ставит scripts/lightbox.js) */
+  :global(.lbx-open){position:absolute;z-index:2;right:calc(16rem/var(--s));bottom:calc(16rem/var(--s));width:max(40px,calc(44rem/var(--s)));height:max(40px,calc(44rem/var(--s)));
+    border-radius:50%;border:1px solid var(--base-1000-line);background:rgba(249,248,246,.92);color:var(--base-1000);display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:scale(.85);transition:opacity var(--dur-s) var(--ease-out),transform var(--dur-s) var(--ease-out),border-color var(--dur-s) var(--ease-out)}
+  :global(.lbx-open svg){width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.2}
+  :global([data-lbx-src]){cursor:zoom-in}
+  :global(.lbx-host:hover .lbx-open),:global(.lbx-open:focus-visible){opacity:1;transform:none}
+  :global(.lbx-open:hover){border-color:var(--accent)}
+  @media (hover:none){:global(.lbx-open){opacity:1;transform:none}}
+</style>

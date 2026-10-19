@@ -484,6 +484,28 @@ test.describe('главная', () => {
 });
 
 test.describe('страница планировки', () => {
+  /* 20.10: просмотр крупно, как lightbox у ERA: чертёж → план этажа → интерьеры, Esc сначала снимает увеличение */
+  test('просмотр крупно: открывается, листается, увеличивает, закрывается и возвращает прокрутку', async ({ page }) => {
+    await open(page, '/apartments/2-6708/');
+    const dlg = page.locator('[data-lbx]');
+    await page.locator('.apt_plan img').click();
+    await expect(dlg).toBeVisible();
+    await expect(page.locator('[data-lbx-i]')).toHaveText('01');
+    await expect(page.locator('[data-lbx-n]')).toHaveText('05');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+    await page.locator('.lbx_item').click();
+    await expect(dlg).toHaveClass(/is-zoom/);
+    await page.keyboard.press('Escape');
+    await expect(dlg).not.toHaveClass(/is-zoom/);
+    await expect(dlg).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('[data-lbx-i]')).toHaveText('02');
+    await expect(page.locator('.lbx_item svg')).toHaveCount(1);             /* план этажа — с подсветкой квартиры */
+    await page.keyboard.press('Escape');
+    await expect(dlg).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+  });
+
   test('лист планировки — с размерами и без кадра-обрезки из каталога в srcset', async ({ page }) => {
     await open(page, '/apartments/2-6708/');
     const img = page.locator('.apt_plan img');
