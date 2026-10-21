@@ -1,0 +1,77 @@
+---
+/* Баннер cookie — как карточка Cookies у ERA (initCookies: справа внизу, выезжает снизу после раскрытия первого экрана,
+   огромная каллиграфия «Cookies» под −12° срезана краем карточки, текст, «Accept / Decline», рамка со скошенными углами).
+   21.10.2026, владелец: «сделай баннер для Pari в его стилистике»: молочная карточка, тонкая золотая рамка (как у
+   фильтров каталога — Decor), каллиграфия Pinyon Script золотом знака, текст Inter, кнопки — Cormorant с подменой
+   подписи при наведении (как пункты шапки). Телефон — полоса внизу во всю ширину: подпись слева, текст и кнопки справа.
+   Выбор — localStorage 'pari-cookies': accepted / declined. «Отказаться» — по-настоящему: счётчики на следующих
+   страницах не загружаются (Base.astro), на этой — запрет сбора Google и удаление cookie счётчиков (scripts/cookies.js). */
+import { t } from '../i18n/index.js';
+const { lang = 'ru' } = Astro.props;
+const c = t(lang).cookies;
+const item = (s: string) => `<span class="nav-item_label"><span class="nav-item_label_text h6">${s}</span><span class="nav-item_label_text is-2 h6" aria-hidden="true">${s}</span></span>`;
+---
+<section class="ck" data-cookies role="region" aria-label={c.aria} hidden>
+  <div class="ck_card">
+    <div class="ck_frame" aria-hidden="true"><i class="ck_frame_line"></i><i class="ck_frame_fill"></i></div>
+    <div class="ck_t">
+      <p class="l1 reg ck_label">{c.label}</p>
+      <p class="ck_title" aria-hidden="true">{c.title}</p>
+    </div>
+    <div class="ck_b">
+      <p class="l1 ck_text">{c.text}</p>
+      <div class="ck_btns">
+        <button class="nav-item ck_btn" type="button" data-cookies-choice="accepted" set:html={item(c.accept)} />
+        <span class="h6 ck_sep" aria-hidden="true">/</span>
+        <button class="nav-item ck_btn" type="button" data-cookies-choice="declined" set:html={item(c.decline)} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ck{position:fixed;z-index:95;right:calc(24rem/var(--s));bottom:calc(24rem/var(--s));width:calc(328rem/var(--s));min-width:300px;
+    transform:translateY(calc(100% + 48px));transition:transform var(--dur-m) var(--ease-out)}
+  .ck[hidden]{display:none}
+  .ck.is-in{transform:none}
+  .ck.is-out{transform:translateY(calc(100% + 48px));transition:transform var(--dur-m) var(--ease-in)}
+  .ck_card{position:relative;aspect-ratio:17 / 21;padding:calc(24rem/var(--s));display:flex;flex-direction:column;justify-content:space-between;
+    background:var(--base-0);color:var(--base-1000);border-radius:calc(4rem/var(--s));overflow:clip;
+    box-shadow:0 30px 70px -28px rgba(26,26,26,.32),0 2px 10px rgba(26,26,26,.05)}
+  /* рамка со скошенными углами (как .decor у ERA и у нас в каталоге): линия — восьмиугольник цвета золота,
+     поверх — тот же восьмиугольник цвета карточки на 1 px меньше */
+  .ck_frame{position:absolute;inset:calc(8rem/var(--s));pointer-events:none;--c:calc(28rem/var(--s))}
+  .ck_frame_line,.ck_frame_fill{position:absolute;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+  .ck_frame_line{inset:0;background:rgba(179,131,43,.42)}
+  .ck_frame_fill{inset:1px;--c:calc(28rem/var(--s) - .41px);background:var(--base-0)}
+  .ck_t,.ck_b{position:relative;z-index:1}
+  .ck_t{display:flex;flex-direction:column;align-items:center}
+  .ck_label{display:none}
+  /* каллиграфия: крупно, под −12°, уходит за левый край карточки (ERA cookies_card_title: −48, rotate −12°) */
+  .ck_title{margin:calc(18rem/var(--s)) 0 0 calc(-56rem/var(--s));font-family:var(--font-script);font-weight:400;font-size:calc(132rem/var(--s));line-height:.9;
+    color:var(--gold);white-space:nowrap;transform:rotate(-12deg);transform-origin:50% 60%}
+  .ck_text{text-align:center;margin:0}
+  .ck_btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(4rem/var(--s)) calc(8rem/var(--s));margin-top:calc(24rem/var(--s))}
+  .ck_btn{display:inline-flex;align-items:center;min-height:32px;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+  /* «Отказаться», «Qabul qilish» длиннее английских: кнопки мельче h6 и не рвутся внутри */
+  .ck_btn :global(.h6),.ck_sep{font-size:max(17px,calc(20rem/var(--s)))}
+  /* подчёркивание — линией у метки (text-decoration срезала маска подмены подписи), как link у ERA */
+  .ck_btn :global(.nav-item_label){border-bottom:1px solid rgba(26,26,26,.55);padding-bottom:2px;transition:border-color var(--dur-s) var(--ease-out)}
+  .ck_btn:hover :global(.nav-item_label){border-color:var(--gold)}
+  .ck_sep{opacity:.5}
+  @media (max-width:991px){
+    .ck{left:8px;right:8px;bottom:8px;width:auto;min-width:0}
+    .ck_card{aspect-ratio:auto;flex-direction:row;align-items:flex-start;gap:16px;padding:20px 20px 16px}
+    .ck_frame{inset:5px;--c:14px}
+    .ck_frame_fill{--c:13.6px}
+    .ck_t{flex:0 0 30%;align-items:flex-start}
+    .ck_label{display:block;margin:0}
+    .ck_title{display:none}
+    .ck_text{text-align:left}
+    .ck_btns{justify-content:flex-start;margin-top:8px;gap:0 18px}
+    .ck_btn{min-height:44px}
+    .ck_btn :global(.h6){font-size:17px}
+    .ck_sep{display:none}                                  /* на телефоне кнопки разделяет отступ: длинные переносятся целиком */
+  }
+  @media (prefers-reduced-motion:reduce){.ck,.ck.is-out{transition:none}}
+</style>

@@ -128,6 +128,13 @@ export const thanks = {
   text: 'Nous avons bien reçu votre demande. Un conseiller vous contactera pour convenir de l’heure du rendez-vous.',
 };
 
+/* bandeau cookies */
+export const cookies = {
+  title: 'Cookies', label: 'Cookies', aria: 'Cookies',
+  text: 'Nous utilisons des cookies pour rendre le site plus agréable et comprendre quelles rubriques vous intéressent.',
+  accept: 'Accepter', decline: 'Refuser',
+};
+
 /* page Contact (comme ERA : colonnes, plan du quartier, réseaux sociaux) */
 export const contactPage = {
   meta: { title: 'Contact PARI Residence — bureau de vente à Samarcande',

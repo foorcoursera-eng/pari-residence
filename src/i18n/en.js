@@ -128,6 +128,13 @@ export const thanks = {
   text: 'We have received your request. A manager will contact you to arrange a time for the meeting.',
 };
 
+/* cookie banner */
+export const cookies = {
+  title: 'Cookies', label: 'Cookies', aria: 'Cookies',
+  text: 'We use cookies to make the site easier to use and to understand which sections interest you.',
+  accept: 'Accept', decline: 'Decline',
+};
+
 /* Contact page (like ERA: columns, area map, social links) */
 export const contactPage = {
   meta: { title: 'Contact PARI Residence — sales office in Samarkand',

@@ -417,7 +417,7 @@ test.describe('главная', () => {
     page.on('request', (r) => { if (/pinyon/.test(r.url())) fonts.push(r.url().split('/').pop()); });
     await open(page, '/');
     await page.waitForTimeout(1500);
-    expect(fonts).toEqual(['pinyon-script-site.woff2']);
+    expect(fonts).toEqual(['pinyon-script-site2.woff2']);
   });
 
   /* 29.09: библиотеки счётчиков загружаются после раскрытия первого экрана, а не в <head> */
@@ -560,6 +560,26 @@ test.describe('контакты', () => {
       expect(w, url).toBe(true);
     }
     await ctx.close();
+  });
+});
+
+/* 21.10: баннер cookie в стиле PARI (как карточка Cookies у ERA): «Отказаться» — счётчики больше не загружаются */
+test.describe('cookie', () => {
+  test('баннер появляется; «Отказаться» — на следующей странице нет баннера и счётчиков', async ({ page }) => {
+    const hits = [];
+    await page.route(/googletagmanager\.com|google-analytics\.com|mc\.yandex\.ru/, (r) => { hits.push(r.request().url()); return r.abort(); });
+    await open(page, '/contacts/');
+    const banner = page.locator('[data-cookies]');
+    await expect(banner).toHaveClass(/is-in/, { timeout: 8000 });
+    await page.locator('[data-cookies-choice="declined"]').click();
+    await expect(banner).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('pari-cookies'))).toBe('declined');
+    hits.length = 0;
+    await open(page, '/apartments/');
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(4500);
+    expect(hits).toEqual([]);
+    await expect(page.locator('[data-cookies]')).toHaveCount(0);
   });
 });
 

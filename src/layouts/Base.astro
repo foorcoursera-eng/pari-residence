@@ -12,6 +12,7 @@ import Preloader from '../components/Preloader.astro';
 import Header from '../components/Header.astro';
 import Scrollbar from '../components/Scrollbar.astro';
 import MeetingDialog from '../components/MeetingDialog.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { t, href, LANGS } from '../i18n/index.js';
 interface Props { title: string; description: string; lang?: string; path?: string; crumbs?: { t: string; href?: string }[]; scrollbar?: boolean; noindex?: boolean; jsonld?: object[] }
@@ -72,11 +73,16 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
          экрана нет — библиотеки грузятся сразу. Параметры счётчиков, цели и webvisor не менялись. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(arguments); }
+      /* баннер cookie (components/CookieBanner.astro, 21.10): посетитель отказался — счётчики не загружаются,
+         Google получает запрет на сбор; пока выбора нет — работают как раньше */
+      var pariNo = false; try { pariNo = localStorage.getItem('pari-cookies') === 'declined'; } catch (e) { /* приватный режим */ }
+      window.PARI_COOKIES_DECLINED = pariNo;
+      if (pariNo) gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
       gtag('js', new Date()); gtag('config', 'G-MM3J82QQXB');
       window.PARI_ANALYTICS = { metrika: 112092528 };
       (function(m,e,t,r,i){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
       m[i].l=1*new Date();})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=112092528','ym');
-      ym(112092528,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});
+      if (!pariNo) ym(112092528,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});
       (function (d, w) {
         var done = false, ev = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
         var add = function (src) {
@@ -86,6 +92,7 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
         var load = function () {
           if (done) return; done = true;
           ev.forEach(function (e) { w.removeEventListener(e, load, true); });
+          if (w.PARI_COOKIES_DECLINED) return;
           add('https://mc.yandex.ru/metrika/tag.js?id=112092528');
           add('https://www.googletagmanager.com/gtag/js?id=G-MM3J82QQXB');
         };
@@ -117,6 +124,7 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
       <slot />
     </main>
     <MeetingDialog lang={lang} />
+    <CookieBanner lang={lang} />
     <script>
       /* общий код страниц; сцены подключают свои компоненты (см. scripts/site.js) */
       import '../scripts/site.js';

@@ -127,6 +127,13 @@ export const thanks = {
   text: 'Arizangizni oldik. Menejer uchrashuv vaqtini kelishish uchun siz bilan bogʻlanadi.',
 };
 
+/* cookie banneri */
+export const cookies = {
+  title: 'Cookies', label: 'Cookie-fayllar', aria: 'Cookie-fayllar',
+  text: 'Sayt qulay ishlashi va qaysi boʻlimlar sizga qiziq ekanini bilishimiz uchun cookie-fayllardan foydalanamiz.',
+  accept: 'Qabul qilish', decline: 'Rad etish',
+};
+
 /* «Aloqa» sahifasi (ERA kabi: ustunlar, xarita, ijtimoiy tarmoqlar) */
 export const contactPage = {
   meta: { title: 'PARI Residence aloqa — Samarqanddagi savdo boʻlimi',

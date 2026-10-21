@@ -12,3 +12,4 @@ import './motion.js';
 import './reveal.js';
 import './parallax.js';
 import './ui.js';
+import './cookies.js';   /* баннер cookie (components/CookieBanner.astro) */
