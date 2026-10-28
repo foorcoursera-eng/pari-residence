@@ -6,6 +6,7 @@
    подписи при наведении (как пункты шапки). Телефон — полоса внизу во всю ширину: подпись слева, текст и кнопки справа.
    Выбор — localStorage 'pari-cookies': accepted / declined. «Отказаться» — по-настоящему: счётчики на следующих
    страницах не загружаются (Base.astro), на этой — запрет сбора Google и удаление cookie счётчиков (scripts/cookies.js). */
+import brand from '../data/logo-brand.json';
 import { t } from '../i18n/index.js';
 const { lang = 'ru' } = Astro.props;
 const c = t(lang).cookies;
@@ -17,6 +18,11 @@ const item = (s: string) => `<span class="nav-item_label"><span class="nav-item_
     <div class="ck_t">
       <p class="l1 reg ck_label">{c.label}</p>
       <p class="ck_title" aria-hidden="true">{c.title}</p>
+      <svg class="ck_logo" viewBox={brand.frameBox} fill="currentColor" aria-hidden="true">
+        <path d={brand.frame} />
+        {brand.pari.map((d) => <path d={d} />)}
+        <path d={brand.samarkand} />
+      </svg>
     </div>
     <div class="ck_b">
       <p class="l1 ck_text">{c.text}</p>
@@ -47,9 +53,12 @@ const item = (s: string) => `<span class="nav-item_label"><span class="nav-item_
   .ck_t,.ck_b{position:relative;z-index:1}
   .ck_t{display:flex;flex-direction:column;align-items:center}
   .ck_label{display:none}
-  /* каллиграфия: крупно, под −12°, уходит за левый край карточки (ERA cookies_card_title: −48, rotate −12°) */
-  .ck_title{margin:calc(18rem/var(--s)) 0 0 calc(-56rem/var(--s));font-family:var(--font-script);font-weight:400;font-size:calc(132rem/var(--s));line-height:.9;
+  /* каллиграфия: крупно, под −12°. 29.10 владелец: «почему она наполовину хер знает где» — за край карточки
+     (как у ERA, −56) больше не уходит: слово целиком внутри рамки, по центру */
+  .ck_title{margin:calc(28rem/var(--s)) 0 0;font-family:var(--font-script);font-weight:400;font-size:calc(108rem/var(--s));line-height:.9;
     color:var(--gold);white-space:nowrap;transform:rotate(-12deg);transform-origin:50% 60%}
+  /* 29.10 владелец: «добавь логотип под COOKIES» — медальон из гайдбука (PARI_LOGO.pdf, как в шапке), вектором, золотом */
+  .ck_logo{display:block;width:calc(96rem/var(--s));height:auto;margin-top:calc(20rem/var(--s));color:var(--gold)}
   .ck_text{text-align:center;margin:0}
   .ck_btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(4rem/var(--s)) calc(8rem/var(--s));margin-top:calc(24rem/var(--s))}
   .ck_btn{display:inline-flex;align-items:center;min-height:32px;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
@@ -66,7 +75,7 @@ const item = (s: string) => `<span class="nav-item_label"><span class="nav-item_
     .ck_frame_fill{--c:13.6px}
     .ck_t{flex:0 0 30%;align-items:flex-start}
     .ck_label{display:block;margin:0}
-    .ck_title{display:none}
+    .ck_title,.ck_logo{display:none}
     .ck_text{text-align:left}
     .ck_btns{justify-content:flex-start;margin-top:8px;gap:0 18px}
     .ck_btn{min-height:44px}
