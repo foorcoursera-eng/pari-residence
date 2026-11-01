@@ -14,9 +14,9 @@ export const reasons = {
   left: 'Samarqand',
   right: 'Zaliniya',
   items: [
-    { title: 'Arxitektura', img: 'reasons-arch',
+    { title: 'Arxitektura', img: 'reasons-arch3',
       text: 'Tabiiy tosh va bezak unsurlari bilan ifodali fasadlar, dizaynerlik kirish guruhlari, birinchi qavatlar boʻylab arkadalar.' },
-    { title: 'Oʻz bogʻingiz', img: 'reasons-yard',
+    { title: 'Oʻz bogʻingiz', img: 'reasons-yard3',
       text: 'Chinorlar, kashtan va joʻkalar hovlining yashil qiyofasini yaratadi. Bu yerda shoshilmasdan sayr qilish, soyada suhbatlashish va ishlar orasida qisqa tanaffus uchun joy topiladi.' },
     { title: 'Samarqand', img: 'reasons-city',
       text: 'PARI Residence Goʻroʻgʻli koʻchasida joylashgan. Atrof, odatiy yoʻnalishlar va kundalik hayotingizning bir qismiga aylanadigan joylar bilan tanishing.' },
@@ -68,7 +68,7 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Bogʻ-hovli', img: 'amen-yardk',
+  { name: 'Bogʻ-hovli', img: 'amen-yard3',
     head: 'Chinorlar, kashtan va joʻkalar hovlining yashil qiyofasini yaratadi.',
     text: 'Bu yerda shoshilmasdan sayr qilish va ishlar orasida qisqa tanaffus uchun joy topiladi.' },
   { name: 'Sayr', img: 'amen-walkk',
@@ -80,7 +80,7 @@ export const amenities = [
   { name: 'Qaytish', img: 'amen-homek',
     head: 'Tanish kirish joyi, yumshoq yorugʻlik va oʻz joyingizda ekanligingiz hissi.',
     text: '' },
-  { name: 'Avtoturargoh', img: 'amen-parkingk',
+  { name: 'Avtoturargoh', img: 'amen-parking3',
     head: '377 oʻrinli yer osti avtoturargohi.',
     text: 'Majmuaning yer osti qavatida toʻrtta avtoturargoh zonasi.' },
 ];

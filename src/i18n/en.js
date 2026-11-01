@@ -15,9 +15,9 @@ export const reasons = {
   left: 'Samarkand',
   right: 'Zaliniya',
   items: [
-    { title: 'Architecture', img: 'reasons-arch',
+    { title: 'Architecture', img: 'reasons-arch3',
       text: 'Expressive façades with natural stone and decorative details, designer entrance halls and arcades along the ground floors.' },
-    { title: 'A garden of your own', img: 'reasons-yard',
+    { title: 'A garden of your own', img: 'reasons-yard3',
       text: 'Plane trees, chestnuts and lindens give the courtyard its green character. There is room for an unhurried walk, a conversation in the shade and a short pause between errands.' },
     { title: 'Samarkand', img: 'reasons-city',
       text: 'PARI Residence stands on Gurugli Street. Explore the neighbourhood, everyday routes and the places that will become part of your daily life.' },
@@ -69,7 +69,7 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Garden courtyard', img: 'amen-yardk',
+  { name: 'Garden courtyard', img: 'amen-yard3',
     head: 'Plane trees, chestnuts and lindens give the courtyard its green character.',
     text: 'There is room for an unhurried walk and a short pause between errands.' },
   { name: 'Walks', img: 'amen-walkk',
@@ -81,7 +81,7 @@ export const amenities = [
   { name: 'Coming home', img: 'amen-homek',
     head: 'A familiar entrance, soft light and the feeling that you are where you belong.',
     text: '' },
-  { name: 'Parking', img: 'amen-parkingk',
+  { name: 'Parking', img: 'amen-parking3',
     head: 'Underground parking for 377 cars.',
     text: 'Four parking zones on the underground level of the residence.' },
 ];

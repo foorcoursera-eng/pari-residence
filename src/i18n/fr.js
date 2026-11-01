@@ -15,9 +15,9 @@ export const reasons = {
   left: 'Samarcande',
   right: 'Zaliniya',
   items: [
-    { title: 'Architecture', img: 'reasons-arch',
+    { title: 'Architecture', img: 'reasons-arch3',
       text: 'Des façades expressives en pierre naturelle aux éléments décoratifs, des halls d’entrée signés par des designers, des arcades le long des rez-de-chaussée.' },
-    { title: 'Un jardin à soi', img: 'reasons-yard',
+    { title: 'Un jardin à soi', img: 'reasons-yard3',
       text: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant. On y trouve la place d’une promenade sans hâte, d’une conversation à l’ombre et d’une courte pause entre deux occupations.' },
     { title: 'Samarcande', img: 'reasons-city',
       text: 'PARI Residence se trouve rue Gurugli. Découvrez les environs, les trajets familiers et les lieux qui feront partie de votre quotidien.' },
@@ -69,7 +69,7 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Cour-jardin', img: 'amen-yardk',
+  { name: 'Cour-jardin', img: 'amen-yard3',
     head: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant.',
     text: 'On y trouve la place d’une promenade sans hâte et d’une courte pause entre deux occupations.' },
   { name: 'Promenade', img: 'amen-walkk',
@@ -81,7 +81,7 @@ export const amenities = [
   { name: 'Le retour', img: 'amen-homek',
     head: 'Une entrée familière, une lumière douce et le sentiment d’être à sa place.',
     text: '' },
-  { name: 'Parking', img: 'amen-parkingk',
+  { name: 'Parking', img: 'amen-parking3',
     head: 'Un parking souterrain de 377 places.',
     text: 'Quatre zones de stationnement au niveau souterrain de la résidence.' },
 ];
