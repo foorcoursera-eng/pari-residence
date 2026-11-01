@@ -68,7 +68,7 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Bogʻ-hovli', img: 'amen-yard3',
+  { name: 'Bogʻ-hovli', img: 'amen-yard4',
     head: 'Chinorlar, kashtan va joʻkalar hovlining yashil qiyofasini yaratadi.',
     text: 'Bu yerda shoshilmasdan sayr qilish va ishlar orasida qisqa tanaffus uchun joy topiladi.' },
   { name: 'Sayr', img: 'amen-walkk',

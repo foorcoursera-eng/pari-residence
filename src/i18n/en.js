@@ -69,7 +69,7 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Garden courtyard', img: 'amen-yard3',
+  { name: 'Garden courtyard', img: 'amen-yard4',
     head: 'Plane trees, chestnuts and lindens give the courtyard its green character.',
     text: 'There is room for an unhurried walk and a short pause between errands.' },
   { name: 'Walks', img: 'amen-walkk',

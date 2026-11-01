@@ -69,7 +69,7 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Cour-jardin', img: 'amen-yard3',
+  { name: 'Cour-jardin', img: 'amen-yard4',
     head: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant.',
     text: 'On y trouve la place d’une promenade sans hâte et d’une courte pause entre deux occupations.' },
   { name: 'Promenade', img: 'amen-walkk',
