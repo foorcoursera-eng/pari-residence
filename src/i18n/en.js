@@ -93,7 +93,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['live-1s', 'live-2s', 'live-3s', 'live-4s', 'live-5s', 'live-6s', 'live-7s', 'live-8s', 'tz-a', 'tz-b', 'tz-c'],   // 02.11: 1–8 — интерьеры в разных стилях (interiors-2026-11-02); 13.10: 9–11 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
+  slides: ['live-5s', 'live-4s', 'live-8s', 'tz-a', 'tz-b', 'tz-c'],   // 02.11: 1–3 — интерьеры в разных стилях, только вид во двор (вид на комплекс снаружи владелец убрал: «значит он в другом комплексе живёт»); 13.10: 4–6 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
