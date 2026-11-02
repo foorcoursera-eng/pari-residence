@@ -93,7 +93,7 @@ export const space = {
   text: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière.',
   note: 'Le propriétaire choisit lui-même les finitions.',
   cta: 'Choisir un appartement',
-  slides: ['live-5s', 'live-4s', 'live-8s', 'tz-a', 'tz-b', 'tz-c'],   // 02.11: 1–3 — интерьеры в разных стилях, только вид во двор (вид на комплекс снаружи владелец убрал: «значит он в другом комплексе живёт»); 13.10: 4–6 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
+  slides: ['live-c1', 'live-c3', 'live-c2', 'live-c4', 'live-c5', 'tz-a', 'tz-b', 'tz-c'],   // 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
