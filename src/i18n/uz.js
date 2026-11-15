@@ -92,7 +92,7 @@ export const space = {
   text: 'Tarhlar shaxsiy va umumiy hududlarni ajratishga imkon beradi, panoramali derazalar esa xonalarni yorugʻlikka toʻldiradi.',
   note: 'Pardozni egasi oʻzi tanlaydi.',
   cta: 'Xonadon tanlash',
-  slides: ['live-c1', 'live-c3', 'live-c2', 'live-c4', 'live-c5', 'tz-a', 'tz-b', 'tz-c'],   // 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
+  slides: ['apt-b1', 'apt-a1', 'apt-c1', 'apt-b3', 'apt-c2', 'apt-c3', 'tz-a', 'tz-b', 'tz-c'],   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {

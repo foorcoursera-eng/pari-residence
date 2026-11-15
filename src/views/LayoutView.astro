@@ -19,6 +19,7 @@ import { webpSize } from '../data/imagesize.js';
 import { cardHTML } from '../scripts/acard.js';
 import { flatPoly } from '../data/floorpoly.js';
 import { breadcrumbLd } from '../data/seo.js';
+import { aptPhotos, aptCaption, aptImg, aptAltByImg } from '../data/aptPhotos.js';
 
 interface Props { lang: string; id: string }
 const { lang, id } = Astro.props;
@@ -72,8 +73,11 @@ const data = {
   sizes: floorSize,
   s: { noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt, floorNone: F.floorNone, floorAlt: d.ui.alt.floor, floorTitle: F.floorPlan, flatGo: `${A.types[L.type]} · {flat}` },
 };
-/* интерьеры 25.09.2026: гостиная, спальня с барельефом, гостиная с текстилем; семейным — ещё детская */
-const gallery = ['live-1k', 'live-3k', 'live-2k', ...(L.rooms >= 3 && !L.studio ? ['live-4k'] : [])];
+/* интерьеры 25.09.2026: гостиная, спальня с барельефом, гостиная с текстилем; семейным — ещё детская.
+   16.11.2026: у планировок из aptPhotos — свои «фото квартиры» (ремонт по этому чертежу), с подписью «визуализация» */
+const own = aptPhotos[L.id];
+const gallery = own ? own.map(aptImg) : ['live-1k', 'live-3k', 'live-2k', ...(L.rooms >= 3 && !L.studio ? ['live-4k'] : [])];
+const galAlt = (g: string) => (own ? aptAltByImg(g, lang) : d.ui.alt.interior);
 const catalog = href(lang, '/apartments/');
 const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: catalog }, { t: `${typeName}, ${area} ${d.ui.m2}` }];
 ---
@@ -107,8 +111,9 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
             </div>
             <p class="p1 apt_floor-none" data-floor-none hidden>{F.floorNone}</p>
           </figure>
+          {own && <p class="l2 reg apt_gal-cap">{aptCaption[lang] || aptCaption.ru}</p>}
           {gallery.map((g) => (
-            <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-700.webp 700w, /img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={d.ui.alt.interior} loading="lazy" decoding="async" width="1200" height="750" data-lbx-src={`/img/scenes/${g}-1536.webp`} /></div>
+            <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-700.webp 700w, /img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={galAlt(g)} loading="lazy" decoding="async" width="1200" height="750" data-lbx-src={`/img/scenes/${g}-${own ? 2400 : 1536}.webp`} /></div>
           ))}
         </div>
 
