@@ -167,10 +167,10 @@ export const meta = {
   home: { title: 'PARI Residence — Samarqanddagi premium-klass turar-joy kvartali',
     description: 'Parij nafosati. Samarqand ruhi. Samarqanddagi premium-klass turar-joy majmuasi: yorugʻ arxitektura, arkalar va yashil hovli.' },
   apartments: { title: 'Samarqanddagi xonadonlar, 27–95 m² — PARI Residence',
-    description: 'Oʻn uchta podyezdda 1186 ta xonadon: studiyalar, bir, ikki, uch va toʻrt xonali xonadonlar, maydoni 27 dan 95 m² gacha. Xonalar soni va podyezd boʻyicha tarh tanlang.' },
+    description: '1186 ta xonadon, 62 ta tarh: studiyalar, bir, ikki, uch va toʻrt xonali xonadonlar, maydoni 27 dan 95 m² gacha. Xonalar soni va maydon boʻyicha tarh tanlang.' },
   typesFull: { s: 'Studiya xonadon', 1: 'Bir xonali xonadon', 2: 'Ikki xonali xonadon', 3: 'Uch xonali xonadon', 4: 'Toʻrt xonali xonadon' },
   flat: { title: '{typeFull}, {area} m², Samarqand — PARI Residence',
-    description: 'PARI Residence, Samarqand: {area} m² maydonli {type} xonadon — tarh, qavat rejasi va podyezd hamda qavatlar boʻyicha shu turdagi xonadonlar.' },
+    description: 'PARI Residence, Samarqand: {area} m² maydonli {type} xonadon — tarh, qavatlar va interyerlar.' },
 };
 
 export const ui = {
@@ -216,6 +216,7 @@ export const ui = {
     cta: 'PARI Residence yuqori qavat terrasasidan Samarqand manzarasi. Loyiha vizualizatsiyasi',
     plan: 'Tarh: {type}, {area} m²',
     floor: '{floor}-qavat rejasi, {ent}-podyezd',
+    floorFlat: 'Xonadon koʻrsatilgan qavat rejasi: {type}, {area} m²',
   },
   place: { rail: 'Temir yoʻl vokzali', korzinka: 'Korzinka', uni: 'Universitet', registan: 'Registon', siab: 'Siyob bozori', airport: 'Aeroport' },
 };
@@ -228,11 +229,11 @@ export const apts = {
   types: { s: 'Studiya', 1: 'Bir xonali', 2: 'Ikki xonali', 3: 'Uch xonali', 4: 'Toʻrt xonali' },
   sort: { rel: 'Tavsiya etilgan', asc: 'Kichik maydon', desc: 'Katta maydon' },
   reset: 'Tozalash',
-  found: 'Topilgan xonadonlar: {n}',
+  found: 'Topilgan tarhlar: {n}',
   more: 'Yana koʻrsatish',
   empty: 'Bunday xonadonlar yoʻq. Filtrlarni oʻzgartiring yoki tozalang.',
   finish: 'Pardoz: white-box',
-  noFmt: '№ {n}', entFmt: '{n}-podyezd', floorFmt: '{n}-qavat',
+  noFmt: '№ {n}', entFmt: '{n}-podyezd', floorFmt: '{n}-qavat', floorsFmt: '{a}-qavatdan {b}-qavatgacha',
   roomsShort: { s: 'studiya', 1: '1 xona', 2: '2 xona', 3: '3 xona', 4: '4 xona' },
   same: '+ yana {n} ta shu tarhda',
   benefits: [
@@ -251,7 +252,7 @@ export const apts = {
 
 export const flat = {
   no: '№',
-  rooms: 'Xonalar', area: 'Maydon', floor: 'Qavat', ent: 'Podyezd',
+  rooms: 'Xonalar', area: 'Maydon', floor: 'Qavat', floors: 'Qavatlar', ent: 'Podyezd',
   pick: 'Shu tarhdagi xonadonlar',
   count: 'Shu tarhda {n} ta {flats}',
   flatsForms: ['xonadon'],

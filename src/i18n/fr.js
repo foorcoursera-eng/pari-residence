@@ -168,10 +168,10 @@ export const meta = {
   home: { title: 'PARI Residence — résidence haut de gamme à Samarcande',
     description: 'Le charme de Paris. L’âme de Samarcande. Résidence haut de gamme à Samarcande : architecture claire, arches et cour verdoyante.' },
   apartments: { title: 'Appartements à Samarcande de 27 à 95 m² — PARI Residence',
-    description: '1 186 appartements dans treize entrées : studios et appartements de 1 à 4 pièces, de 27 à 95 m². Choisissez un plan par nombre de pièces et par entrée.' },
+    description: '1 186 appartements, 62 agencements : studios et appartements de 1 à 4 pièces, de 27 à 95 m². Choisissez un agencement par nombre de pièces et par surface.' },
   typesFull: { s: 'Studio', 1: 'Appartement 1 pièce', 2: 'Appartement 2 pièces', 3: 'Appartement 3 pièces', 4: 'Appartement 4 pièces' },
   flat: { title: '{typeFull} de {area} m² à Samarcande — PARI Residence',
-    description: '{typeFull} de {area} m² à PARI Residence, Samarcande : plan, plan d’étage et appartements de ce type par entrée et par étage.' },
+    description: '{typeFull} de {area} m² à PARI Residence, Samarcande : plan, étages et intérieurs.' },
 };
 
 export const ui = {
@@ -217,6 +217,7 @@ export const ui = {
     cta: 'Vue sur Samarcande depuis une terrasse en étage élevé de PARI Residence. Visualisation du projet',
     plan: 'Plan : {type}, {area} m²',
     floor: 'Plan du {floor}e étage, entrée {ent}',
+    floorFlat: 'Plan d’étage avec l’appartement : {type}, {area} m²',
   },
   place: { rail: 'Gare', korzinka: 'Korzinka', uni: 'Université', registan: 'Registan', siab: 'Bazar Siab', airport: 'Aéroport' },
 };
@@ -229,11 +230,11 @@ export const apts = {
   types: { s: 'Studio', 1: '1 pièce', 2: '2 pièces', 3: '3 pièces', 4: '4 pièces' },
   sort: { rel: 'Recommandés', asc: 'Surface croissante', desc: 'Surface décroissante' },
   reset: 'Réinitialiser',
-  found: 'Appartements trouvés : {n}',
+  found: 'Agencements trouvés : {n}',
   more: 'Afficher plus',
   empty: 'Aucun appartement ne correspond. Modifiez ou réinitialisez les filtres.',
   finish: 'Finition : white-box',
-  noFmt: 'N° {n}', entFmt: 'Entrée {n}', floorFmt: '{n}e étage',
+  noFmt: 'N° {n}', entFmt: 'Entrée {n}', floorFmt: '{n}e étage', floorsFmt: 'Du {a}e au {b}e étage',
   roomsShort: { s: 'studio', 1: '1 p.', 2: '2 p.', 3: '3 p.', 4: '4 p.' },
   /* 20.10, носитель (Fati): после 1 — «autre» без -s; «plan» здесь не годится — «agencement» (как «layout» в EN) */
   same: '+ {n} autres avec cet agencement',
@@ -254,7 +255,7 @@ export const apts = {
 
 export const flat = {
   no: 'N°',
-  rooms: 'Pièces', area: 'Surface', floor: 'Étage', ent: 'Entrée',
+  rooms: 'Pièces', area: 'Surface', floor: 'Étage', floors: 'Étages', ent: 'Entrée',
   pick: 'Appartements avec cet agencement',
   count: '{n} {flats} avec cet agencement',
   flatsForms: ['appartement', 'appartements'],

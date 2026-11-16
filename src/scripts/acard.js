@@ -5,7 +5,7 @@
    разметка, размеры и порядок загрузки картинок совпадают по построению.
 
    Картинки карточки: чертёж — {план}-480/640/800 (у «800» ширина 900 px, это та же обрезка), план
-   этажа — p{подъезд}-f{этаж}-600 и полный 885 px. sizes — ширина области картинки: телефон — одна
+   этажа (планировки без чертежа) — p{подъезд}-f{этаж}-600 и полный 885 px. sizes — ширина области картинки: телефон — одна
    колонка (79vw), ПК — три колонки (24vw). Первая карточка списка — сразу и с высоким приоритетом
    (на телефоне это единственная карточка первого экрана, её чертёж — LCP), остальные — лениво.
    ========================================================================== */
@@ -30,25 +30,27 @@ export function cardImg(r, i, S) {
   }
   if (r.poly) {
     const b = `/img/floors/p${r.e}-f${r.f}`;
-    return `<div class="acard_floor"><img src="${b}-600.webp" srcset="${b}-600.webp 600w, ${b}.webp 885w" sizes="${SIZES}" alt="${esc(fill(S.altFloor, { floor: r.f, ent: r.e }))}" ${load} decoding="async" /><svg viewBox="${r.poly.box}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${r.poly.d}" /></svg></div>`;
+    return `<div class="acard_floor"><img src="${b}-600.webp" srcset="${b}-600.webp 600w, ${b}.webp 885w" sizes="${SIZES}" alt="${esc(fill(S.altFloor, { type: S.types[r.t], area: area(S.lang, r.a) }))}" ${load} decoding="async" /><svg viewBox="${r.poly.box}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${r.poly.d}" /></svg></div>`;
   }
   return '<div class="acard_none" aria-hidden="true"></div>';
 }
 
-/* h — уровень заголовка карточки: h2 в каталоге (под h1 «Квартиры»), h3 в «Похожих вариантах» */
+/* этажи планировки: «с 3 по 13 этаж» или «14 этаж» (r.fa, r.fb — data/flats.js floorRange) */
+export const floorsText = (S, a, b) => (a === b ? fill(S.floorFmt, { n: a }) : fill(S.floorsFmt, { a, b }));
+
+/* карточка планировки (16.11.2026: одна на планировку — без номера квартиры и подъезда, с диапазоном этажей).
+   h — уровень заголовка карточки: h2 в каталоге (под h1 «Квартиры»), h3 в «Похожих вариантах» */
 export function cardHTML(r, i, S, h = 'h2') {
-  return `<a class="acard" href="${S.base}${r.l}/?flat=${r.id}" data-id="${r.id}">`
+  return `<a class="acard" href="${S.base}${r.l}/" data-id="${r.l}">`
     + '<div class="decor" aria-hidden="true"><div class="decor_line"></div><div class="decor_fill"></div></div>'
     + '<div class="acard_shadow" aria-hidden="true"></div>'
     + '<div class="acard_c">'
     + `<div class="acard_t"><${h} class="l2 a-center">${esc(S.types[r.t])}</${h}><div class="u-4"></div><p class="l2 reg a-center">${esc(S.finish)}</p></div>`
     + `<div class="acard_img">${cardImg(r, i, S)}</div>`
     + '<div class="acard_b">'
-    + `<p class="acard_data l2 reg"><span>${esc(fill(S.noFmt, { n: r.n }))}</span><i></i><span>${esc(fill(S.entFmt, { n: r.e }))}</span><i></i><span>${esc(fill(S.floorFmt, { n: r.f }))}</span></p>`
+    + `<p class="acard_data l2 reg"><span>${esc(floorsText(S, r.fa, r.fb))}</span></p>`
     + '<div class="u-16"></div>'
     + `<p class="acard_info h5"><span>${esc(S.roomsShort[r.t])}</span><span class="acard_sl">/</span><span>${area(S.lang, r.a)} ${esc(S.m2)}</span></p>`
-    + '<div class="u-16"></div>'
-    + `<p class="acard_add l1">${r.c > 1 ? esc(fill(r.c === 2 && S.same1 ? S.same1 : S.same, { n: r.c - 1 })) : '&nbsp;'}</p>`
     + '</div></div></a>';
 }
 

@@ -168,10 +168,10 @@ export const meta = {
   home: { title: 'PARI Residence — a premium residential quarter in Samarkand',
     description: 'Parisian charm. Samarkand soul. A premium residential complex in Samarkand: light architecture, arches and a green courtyard.' },
   apartments: { title: 'Apartments in Samarkand from 27 to 95 m² — PARI Residence',
-    description: '1,186 apartments in thirteen entrances: studios and one- to four-room apartments from 27 to 95 m². Choose a layout by rooms and entrance.' },
+    description: '1,186 apartments in 62 layouts: studios and one- to four-room apartments from 27 to 95 m². Choose a layout by rooms and area.' },
   typesFull: { s: 'Studio apartment', 1: '1-room apartment', 2: '2-room apartment', 3: '3-room apartment', 4: '4-room apartment' },
   flat: { title: '{typeFull}, {area} m², Samarkand — PARI Residence',
-    description: '{typeFull} of {area} m² at PARI Residence, Samarkand: layout, floor plan and apartments of this type by entrance and floor.' },
+    description: '{typeFull} of {area} m² at PARI Residence, Samarkand: layout, floors and interiors.' },
 };
 
 export const ui = {
@@ -217,6 +217,7 @@ export const ui = {
     cta: 'View of Samarkand from an upper-floor terrace of PARI Residence. Project visualisation',
     plan: 'Layout: {type}, {area} m²',
     floor: 'Floor {floor} plan, entrance {ent}',
+    floorFlat: 'Floor plan with the apartment: {type}, {area} m²',
   },
   place: { rail: 'Railway station', korzinka: 'Korzinka', uni: 'University', registan: 'Registan', siab: 'Siab Bazaar', airport: 'Airport' },
 };
@@ -229,11 +230,11 @@ export const apts = {
   types: { s: 'Studio', 1: '1-room', 2: '2-room', 3: '3-room', 4: '4-room' },
   sort: { rel: 'Recommended', asc: 'Smallest area', desc: 'Largest area' },
   reset: 'Reset',
-  found: 'Apartments found: {n}',
+  found: 'Layouts found: {n}',
   more: 'Show more',
   empty: 'No apartments match. Change or reset the filters.',
   finish: 'Finish: white-box',
-  noFmt: 'No. {n}', entFmt: 'Entrance {n}', floorFmt: 'Floor {n}',
+  noFmt: 'No. {n}', entFmt: 'Entrance {n}', floorFmt: 'Floor {n}', floorsFmt: 'Floors {a}–{b}',
   roomsShort: { s: 'studio', 1: '1 room', 2: '2 rooms', 3: '3 rooms', 4: '4 rooms' },
   same: '+ {n} more with this layout',
   benefits: [
@@ -252,7 +253,7 @@ export const apts = {
 
 export const flat = {
   no: 'No.',
-  rooms: 'Rooms', area: 'Area', floor: 'Floor', ent: 'Entrance',
+  rooms: 'Rooms', area: 'Area', floor: 'Floor', floors: 'Floors', ent: 'Entrance',
   pick: 'Apartments with this layout',
   count: '{n} {flats} with this layout',
   flatsForms: ['apartment', 'apartments'],

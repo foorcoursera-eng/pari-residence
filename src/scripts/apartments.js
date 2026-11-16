@@ -1,7 +1,8 @@
 /* ==========================================================================
    PARI Residence — каталог «Выбрать квартиру» (ERA: /apartments).
-   Фильтры «Комнат» и «Подъезд», сортировка по площади, «Сбросить»; состояние
-   в адресе (?type=2&ent=4&sort=asc), как у ERA (?type=penthouse-duplex).
+   Карточка — планировка (62 шт., 16.11.2026). Фильтр «Комнат», сортировка по площади, «Сбросить»;
+   состояние в адресе (?type=2&sort=asc), как у ERA (?type=penthouse-duplex). Старый ?ent= из
+   прежних ссылок просто убирается из адреса.
    Карточки по 24 + «Показать ещё»; при смене фильтра сетка гаснет (.4 с),
    перестраивается и карточки въезжают снизу с шагом .05 с (ERA ctn: y 3.33rem → 0).
    Счётчик в заголовке пересчитывается плавно; число найденных объявляется
@@ -33,22 +34,21 @@ if (root && dataEl) {
 
 
   /* ---------- состояние: только допустимые значения (неверный адрес — как без фильтра) ---------- */
-  const DEF = { type: '', ent: '', sort: 'rel' };
+  const DEF = { type: '', sort: 'rel' };
   const VALID = {
     type: new Set(rows.map((r) => r.t)),
-    ent: new Set(rows.map((r) => String(r.e))),
     sort: new Set(['rel', 'asc', 'desc']),
   };
   const q = new URLSearchParams(location.search);
   const pickVal = (k) => { const v = q.get(k); return v && VALID[k].has(v) ? v : DEF[k]; };
-  const state = { type: pickVal('type'), ent: pickVal('ent'), sort: pickVal('sort') };
+  const state = { type: pickVal('type'), sort: pickVal('sort') };
   const saved = history.state && history.state.apts;
   let shown = saved && saved.shown > PAGE ? saved.shown : PAGE;
 
   const result = () => {
-    let r = rows.filter((x) => (!state.type || x.t === state.type) && (!state.ent || String(x.e) === state.ent));
-    if (state.sort === 'asc') r = [...r].sort((a, b) => a.a - b.a || a.e - b.e || a.f - b.f);
-    else if (state.sort === 'desc') r = [...r].sort((a, b) => b.a - a.a || a.e - b.e || a.f - b.f);
+    let r = rows.filter((x) => !state.type || x.t === state.type);
+    if (state.sort === 'asc') r = [...r].sort((a, b) => a.a - b.a || a.r - b.r);
+    else if (state.sort === 'desc') r = [...r].sort((a, b) => b.a - a.a || a.r - b.r);
     return r;
   };
 
@@ -82,12 +82,11 @@ if (root && dataEl) {
     const p = new URLSearchParams(location.search);
     ['type', 'ent', 'sort'].forEach((k) => p.delete(k));
     if (state.type) p.set('type', state.type);
-    if (state.ent) p.set('ent', state.ent);
     if (state.sort !== 'rel') p.set('sort', state.sort);
     const qs = p.toString();
     history.replaceState({ ...(history.state || {}), apts: { shown, y: Math.round(window.scrollY) } }, '', location.pathname + (qs ? '?' + qs : ''));
-    resetBtn.classList.toggle('is-disabled', !state.type && !state.ent && state.sort === 'rel');
-    resetBtn.setAttribute('aria-disabled', !state.type && !state.ent && state.sort === 'rel' ? 'true' : 'false');
+    resetBtn.classList.toggle('is-disabled', !state.type && state.sort === 'rel');
+    resetBtn.setAttribute('aria-disabled', !state.type && state.sort === 'rel' ? 'true' : 'false');
   };
 
   /* ---------- отрисовка ---------- */
@@ -197,8 +196,8 @@ if (root && dataEl) {
 
   /* первый показ: неверные параметры — поправить адрес; фильтры или «Показать ещё» из истории — перестроить;
      иначе оставляем карточки из HTML */
-  const bad = ['type', 'ent', 'sort'].some((k) => q.has(k) && !VALID[k].has(q.get(k)));
-  if (state.type || state.ent || state.sort !== 'rel' || shown > PAGE || bad) { sync(); render(true, restoreY); }
+  const bad = q.has('ent') || ['type', 'sort'].some((k) => q.has(k) && !VALID[k].has(q.get(k)));
+  if (state.type || state.sort !== 'rel' || shown > PAGE || bad) { sync(); render(true, restoreY); }
   else {
     first = false;
     if (veiled()) enter([...list.children]);

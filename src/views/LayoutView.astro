@@ -1,22 +1,21 @@
 ---
 /* Страница планировки — по раскладке карточки квартиры era-residence.com/apartments/011:
      слева — чертёж планировки, план этажа с квартирой, интерьеры (прокручиваются);
-     справа — закреплённая колонка: № квартиры, тип и отделка, параметры (l1 + h5),
-     выбор конкретной квартиры этой планировки, вкладки «Инфо / Преимущества»,
+     справа — закреплённая колонка: тип и отделка, параметры (l1 + h5), вкладки «Инфо / Преимущества»,
      кнопка заявки; ниже — вкладки двора, дуга «Похожие варианты», финальная панорама, футер.
-   Страница одна на планировку (62 типа), конкретная квартира — ?flat=4-45:
-   scripts/flat.js меняет номер, этаж, подъезд и подсветку на плане этажа. */
+   Страница одна на планировку (62 типа). 16.11.2026 (владелец): подъезды, номера и отдельные этажи
+   убраны — один вид планировки (чертёж; у угловых башен без чертежа — план этажа с квартирой)
+   и диапазон этажей «с 3 по 13». Старые ссылки ?flat=4-45 открывают ту же страницу. */
 import '../styles/apts.css';
 import Base from '../layouts/Base.astro';
-import Select from '../components/apts/Select.astro';
 import Amenities from '../components/Amenities.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { layouts, FLOORS } from '../data/flats.js';
-import { t, href, fill, fmtArea, plural } from '../i18n/index.js';
+import { layouts, floorRange, floorFlat } from '../data/flats.js';
+import { t, href, fill, fmtArea } from '../i18n/index.js';
 import { webpSize } from '../data/imagesize.js';
-import { cardHTML } from '../scripts/acard.js';
+import { cardHTML, floorsText } from '../scripts/acard.js';
 import { flatPoly } from '../data/floorpoly.js';
 import { breadcrumbLd } from '../data/seo.js';
 import { aptPhotos, aptCaption, aptImg, aptAltByImg } from '../data/aptPhotos.js';
@@ -27,8 +26,7 @@ const d = t(lang);
 const A = d.apts, F = d.flat;
 const all = layouts();
 const L = all.find((x) => x.id === id)!;
-const flats = [...L.flats].sort((a, b) => a.ent - b.ent || a.floor - b.floor || a.num - b.num);
-const f0 = flats[0];
+const [fa, fb] = floorRange(L);
 const typeName = A.types[L.type];
 const typeFull = (d.meta.typesFull && d.meta.typesFull[L.type]) || typeName;
 const area = fmtArea(lang, L.area);
@@ -44,35 +42,27 @@ const next = all[all.findIndex((x) => x.id === L.id) + 1];
 const similar = next && !near.slice(0, 3).includes(next) ? [...near.slice(0, 2), next] : near.slice(0, 3);
 /* карточки похожих — той же функцией, что каталог (scripts/acard.js), с заголовком h3 под h2 блока */
 const cardS = {
-  types: A.types, roomsShort: A.roomsShort, finish: A.finish, noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt,
-  same: A.same, same1: A.same1, m2: d.ui.m2, base: href(lang, '/apartments/'), lang, alt: d.ui.alt.plan, altFloor: d.ui.alt.floor,
+  types: A.types, roomsShort: A.roomsShort, finish: A.finish, floorFmt: A.floorFmt, floorsFmt: A.floorsFmt,
+  m2: d.ui.m2, base: href(lang, '/apartments/'), lang, alt: d.ui.alt.plan, altFloor: d.ui.alt.floorFlat,
   pd: Object.fromEntries(similar.filter((s) => s.plan).map((s) => { const z = webpSize(`/img/plans/${s.plan}-800.webp`); return [s.plan, z ? [z.w, z.h] : [900, 900]]; })),
 };
 const simHTML = similar.map((s) => {
-  /* без чертежа планировки (угловые башни) — как в каталоге: план этажа с подсвеченной квартирой;
-     берём первую квартиру планировки, для этажа которой есть план (раньше тут стояла пустая заглушка) */
-  let f = s.flats[0], poly = null;
-  if (!s.plan) for (const x of s.flats) { poly = flatPoly(x); if (poly) { f = x; break; } }
+  /* без чертежа планировки (угловые башни) — как в каталоге: план этажа с подсвеченной квартирой */
+  const { f, poly } = s.plan ? { f: s.flats[0], poly: null } : floorFlat(s, flatPoly);
+  const [a, b] = floorRange(s);
   /* номер 1 — чтобы ни одна не грузилась сразу: блок далеко внизу страницы */
-  return cardHTML({ id: f.id, e: f.ent, f: f.floor, n: f.num, t: s.type, a: s.area, l: s.id, p: s.plan, c: s.flats.length, poly }, 1, cardS, 'h3');
+  return cardHTML({ l: s.id, t: s.type, a: s.area, p: s.plan, e: f.ent, f: f.floor, poly, fa: a, fb: b }, 1, cardS, 'h3');
 }).join('');
 
-const opts = flats.map((f) => ({ v: f.id, t: `${fill(A.entFmt, { n: f.ent })} · ${fill(A.floorFmt, { n: f.floor })} · ${fill(A.noFmt, { n: f.num })}` }));
 /* лист планировки: полный вариант (-1400, 1600 px: чертёж, экспликация, роза ветров, схема) и он же
    в 900 px (-s900). Вариант -800 — другой кадр (плотная обрезка для карточек каталога), в srcset
    его ставить нельзя: на экранах с плотностью 1 страница показывала обрезку без экспликации.
    Размер листа — в width/height: место под чертёж занято заранее, страница не прыгает. */
 const sheet = L.plan ? webpSize(`/img/plans/${L.plan}-1400.webp`) : null;
-/* пропорции планов этажей: место под план занято до загрузки картинки */
-const floorSize: Record<string, [number, number]> = {};
-flats.forEach((f) => { const sz = webpSize(`/img/floors/p${f.ent}-f${f.floor}.webp`); if (sz) floorSize[`${f.ent}-${f.floor}`] = [sz.w, sz.h]; });
-const f0Size = floorSize[`${f0.ent}-${f0.floor}`];
-const data = {
-  flats: flats.map((f) => ({ id: f.id, e: f.ent, f: f.floor, n: f.num })),
-  floors: FLOORS,
-  sizes: floorSize,
-  s: { noFmt: A.noFmt, entFmt: A.entFmt, floorFmt: A.floorFmt, floorNone: F.floorNone, floorAlt: d.ui.alt.floor, floorTitle: F.floorPlan, flatGo: `${A.types[L.type]} · {flat}` },
-};
+/* без чертежа — один план этажа с подсвеченной квартирой этой планировки (при сборке, без скрипта) */
+const fl = L.plan ? null : floorFlat(L, flatPoly);
+const flSize = fl && fl.poly ? webpSize(`/img/floors/p${fl.f.ent}-f${fl.f.floor}.webp`) : null;
+const floorsLine = floorsText(cardS, fa, fb);
 /* интерьеры 25.09.2026: гостиная, спальня с барельефом, гостиная с текстилем; семейным — ещё детская.
    16.11.2026: у планировок из aptPhotos — свои «фото квартиры» (ремонт по этому чертежу), с подписью «визуализация» */
 const own = aptPhotos[L.id];
@@ -86,7 +76,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
   description={fill(d.meta.flat.description, { type: typeName, typeFull, area })}
   crumbs={crumbs} jsonld={[breadcrumbLd(crumbs, `/apartments/${L.id}/`, lang)]} scrollbar={false}>
 
-  <section class="section apt" data-ui="light" data-flat data-lead-type={typeName} data-lead-area={`${area} ${d.ui.m2}`}>
+  <section class="section apt" data-ui="light" data-flat data-lead-type={typeName} data-lead-area={`${area} ${d.ui.m2}`} data-lead-floors={floorsLine}>
     <div class="container">
       <div class="u-48"></div>
       <div class="apt_top"></div>
@@ -100,17 +90,18 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
                 width={sheet ? sheet.w : undefined} height={sheet ? sheet.h : undefined}
                 alt={fill(d.ui.alt.plan, { type: typeName, area })} decoding="async" fetchpriority="high" data-lbx-src={`/img/plans/${L.plan}-1400.webp`} />
             </figure>
+          ) : fl && fl.poly ? (
+            <figure class="apt_floor">
+              <figcaption class="l2 reg">{F.floorPlan}</figcaption>
+              <div class="apt_floor_w" style={flSize ? `aspect-ratio:${flSize.w} / ${flSize.h}` : undefined} data-lbx-src="floor">
+                <img src={`/img/floors/p${fl.f.ent}-f${fl.f.floor}.webp`} alt={fill(d.ui.alt.floorFlat, { type: typeName, area })} decoding="async" fetchpriority="high"
+                  width={flSize ? flSize.w : undefined} height={flSize ? flSize.h : undefined} />
+                <svg viewBox={fl.poly.box} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d={fl.poly.d} class="is-cur" /></svg>
+              </div>
+            </figure>
           ) : (
             <p class="p1 apt_plan-none">{F.planNone}</p>
           )}
-          <figure class="apt_floor" data-floor>
-            <figcaption class="l2 reg" data-floor-title>{F.floorPlan}</figcaption>
-            <div class="apt_floor_w" style={f0Size ? `aspect-ratio:${f0Size[0]} / ${f0Size[1]}` : undefined} data-lbx-src="floor">
-              <img data-floor-img alt="" decoding="async" loading="lazy" />
-              <svg data-floor-svg aria-hidden="true"></svg>
-            </div>
-            <p class="p1 apt_floor-none" data-floor-none hidden>{F.floorNone}</p>
-          </figure>
           {own && <p class="l2 reg apt_gal-cap">{aptCaption[lang] || aptCaption.ru}</p>}
           {gallery.map((g) => (
             <div class="apt_img"><img src={`/img/scenes/${g}-1200.webp`} srcset={`/img/scenes/${g}-700.webp 700w, /img/scenes/${g}-1200.webp 1200w, /img/scenes/${g}-1536.webp 1536w`} sizes="(max-width: 991px) 92vw, 52vw" alt={galAlt(g)} loading="lazy" decoding="async" width="1200" height="750" data-lbx-src={`/img/scenes/${g}-${own ? 2400 : 1536}.webp`} /></div>
@@ -119,10 +110,10 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
 
         <!-- справа: закреплённая колонка -->
         <aside class="apt_info" data-reveal-w>
-          <!-- заголовок страницы — номер и тип квартиры («№ 3 · 2-комнатная»): раньше в h1 был только номер,
-               а страница — о планировке; вид тот же (строки — блоки со своими классами) -->
+          <!-- заголовок страницы — площадь и тип планировки («67,08 м² · 2-комнатная»); до 16.11.2026 крупно
+               стоял номер квартиры, вид тот же (строки — блоки со своими классами) -->
           <h1 class="apt_head">
-            <span class="h3 apt_no" data-flat-no data-no-reveal>{fill(A.noFmt, { n: f0.num })}</span>
+            <span class="h3 apt_no">{area} {d.ui.m2}</span>
             <span class="u-16"></span>
             <span class="l2">{typeName}</span>
           </h1>
@@ -132,15 +123,8 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
           <dl class="apt_params">
             <div><dt class="l1 reg">{F.rooms}</dt><dd class="h5">{L.studio ? A.types.s : L.rooms}</dd></div>
             <div><dt class="l1 reg">{F.area}</dt><dd class="h5">{area} {d.ui.m2}</dd></div>
-            <div><dt class="l1 reg">{F.floor}</dt><dd class="h5" data-flat-floor data-no-reveal>{f0.floor}</dd></div>
-            <div><dt class="l1 reg">{F.ent}</dt><dd class="h5" data-flat-ent data-no-reveal>{f0.ent}</dd></div>
+            <div class="apt_params-wide"><dt class="l1 reg">{fa === fb ? F.floor : F.floors}</dt><dd class="h5">{floorsLine}</dd></div>
           </dl>
-          <div class="u-32"></div>
-          <div class="apt_pick">
-            <p class="l1 reg">{fill(F.count, { n: flats.length, flats: plural(lang, flats.length, F.flatsForms) })}</p>
-            <div class="u-12"></div>
-            <Select name="flat" label="" ariaLabel={F.pick} options={opts} value={f0.id} />
-          </div>
           <div class="u-32"></div>
           <div class="apt_tabs" data-flat-tabs>
             <div class="apt_tabs_nav" role="tablist">
@@ -177,9 +161,8 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
   <FinalCta lang={lang} />
   <Footer lang={lang} />
   <Lightbox lang={lang} />
-  <script type="application/json" id="flat-data" set:html={JSON.stringify(data)}></script>
   <script>
-    import '../scripts/flat.js';
+    import '../scripts/flat.js';     /* вкладки «Инфо / Преимущества» */
     import '../scripts/slides.js';   /* вкладки удобств */
     import '../scripts/lightbox.js'; /* чертёж, план этажа и интерьеры крупно (как lightbox у ERA) */
   </script>
@@ -193,7 +176,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
   .apt_media{grid-column:2 / 8;display:flex;flex-direction:column;gap:calc(32rem/var(--s))}
   .apt_info{grid-column:8 / 11;position:sticky;top:calc(215rem/var(--s));padding-left:calc(16rem/var(--s));display:flex;flex-direction:column} /* ниже меню шапки */
   /* закреплённая колонка выше экрана почти на любом мониторе (размеры идут от ширины): кнопка заявки —
-     сразу после выбора квартиры, вкладки «Инфо / Преимущества» — ниже; параметры — сеткой 2×2 */
+     сразу после параметров, вкладки «Инфо / Преимущества» — ниже; параметры — сеткой 2×2 */
   .apt_info>.pill{order:1;align-self:flex-start}
   .apt_info>.apt_tabs+.u-32{order:2}
   .apt_info>.apt_tabs{order:3}
@@ -217,7 +200,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
   .apt_params{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(24rem/var(--s)) calc(16rem/var(--s))}
   .apt_params div{display:flex;flex-direction:column;gap:calc(6rem/var(--s))}
   .apt_params dd{margin:0}
-  .apt_pick .fsel_drop{min-width:calc(360rem/var(--s))}
+  .apt_params .apt_params-wide{grid-column:1 / -1}   /* «с 3 по 13 этаж» — во всю ширину колонки */
   .apt_tabs_nav{display:flex;gap:calc(24rem/var(--s))}
   .apt_tab{opacity:.4;transition:opacity var(--dur-m) var(--ease-out);min-height:32px}
   .apt_tab.is-active,.apt_tab:hover{opacity:1}

@@ -99,7 +99,7 @@ $$('footer.footer').forEach((f) => {
 
 /* ---------- контекст заявки: откуда пришёл человек и что смотрел ----------
    Метки utm_*, первая страница визита и переход с — запоминаются на время сессии
-   при первом заходе; квартира — с страницы планировки (подъезд, этаж, номер, тип). */
+   при первом заходе; планировка — со страницы планировки (тип, площадь, этажи). */
 {
   try {
     if (!sessionStorage.getItem('pari-visit')) {
@@ -172,10 +172,11 @@ function leadContext() {
     ...leadPlace(leadFrom),
   };
   if (flatInfo) {
-    /* значения — из data-атрибутов (их пишет scripts/flat.js при выборе квартиры), а не из текста
-       на странице: заголовки режутся на буквы и несут скрытую копию для экранных дикторов */
-    const { leadType: type, leadArea: area, leadNo: no, leadFloor: fl, leadEnt: ent } = flatInfo.dataset;
-    if (type && no) ctx.flat = `${type}, ${area} — подъезд ${ent}, этаж ${fl}, ${no}`;
+    /* значения — из data-атрибутов страницы планировки, а не из текста на странице: заголовки режутся
+       на буквы и несут скрытую копию для экранных дикторов. С 16.11.2026 квартиры не выбирают —
+       уходят планировка и её этажи («2-комнатная, 67,08 м² — с 3 по 13 этаж») */
+    const { leadType: type, leadArea: area, leadFloors: floors } = flatInfo.dataset;
+    if (type) ctx.flat = `${type}, ${area}${floors ? ' — ' + floors : ''}`;
   }
   const t = new URLSearchParams(location.search).get('type');
   if (t) ctx.rooms = t === 's' ? 'студия' : t + '-комн.';

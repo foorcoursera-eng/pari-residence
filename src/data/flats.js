@@ -186,6 +186,18 @@ export function layouts() {
   return [...map.values()].sort((a, b) => (a.type === 's' ? 0 : a.rooms) - (b.type === 's' ? 0 : b.rooms) || a.area - b.area);
 }
 
+/* этажи планировки для подписи «с 3 по 13 этаж» (16.11.2026, владелец: подъезды и этажи по отдельности не показываем,
+   у планировки — один вид и диапазон этажей из CRM). Нижняя граница не ниже 3-го: так просил заказчик
+   («с 3–12 этаж»), 2-й этаж есть в CRM только у подъездов 8–13. [a, b]; a === b — один этаж */
+export const FLOOR_FROM = 3;
+export function floorRange(L) {
+  const fs = L.flats.map((f) => f.floor);
+  const b = Math.max(...fs);
+  return [Math.min(b, Math.max(FLOOR_FROM, Math.min(...fs))), b];
+}
+/* квартира планировки, у которой есть план этажа с контуром, — для планировок без чертежа (угловые башни) */
+export const floorFlat = (L, polyOf) => { for (const f of L.flats) { const poly = polyOf(f); if (poly) return { f, poly }; } return { f: L.flats[0], poly: null }; };
+
 /* порядок типов в фильтре */
 export const TYPES = ['s', '1', '2', '3', '4'];
 export const ENTRANCES = Object.keys(entrances).map(Number).sort((a, b) => a - b);

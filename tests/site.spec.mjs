@@ -193,14 +193,15 @@ test.describe('заявка', () => {
     await ctx.close();
   });
 
-  test('со страницы квартиры уходит выбранная квартира (не текст разметки)', async ({ page }) => {
+  /* 16.11.2026: квартиру не выбирают — уходят планировка и её этажи */
+  test('со страницы планировки уходят тип, площадь и этажи (не текст разметки)', async ({ page }) => {
     let body = null;
     await page.route('**/api/lead/', async (r) => { body = JSON.parse(r.request().postData()); await r.fulfill({ status: 200, body: '{"ok":true}' }); });
     await open(page, '/apartments/2-6708/?flat=4-45');
     await page.locator('.apt_info [data-open-dialog]').click();
     await fill(page);
     await page.locator('[data-submit]').click();
-    await expect.poll(() => body && body.flat).toBe('2-комнатная, 67,08 м² — подъезд 4, этаж 8, № 45');
+    await expect.poll(() => body && body.flat).toBe('2-комнатная, 67,08 м² — с 3 по 13 этаж');
   });
 });
 
@@ -217,24 +218,20 @@ test.describe('каталог', () => {
 
   test('неверные параметры адреса отбрасываются', async ({ page }) => {
     await open(page, '/apartments/?type=9&ent=99&sort=zzz');
-    await expect(page.locator('[data-apts-count]')).toHaveText('1186');
+    await expect(page.locator('[data-apts-count]')).toHaveText('62');
     await expect(page).toHaveURL(/\/apartments\/$/);
     await expect(page.locator('.acard')).toHaveCount(24);
   });
 
-  test('пустой результат: список фильтра не обрезан, сброс возвращает квартиры', async ({ page }) => {
-    await open(page, '/apartments/?type=4&ent=3');
-    await expect(page.locator('[data-apts-empty]')).toBeVisible();
-    await page.locator('[data-select="ent"] [data-select-btn]').click();
-    const last = page.locator('[data-select="ent"] [data-select-item]').last();
-    await last.scrollIntoViewIfNeeded();
-    /* последний пункт виден и не перекрыт следующей секцией */
-    const hit = await last.evaluate((el) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el.contains(t); });
-    expect(hit).toBe(true);
-    await page.keyboard.press('Escape');
-    await page.locator('[data-apts-reset-empty]').click();
-    await expect(page.locator('[data-apts-count]')).toHaveText('1186');
-    await expect(page.locator('.acard')).toHaveCount(24);
+  /* 16.11.2026: карточка — планировка: без номера квартиры и подъезда, с этажами; фильтра «Подъезд» нет */
+  test('карточки планировок: 62, этажи вместо подъезда, ссылка без ?flat=', async ({ page }) => {
+    await open(page, '/apartments/?ent=4');
+    await expect(page).toHaveURL(/\/apartments\/$/);
+    await expect(page.locator('[data-apts-count]')).toHaveText('62');
+    await expect(page.locator('[data-select="ent"]')).toHaveCount(0);
+    await expect(page.locator('.acard_data').first()).toHaveText(/^с \d+ по \d+ этаж$|^\d+ этаж$/);
+    expect(await page.locator('.acard').evaluateAll((a) => a.every((x) => /^\/apartments\/[s\d]-\d+\/$/.test(x.getAttribute('href'))))).toBe(true);
+    expect(await page.locator('.apts_list').textContent()).not.toMatch(/подъезд|№/);
   });
 
   test('«Показать ещё», переход в квартиру и назад: список и место сохраняются', async ({ page }) => {
@@ -242,7 +239,7 @@ test.describe('каталог', () => {
     await page.locator('[data-apts-more]').click();
     await expect(page.locator('.acard')).toHaveCount(48);
     await page.locator('[data-apts-more]').click();
-    await expect(page.locator('.acard')).toHaveCount(72);
+    await expect(page.locator('.acard')).toHaveCount(62);
     await page.waitForTimeout(1500);                                 /* въезд новых карточек закончился */
     await page.evaluate(() => window.scrollTo(0, Math.round(document.documentElement.scrollHeight * .45)));
     await page.waitForTimeout(600);
@@ -251,9 +248,9 @@ test.describe('каталог', () => {
       return { y: Math.round(scrollY), id: c.dataset.id, top: Math.round(c.getBoundingClientRect().top) };
     });
     await page.locator(`.acard[data-id="${before.id}"]`).evaluate((el) => el.click());   /* без автопрокрутки Playwright */
-    await page.waitForURL(/\/apartments\/\d-\d+\/\?flat=/);
+    await page.waitForURL(/\/apartments\/[s\d]-\d+\/$/);
     await page.goBack();
-    await expect(page.locator('.acard')).toHaveCount(72);
+    await expect(page.locator('.acard')).toHaveCount(62);
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(before.y);
     const top = await page.locator(`.acard[data-id="${before.id}"]`).evaluate((el) => Math.round(el.getBoundingClientRect().top));
     expect(Math.abs(top - before.top)).toBeLessThan(3);
@@ -298,9 +295,9 @@ test.describe('каталог', () => {
     await open(page, '/apartments/?utm_source=ya&utm_campaign=test&yclid=123&type=2');
     await expect(page).toHaveURL(/utm_source=ya/);
     await expect(page).toHaveURL(/yclid=123/);
-    await page.locator('[data-select="ent"] [data-select-btn]').click();
-    await page.locator('[data-select="ent"] [data-select-item="4"]').click();
-    await expect(page).toHaveURL(/ent=4/);
+    await page.locator('[data-select="sort"] [data-select-btn]').click();
+    await page.locator('[data-select="sort"] [data-select-item="asc"]').click();
+    await expect(page).toHaveURL(/sort=asc/);
     await expect(page).toHaveURL(/utm_campaign=test/);
     const visit = await page.evaluate(() => JSON.parse(sessionStorage.getItem('pari-visit')));
     expect(visit.utm_source).toBe('ya');
@@ -484,14 +481,14 @@ test.describe('главная', () => {
 });
 
 test.describe('страница планировки', () => {
-  /* 20.10: просмотр крупно, как lightbox у ERA: чертёж → план этажа → интерьеры, Esc сначала снимает увеличение */
+  /* 20.10: просмотр крупно, как lightbox у ERA: чертёж → интерьеры (план этажа убран 16.11), Esc сначала снимает увеличение */
   test('просмотр крупно: открывается, листается, увеличивает, закрывается и возвращает прокрутку', async ({ page }) => {
     await open(page, '/apartments/2-6708/');
     const dlg = page.locator('[data-lbx]');
     await page.locator('.apt_plan img').click();
     await expect(dlg).toBeVisible();
     await expect(page.locator('[data-lbx-i]')).toHaveText('01');
-    await expect(page.locator('[data-lbx-n]')).toHaveText('05');
+    await expect(page.locator('[data-lbx-n]')).toHaveText('04');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
     await page.locator('.lbx_item').click();
     await expect(dlg).toHaveClass(/is-zoom/);
@@ -500,7 +497,7 @@ test.describe('страница планировки', () => {
     await expect(dlg).toBeVisible();
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('[data-lbx-i]')).toHaveText('02');
-    await expect(page.locator('.lbx_item svg')).toHaveCount(1);             /* план этажа — с подсветкой квартиры */
+    await expect(page.locator('.lbx_item svg')).toHaveCount(0);             /* второй кадр — интерьер, плана этажа больше нет */
     await page.keyboard.press('Escape');
     await expect(dlg).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
@@ -514,17 +511,26 @@ test.describe('страница планировки', () => {
     expect(await img.getAttribute('srcset')).not.toContain('-800.webp');
   });
 
-  test('вкладки — стрелками, соседняя квартира на плане этажа — с клавиатуры', async ({ page }) => {
-    await open(page, '/apartments/2-6708/?flat=4-45');
+  test('вкладки — стрелками', async ({ page }) => {
+    await open(page, '/apartments/2-6708/');
     await page.locator('[data-flat-tab="0"]').focus();
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('[data-flat-tab="1"]')).toHaveAttribute('aria-selected', 'true');
-    const go = page.locator('[data-floor-svg] [data-go]').first();
-    await expect(go).toHaveAttribute('role', 'button');
-    const target = await go.getAttribute('data-go');
-    await go.focus();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(new RegExp(`flat=${target}`));
+  });
+
+  /* 16.11.2026: один вид планировки — без плана этажа, выбора квартиры и подъезда; этажи — диапазоном */
+  test('планировка: один вид, этажи «с 3 по 13», без подъезда и номера', async ({ page }) => {
+    await open(page, '/apartments/2-6708/');
+    await expect(page.locator('.apt_plan img')).toHaveCount(1);
+    await expect(page.locator('.apt_floor')).toHaveCount(0);
+    await expect(page.locator('.apt_info [data-select]')).toHaveCount(0);
+    await expect(page.locator('.apt_params-wide dd')).toContainText('с 3 по 13 этаж');
+    expect(await page.locator('.apt_info').textContent()).not.toMatch(/Подъезд|№/);
+    /* без чертежа (угловая башня) — один план этажа с подсвеченной квартирой */
+    await open(page, '/apartments/s-3155/');
+    await expect(page.locator('.apt_plan')).toHaveCount(0);
+    await expect(page.locator('.apt_floor img')).toHaveCount(1);
+    await expect(page.locator('.apt_floor path.is-cur')).toHaveCount(1);
   });
 });
 
@@ -684,7 +690,7 @@ test.describe('готовые файлы', () => {
   test('страница планировки: h1 с типом квартиры, заголовок с городом', () => {
     const html = readFileSync(dist('apartments/2-6708/index.html'), 'utf8');
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    expect(h1).toMatch(/№ \d+ 2-комнатная/);
+    expect(h1).toBe('67,08 м² 2-комнатная');
     expect(html).toContain('<title>2-комнатная квартира 67,08 м² в Самарканде — PARI Residence</title>');
   });
   test('нет ссылок на страницы, которых нет (политика, согласие)', () => {
