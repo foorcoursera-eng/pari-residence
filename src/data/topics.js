@@ -6,7 +6,8 @@
 
    Факты — только подтверждённые, те же, что на сайте (i18n/ru.js, uz.js; шахматка CRM — data/flats.js;
    ТЗ лендинга 09.11: рассрочка от застройщика и ипотека через банк-партнёр Agrobank).
-   Цен, ставок, сроков рассрочки и первого взноса нет — застройщик их пока не дал: на страницах фразы без цифр.
+   Условия рассрочки (PAY) — из рекламных баннеров и постов, которые прислал владелец 20.11.2026: рассрочка до 60 месяцев,
+   первый взнос по комнатности, примеры платежей студии и евро-2. Цен квартир, ставок ипотеки и размера скидки нет.
    Число квартир по комнатности и площади считаются из шахматки при сборке, расстояния — по координатам.
    ========================================================================== */
 import { allFlats, typeKey, TYPES, FLOOR_FROM } from './flats.js';
@@ -38,6 +39,19 @@ const D = { rail: dist['Ж/д вокзал'], korzinka: dist['Korzinka'], uni: d
 const TOTAL = FLATS.length;          /* 1186 */
 const PARKING = 377;                 /* альбом 23.07.2026, стр. 6 */
 
+/* условия рассрочки — рекламные баннеры и посты владельца 20.11.2026 (млн сумов). first — «первый взнос от»;
+   2-комнатная — евро-2 36,84 м²; у 4-комнатной взноса в рекламе нет. Примеры — посты «35 oyga boʻlib toʻlang»:
+   взнос, платёж в месяц 35 месяцев, остаток 100 млн — в конце срока */
+const PAY = {
+  months: 60,
+  first: { s: 30, 1: 45, 2: 38, 3: 87 },
+  minFirst: 30,
+  ex: [
+    { k: 's', area: '27', first: 30, monthly: '5,1', months: 35, rest: 100 },
+    { k: '2', area: '36,84', first: 38, monthly: '7', months: 35, rest: 100 },
+  ],
+};
+
 /* порядок страниц: в перелинковке внизу каждой страницы и в подвале */
 export const TOPICS = ['novostroyki-samarkanda', 'kvartiry-v-rassrochku', 'ipoteka', 'zaliniya'];
 export const LANGS_TOPIC = ['ru', 'uz'];
@@ -57,6 +71,7 @@ const ru = {
     meeting: 'Записаться на встречу',
     all: 'Все планировки',
     m2: 'м²',
+    firstFrom: (n) => `Первый взнос от ${n} млн сумов`,
   },
   typeNames: { s: 'Студии', 1: '1-комнатные', 2: '2-комнатные', 3: '3-комнатные', 4: '4-комнатные' },
   facts: [
@@ -75,7 +90,7 @@ const ru = {
     'novostroyki-samarkanda': {
       crumb: 'Новостройки Самарканда',
       title: 'Новостройки Самарканда — квартиры от застройщика в PARI Residence',
-      description: `Новостройка премиум-класса в Самарканде: ${TOTAL} квартир от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², студии и 1–4-комнатные. Ул. Гуругли, район Залиния. Рассрочка, ипотека Agrobank, сдача 1-й очереди — III кв. 2029.`,
+      description: `Новостройка премиум-класса в Самарканде: ${TOTAL} квартир от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², студии и 1–4-комнатные. Ул. Гуругли, район Залиния. Рассрочка до ${PAY.months} месяцев, ипотека Agrobank, сдача 1-й очереди — III кв. 2029.`,
       h1: 'Новостройки Самарканда: PARI Residence',
       lead: `Жилой квартал премиум-класса на улице Гуругли, в районе «Залиния». ${TOTAL} квартир от студий до четырёхкомнатных, площадью от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м². Застройщик — FD Marakanda, архитектура — Safronova Project.`,
       img: { src: 'hero-facade', dir: '', w: [800, 1280, 1600], alt: 'Новостройка PARI Residence в Самарканде: фасады квартала с аркадами первых этажей. Визуализация проекта' },
@@ -94,20 +109,23 @@ const ru = {
         ['Какие квартиры есть в продаже?', `Студии ${area('s')} м², однокомнатные ${area('1')} м², двухкомнатные ${area('2')} м², трёхкомнатные ${area('3')} м² и четырёхкомнатные ${area('4')} м².`],
         ['Когда сдача дома?', 'Первая очередь — III квартал 2029 года, вторая — II квартал 2031 года.'],
         ['С какой отделкой сдаются квартиры?', 'В формате white-box: готовая основа под ремонт, отделку хозяин выбирает сам.'],
-        ['Можно купить в рассрочку или ипотеку?', 'Да. Застройщик предлагает рассрочку, ипотека — через банк-партнёр Agrobank. Условия менеджер рассчитает под ваш бюджет.'],
+        ['Можно купить в рассрочку или ипотеку?', `Да. Застройщик предлагает рассрочку до ${PAY.months} месяцев, первый взнос — от ${PAY.minFirst} млн сумов. Ипотека — через банк-партнёр Agrobank.`],
       ],
     },
     'kvartiry-v-rassrochku': {
       crumb: 'Квартиры в рассрочку',
       title: 'Квартиры в рассрочку в Самарканде от застройщика — PARI Residence',
-      description: `Купить квартиру в рассрочку в Самарканде без банка: рассрочка от застройщика в новостройке PARI Residence. Студии и 1–4-комнатные от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², ул. Гуругли. Рассчитаем график платежей.`,
+      description: `Квартиры в рассрочку в Самарканде от застройщика: до ${PAY.months} месяцев, первый взнос от ${PAY.minFirst} млн сумов. PARI Residence — студии и 1–4-комнатные от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², ул. Гуругли. Рассчитаем график платежей.`,
       h1: 'Квартиры в рассрочку в Самарканде',
-      lead: 'Рассрочка от застройщика в новостройке премиум-класса PARI Residence: срок и первый взнос подберём под ваш бюджет, график платежей пришлём в Telegram или по телефону.',
+      lead: `Рассрочка от застройщика в новостройке премиум-класса PARI Residence — до ${PAY.months} месяцев, первый взнос от ${PAY.minFirst} млн сумов. График платежей пришлём в Telegram или по телефону.`,
       img: { src: 'apt-b1', dir: 'scenes', w: [700, 1200, 1536], alt: 'Гостиная квартиры в PARI Residence с панорамным окном во двор. Визуализация проекта' },
       sections: [
         { h: 'Рассрочка от застройщика — без банка',
           p: ['Рассрочку даёт сам застройщик FD Marakanda: платежи идут напрямую, без кредита в банке. Квартира бронируется за вами, а оставшуюся сумму вы вносите по графику.',
-            'Срок рассрочки и первый взнос подбираются под ваш бюджет. Точные условия и график платежей рассчитает менеджер — оставьте заявку или позвоните.'] },
+            `Срок рассрочки — до ${PAY.months} месяцев. Первый взнос: студия — от ${PAY.first.s} млн сумов, двухкомнатная евро-2 — от ${PAY.first[2]} млн, однокомнатная — от ${PAY.first[1]} млн, трёхкомнатная — от ${PAY.first[3]} млн сумов. Точный график платежей рассчитает менеджер.`] },
+        { h: 'Примеры платежей',
+          list: PAY.ex.map((e) => `${e.k === 's' ? 'Студия' : 'Двухкомнатная евро-2'} ${e.area} м²: первый взнос ${e.first} млн сумов, затем ${e.monthly} млн сумов в месяц ${e.months} месяцев, остаток ${e.rest} млн сумов — в конце срока`),
+          p: ['Это примеры из действующих предложений застройщика. Условия для выбранной квартиры уточнит менеджер.'] },
         { h: 'Какие квартиры можно купить в рассрочку',
           p: [`В рассрочку продаются все типы квартир: ${byType.s.n} студий, ${byType[1].n} однокомнатных, ${byType[2].n} двухкомнатных, ${byType[3].n} трёхкомнатных и ${byType['4'].n} четырёхкомнатных — от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м². Квартиры сдаются в формате white-box.`] },
         { h: 'Если удобнее другой способ',
@@ -115,7 +133,8 @@ const ru = {
       ],
       faq: [
         ['Это рассрочка от застройщика или кредит?', 'Рассрочка от застройщика: вы платите напрямую застройщику по графику, без банковского кредита.'],
-        ['Какой срок рассрочки и первый взнос?', 'Срок и первый взнос подбираются под ваш бюджет. Точные условия рассчитает менеджер и пришлёт график платежей.'],
+        ['Какой срок рассрочки и первый взнос?', `Рассрочка — до ${PAY.months} месяцев. Первый взнос — от ${PAY.first.s} млн сумов за студию, от ${PAY.first[2]} млн за евро-2, от ${PAY.first[1]} млн за однокомнатную и от ${PAY.first[3]} млн сумов за трёхкомнатную.`],
+        ['Сколько платить в месяц?', `Например, студия ${PAY.ex[0].area} м²: взнос ${PAY.ex[0].first} млн сумов, ${PAY.ex[0].monthly} млн в месяц ${PAY.ex[0].months} месяцев и ${PAY.ex[0].rest} млн в конце. Евро-2 ${PAY.ex[1].area} м²: взнос ${PAY.ex[1].first} млн, ${PAY.ex[1].monthly} млн в месяц ${PAY.ex[1].months} месяцев и ${PAY.ex[1].rest} млн в конце.`],
         ['Можно ли выбрать любую квартиру?', 'Да, рассрочка доступна на все типы квартир — от студий до четырёхкомнатных.'],
         ['Есть ли скидка при полной оплате?', 'Да, при 100 % оплате застройщик даёт скидку. Её размер уточнит менеджер.'],
         ['Как начать?', 'Оставьте заявку или позвоните по номеру +998 55 705 05 05 — подберём квартиру и рассчитаем платежи.'],
@@ -134,7 +153,7 @@ const ru = {
         { h: 'Какую квартиру выбрать',
           p: [`Студии — ${area('s')} м², однокомнатные — ${area('1')} м², двухкомнатные — ${area('2')} м², трёхкомнатные — ${area('3')} м², четырёхкомнатные — ${area('4')} м². Все квартиры сдаются в формате white-box.`] },
         { h: 'Без ипотеки',
-          p: ['Если не хотите брать кредит, застройщик предлагает рассрочку: срок и первый взнос подбираются под ваш бюджет. При 100 % оплате — скидка.'] },
+          p: [`Если не хотите брать кредит, застройщик предлагает рассрочку до ${PAY.months} месяцев с первым взносом от ${PAY.minFirst} млн сумов. При 100 % оплате — скидка.`] },
       ],
       faq: [
         ['Какой банк выдаёт ипотеку на квартиры PARI Residence?', 'Банк-партнёр проекта — Agrobank.'],
@@ -184,6 +203,7 @@ const uz = {
     meeting: 'Uchrashuvga yozilish',
     all: 'Barcha tarhlar',
     m2: 'm²',
+    firstFrom: (n) => `Boshlangʻich toʻlov ${n} mln soʻmdan`,
   },
   typeNames: { s: 'Studiyalar', 1: 'Bir xonali', 2: 'Ikki xonali', 3: 'Uch xonali', 4: 'Toʻrt xonali' },
   facts: [
@@ -202,7 +222,7 @@ const uz = {
     'novostroyki-samarkanda': {
       crumb: 'Samarqanddagi yangi uylar',
       title: 'Samarqanddagi yangi uylar — quruvchidan xonadonlar, PARI Residence',
-      description: `Samarqanddagi premium-klass yangi uy: ${TOTAL} ta xonadon, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gacha, studiya va 1–4 xonali. Goʻroʻgʻli koʻchasi, Zaliniya. Muddatli toʻlov, Agrobank ipotekasi, 1-navbat — 2029-yil III chorak.`,
+      description: `Samarqanddagi premium-klass yangi uy: ${TOTAL} ta xonadon, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gacha, studiya va 1–4 xonali. Goʻroʻgʻli koʻchasi, Zaliniya. ${PAY.months} oygacha muddatli toʻlov, Agrobank ipotekasi, 1-navbat — 2029-yil III chorak.`,
       h1: 'Samarqanddagi yangi uylar: PARI Residence',
       lead: `Goʻroʻgʻli koʻchasida, «Zaliniya» mahallasidagi premium-klass turar-joy kvartali. Studiyadan toʻrt xonaligacha ${TOTAL} ta xonadon, maydoni ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gacha. Quruvchi — FD Marakanda, arxitektura — Safronova Project.`,
       img: { src: 'hero-facade', dir: '', w: [800, 1280, 1600], alt: 'Samarqanddagi PARI Residence yangi uyi: birinchi qavatlari arkadali fasadlar. Loyiha vizualizatsiyasi' },
@@ -221,20 +241,23 @@ const uz = {
         ['Qanday xonadonlar sotuvda?', `Studiyalar ${area('s')} m², bir xonali ${area('1')} m², ikki xonali ${area('2')} m², uch xonali ${area('3')} m² va toʻrt xonali ${area('4')} m².`],
         ['Uy qachon topshiriladi?', '1-navbat — 2029-yil III chorak, 2-navbat — 2031-yil II chorak.'],
         ['Xonadonlar qanday pardoz bilan topshiriladi?', 'White-box formatida: taʼmirga tayyor asos, pardozni egasi oʻzi tanlaydi.'],
-        ['Muddatli toʻlov yoki ipotekaga olish mumkinmi?', 'Ha. Quruvchi muddatli toʻlov taklif qiladi, ipoteka — hamkor bank Agrobank orqali. Shartlarni menejer byudjetingizga qarab hisoblaydi.'],
+        ['Muddatli toʻlov yoki ipotekaga olish mumkinmi?', `Ha. Quruvchi ${PAY.months} oygacha muddatli toʻlov taklif qiladi, boshlangʻich toʻlov — ${PAY.minFirst} mln soʻmdan. Ipoteka — hamkor bank Agrobank orqali.`],
       ],
     },
     'kvartiry-v-rassrochku': {
       crumb: 'Muddatli toʻlovga xonadonlar',
       title: 'Samarqandda muddatli toʻlovga xonadonlar quruvchidan — PARI Residence',
-      description: `Samarqandda bankisiz muddatli toʻlovga xonadon: PARI Residence yangi uyida quruvchidan muddatli toʻlov. Studiya va 1–4 xonali, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gacha, Goʻroʻgʻli koʻchasi. Toʻlov jadvalini hisoblaymiz.`,
+      description: `Samarqandda quruvchidan muddatli toʻlovga xonadonlar: ${PAY.months} oygacha, boshlangʻich toʻlov ${PAY.minFirst} mln soʻmdan. PARI Residence — studiya va 1–4 xonali, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gacha, Goʻroʻgʻli koʻchasi. Toʻlov jadvalini hisoblaymiz.`,
       h1: 'Samarqandda muddatli toʻlovga xonadonlar',
-      lead: 'PARI Residence premium-klass yangi uyida quruvchidan muddatli toʻlov: muddat va boshlangʻich toʻlovni byudjetingizga qarab tanlaymiz, toʻlov jadvalini Telegram yoki telefon orqali yuboramiz.',
+      lead: `PARI Residence premium-klass yangi uyida quruvchidan muddatli toʻlov — ${PAY.months} oygacha, boshlangʻich toʻlov ${PAY.minFirst} mln soʻmdan. Toʻlov jadvalini Telegram yoki telefon orqali yuboramiz.`,
       img: { src: 'apt-b1', dir: 'scenes', w: [700, 1200, 1536], alt: 'PARI Residence xonadonidagi mehmonxona, hovliga qaragan panorama deraza. Loyiha vizualizatsiyasi' },
       sections: [
         { h: 'Quruvchidan muddatli toʻlov — bankisiz',
           p: ['Muddatli toʻlovni quruvchi FD Marakandaning oʻzi beradi: toʻlovlar bank kreditisiz, toʻgʻridan-toʻgʻri amalga oshiriladi. Xonadon siz uchun bron qilinadi, qolgan summani jadval boʻyicha toʻlaysiz.',
-            'Muddat va boshlangʻich toʻlov byudjetingizga qarab tanlanadi. Aniq shartlar va toʻlov jadvalini menejer hisoblaydi — ariza qoldiring yoki qoʻngʻiroq qiling.'] },
+            `Muddatli toʻlov — ${PAY.months} oygacha. Boshlangʻich toʻlov: studiya — ${PAY.first.s} mln soʻmdan, yevro ikki xonali — ${PAY.first[2]} mln soʻmdan, bir xonali — ${PAY.first[1]} mln soʻmdan, uch xonali — ${PAY.first[3]} mln soʻmdan. Aniq toʻlov jadvalini menejer hisoblaydi.`] },
+        { h: 'Toʻlov misollari',
+          list: PAY.ex.map((e) => `${e.k === 's' ? 'Studiya' : 'Yevro ikki xonali'} ${e.area} m²: boshlangʻich toʻlov ${e.first} mln soʻm, keyin ${e.months} oy davomida oyiga ${e.monthly} mln soʻm, qoldiq ${e.rest} mln soʻm — muddat oxirida toʻlanadi`),
+          p: ['Bu quruvchining amaldagi takliflaridan misollar. Tanlangan xonadon uchun shartlarni menejer aytadi.'] },
         { h: 'Qaysi xonadonlarni muddatli toʻlovga olish mumkin',
           p: [`Barcha turdagi xonadonlar: ${byType.s.n} ta studiya, ${byType[1].n} ta bir xonali, ${byType[2].n} ta ikki xonali, ${byType[3].n} ta uch xonali va ${byType['4'].n} ta toʻrt xonali — ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gacha. Xonadonlar white-box formatida topshiriladi.`] },
         { h: 'Boshqa usul qulayroq boʻlsa',
@@ -242,7 +265,8 @@ const uz = {
       ],
       faq: [
         ['Bu quruvchidan muddatli toʻlovmi yoki kreditmi?', 'Quruvchidan muddatli toʻlov: bank kreditisiz, quruvchiga jadval boʻyicha toʻgʻridan-toʻgʻri toʻlaysiz.'],
-        ['Muddat va boshlangʻich toʻlov qancha?', 'Muddat va boshlangʻich toʻlov byudjetingizga qarab tanlanadi. Aniq shartlarni menejer hisoblab, toʻlov jadvalini yuboradi.'],
+        ['Muddat va boshlangʻich toʻlov qancha?', `Muddatli toʻlov — ${PAY.months} oygacha. Boshlangʻich toʻlov: studiya — ${PAY.first.s} mln soʻmdan, yevro ikki xonali — ${PAY.first[2]} mln, bir xonali — ${PAY.first[1]} mln, uch xonali — ${PAY.first[3]} mln soʻmdan.`],
+        ['Oyiga qancha toʻlanadi?', `Masalan, studiya ${PAY.ex[0].area} m²: boshlangʻich ${PAY.ex[0].first} mln soʻm, ${PAY.ex[0].months} oy davomida oyiga ${PAY.ex[0].monthly} mln va oxirida ${PAY.ex[0].rest} mln. Yevro ikki xonali ${PAY.ex[1].area} m²: boshlangʻich ${PAY.ex[1].first} mln, ${PAY.ex[1].months} oy davomida oyiga ${PAY.ex[1].monthly} mln va oxirida ${PAY.ex[1].rest} mln soʻm.`],
         ['Istalgan xonadonni tanlash mumkinmi?', 'Ha, muddatli toʻlov studiyadan toʻrt xonaligacha barcha xonadonlarga amal qiladi.'],
         ['Toʻliq toʻlovda chegirma bormi?', 'Ha, 100 % toʻlovda quruvchi chegirma beradi. Miqdorini menejer aytadi.'],
         ['Qanday boshlash mumkin?', 'Ariza qoldiring yoki +998 55 705 05 05 raqamiga qoʻngʻiroq qiling — xonadon tanlab, toʻlovlarni hisoblaymiz.'],
@@ -261,7 +285,7 @@ const uz = {
         { h: 'Qaysi xonadonni tanlash kerak',
           p: [`Studiyalar — ${area('s')} m², bir xonali — ${area('1')} m², ikki xonali — ${area('2')} m², uch xonali — ${area('3')} m², toʻrt xonali — ${area('4')} m². Barcha xonadonlar white-box formatida topshiriladi.`] },
         { h: 'Ipotekasiz',
-          p: ['Kredit olishni xohlamasangiz, quruvchi muddatli toʻlov taklif qiladi: muddat va boshlangʻich toʻlov byudjetingizga qarab tanlanadi. 100 % toʻlovda — chegirma.'] },
+          p: [`Kredit olishni xohlamasangiz, quruvchi ${PAY.months} oygacha muddatli toʻlov taklif qiladi, boshlangʻich toʻlov — ${PAY.minFirst} mln soʻmdan. 100 % toʻlovda — chegirma.`] },
       ],
       faq: [
         ['PARI Residence xonadonlariga qaysi bank ipoteka beradi?', 'Loyihaning hamkor banki — Agrobank.'],
@@ -297,4 +321,5 @@ const uz = {
 };
 
 export const TOPIC_DICT = { ru, uz };
-export const topicTypes = (lang) => ['s', '1', '2', '3', '4'].map((k) => ({ k, name: TOPIC_DICT[lang].typeNames[k], n: byType[k].n, area: area(k) }));
+export const topicTypes = (lang) => ['s', '1', '2', '3', '4'].map((k) => ({ k, name: TOPIC_DICT[lang].typeNames[k], n: byType[k].n, area: area(k), first: PAY.first[k] ? TOPIC_DICT[lang].ui.firstFrom(PAY.first[k]) : null }));
+export { PAY };

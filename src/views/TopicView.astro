@@ -75,6 +75,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
               <span class="h6">{ty.name}</span>
               <span class="p1">{ty.area} {U.m2}</span>
               <span class="l2 reg">{U.flatsN(ty.n)}</span>
+              {ty.first && <span class="p1 tp-first">{ty.first}</span>}
               <span class="l1 tp-link">{U.typeCta} →</span>
             </a>
           </li>
@@ -171,6 +172,7 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
   .tp-types{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(16rem/var(--s))}
   .tp-type{height:100%;display:flex;flex-direction:column;gap:calc(12rem/var(--s));padding:calc(28rem/var(--s));border:1px solid var(--base-1000-line);border-radius:calc(20rem/var(--s));transition:border-color var(--dur-s),background-color var(--dur-s)}
   .tp-type:hover{border-color:var(--base-1000);background:var(--brand)}
+  .tp-first{color:var(--gold);font-weight:600}
   .tp-type .tp-link{margin-top:auto;padding-top:calc(12rem/var(--s))}
 
   .tp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(32rem/var(--s))}
