@@ -51,14 +51,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "pari-residence.vercel.app"
         }
       ],
-      "destination": "https://pari-residence.uz/:path*",
+      "destination": "https://pari-residence.uz/$1",
       "permanent": true
     },
     {
