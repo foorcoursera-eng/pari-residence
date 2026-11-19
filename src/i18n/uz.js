@@ -164,8 +164,8 @@ export const form = {
 };
 
 export const meta = {
-  home: { title: 'PARI Residence — Samarqanddagi premium-klass turar-joy kvartali',
-    description: 'Parij nafosati. Samarqand ruhi. Samarqanddagi premium-klass turar-joy majmuasi: yorugʻ arxitektura, arkalar va yashil hovli.' },
+  home: { title: 'PARI Residence — Samarqanddagi premium-klass yangi uy, quruvchidan xonadonlar',
+    description: 'Samarqanddagi PARI Residence turar-joy majmuasi: 1186 ta xonadon, 27–95 m², studiya va 1–4 xonali, Goʻroʻgʻli koʻchasi, Zaliniya. Muddatli toʻlov, Agrobank ipotekasi, 2029-yil III chorak.' },
   apartments: { title: 'Samarqanddagi xonadonlar, 27–95 m² — PARI Residence',
     description: '1186 ta xonadon, 62 ta tarh: studiyalar, bir, ikki, uch va toʻrt xonali xonadonlar, maydoni 27 dan 95 m² gacha. Xonalar soni va maydon boʻyicha tarh tanlang.' },
   typesFull: { s: 'Studiya xonadon', 1: 'Bir xonali xonadon', 2: 'Ikki xonali xonadon', 3: 'Uch xonali xonadon', 4: 'Toʻrt xonali xonadon' },

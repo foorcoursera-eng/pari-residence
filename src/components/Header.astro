@@ -13,13 +13,15 @@
    scripts/ui.js): заголовки уходят под знак плавно, а не пересекаются с ним. */
 import brand from '../data/logo-brand.json';
 import { t, href, LANGS } from '../i18n/index.js';
-interface Props { lang?: string; path?: string }
-const { lang = 'ru', path = '/' } = Astro.props;
+interface Props { lang?: string; path?: string; langs?: string[] }
+const { lang = 'ru', path = '/', langs = LANGS } = Astro.props;
 const u = t(lang).ui;
 const { contacts } = t(lang);
 const closeLabel = t(lang).form.close;
 /* переключатель языка ведёт на ту же страницу на другом языке; у 404 языковых версий нет — на главную */
 const langPath = path === '/404/' ? '/' : path;
+/* страница есть не на всех языках (тематические страницы — RU и UZ): на другом языке — его главная */
+const langHref = (l: string) => href(l, langs.includes(l) ? langPath : '/');
 /* «Контакты» — футер этой же страницы (отдельной страницы контактов пока нет) */
 ---
 <div class="header-fade" aria-hidden="true"></div>
@@ -51,7 +53,7 @@ const langPath = path === '/404/' ? '/' : path;
   </a>
   <nav class="header-nav_lang l2" aria-label={u.langLabel}>
     {LANGS.map((l) => (
-      <a href={href(l, langPath)} hreflang={t(l).ui.htmlLang} lang={t(l).ui.htmlLang} aria-current={l === lang ? 'true' : undefined} aria-label={t(l).ui.name} data-lang-link={l}>{l.toUpperCase()}</a>
+      <a href={langHref(l)} hreflang={t(l).ui.htmlLang} lang={t(l).ui.htmlLang} aria-current={l === lang ? 'true' : undefined} aria-label={t(l).ui.name} data-lang-link={l}>{l.toUpperCase()}</a>
     ))}
   </nav>
   <button class="nav-item header-nav_menu" type="button" aria-expanded="false" aria-controls="mnav" aria-label={u.openMenu} data-menu-btn data-label-open={u.menu} data-label-close={closeLabel}>
@@ -78,7 +80,7 @@ const langPath = path === '/404/' ? '/' : path;
     </div>
     <nav class="mnav_lang l2" aria-label={u.langLabel}>
       {LANGS.map((l) => (
-        <a href={href(l, langPath)} hreflang={t(l).ui.htmlLang} lang={t(l).ui.htmlLang} aria-current={l === lang ? 'true' : undefined} aria-label={t(l).ui.name} data-lang-link={l}>{l.toUpperCase()}</a>
+        <a href={langHref(l)} hreflang={t(l).ui.htmlLang} lang={t(l).ui.htmlLang} aria-current={l === lang ? 'true' : undefined} aria-label={t(l).ui.name} data-lang-link={l}>{l.toUpperCase()}</a>
       ))}
     </nav>
   </div>

@@ -1,0 +1,211 @@
+---
+/* Тематическая страница для поиска (20.11.2026): «Новостройки Самарканда», «Квартиры в рассрочку», «Ипотека»,
+   «Квартиры в Залинии» — на русском и узбекском. Тексты и цифры — data/topics.js (только подтверждённое).
+   Вёрстка — в дизайн-системе сайта: шрифты, палитра, пилюли, появление блоков как на главной; первый экран
+   с фото в арке (мотив аркад PARI, как у лендинга, принятого владельцем 09.11). Внизу — финальный кадр
+   и подвал, как на «Контактах». */
+import Base from '../layouts/Base.astro';
+import FinalCta from '../components/FinalCta.astro';
+import Footer from '../components/Footer.astro';
+import { t, href } from '../i18n/index.js';
+import { TOPIC_DICT, TOPICS, LANGS_TOPIC, topicTypes } from '../data/topics.js';
+import { topicLd } from '../data/seo.js';
+interface Props { lang: string; slug: string }
+const { lang, slug } = Astro.props;
+const d = t(lang);
+const c = d.contacts;
+const T = TOPIC_DICT[lang];
+const P = T.pages[slug];
+const U = T.ui;
+const path = `/${slug}/`;
+const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: P.crumb }];
+const img = P.img;
+const src = (w: number) => `/img/${img.dir ? img.dir + '/' : ''}${img.src}-${w}.webp`;
+const types = topicTypes(lang);
+const related = [
+  ...TOPICS.filter((s) => s !== slug).map((s) => ({ t: T.pages[s].crumb, href: href(lang, `/${s}/`) })),
+  { t: d.ui.pick, href: href(lang, '/apartments/') },
+  { t: d.ui.contacts, href: href(lang, '/contacts/') },
+];
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base lang={lang} path={path} title={P.title} description={P.description} crumbs={crumbs} jsonld={topicLd(lang, crumbs, path, P.faq)} scrollbar={false} langs={LANGS_TOPIC}>
+
+  <section class="section theme_on-light tp-hero" data-ui="light">
+    <div class="container grid tp-hero_grid">
+      <div class="tp-hero_text" data-reveal-w>
+        <p class="l2 tp-label">PARI Residence — {d.reasons.left}</p>
+        <h1 class="h3 tp-hero_title">{P.h1}</h1>
+        <p class="p1 tp-hero_lead">{P.lead}</p>
+        <div class="tp-btns">
+          <button class="pill l1 tp-btn" type="button" data-open-dialog>{U.meeting}</button>
+          <a class="pill l1" href={`tel:${c.tel}`}>{c.phone}</a>
+        </div>
+      </div>
+      <div class="tp-hero_media" data-no-reveal>
+        <img class="img" src={src(img.w[1] ?? img.w[0])} srcset={img.w.map((w: number) => `${src(w)} ${w}w`).join(', ')} sizes="(max-width: 991px) 100vw, 50vw" alt={img.alt} fetchpriority="high" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme_on-brand tp-sec" data-ui="light" aria-label={U.facts}>
+    <div class="container">
+      <ul class="tp-facts" data-reveal-w>
+        {T.facts.map(([n, s]: string[]) => <li><span class="tp-num">{n}</span><span class="l2 reg">{s}</span></li>)}
+      </ul>
+      <div class="tp-text">
+        {P.sections.map((s: { h: string; p?: string[]; list?: string[] }) => (
+          <div class="tp-block" data-reveal-w>
+            <h2 class="h5">{s.h}</h2>
+            {s.list && <ul class="tp-list">{s.list.map((li) => <li class="p1">{li}</li>)}</ul>}
+            {s.p?.map((p) => <p class="p1">{p}</p>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme_on-light tp-sec" data-ui="light">
+    <div class="container">
+      <h2 class="h4 tp-h" data-reveal-w>{U.types}</h2>
+      <ul class="tp-types" data-reveal-w>
+        {types.map((ty) => (
+          <li>
+            <a class="tp-type" href={`${href(lang, '/apartments/')}?type=${ty.k}`}>
+              <span class="h6">{ty.name}</span>
+              <span class="p1">{ty.area} {U.m2}</span>
+              <span class="l2 reg">{U.flatsN(ty.n)}</span>
+              <span class="l1 tp-link">{U.typeCta} →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section theme_on-brand tp-sec" data-ui="light">
+    <div class="container">
+      <h2 class="h4 tp-h" data-reveal-w>{U.steps}</h2>
+      <ol class="tp-steps">
+        {T.steps.map(([h, p]: string[], i: number) => (
+          <li class="tp-step" data-reveal-w>
+            <span class="tp-num" aria-hidden="true">{pad(i)}</span>
+            <h3 class="h6">{h}</h3>
+            <p class="p1">{p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section theme_on-light tp-sec" data-ui="light">
+    <div class="container tp-faq_grid">
+      <h2 class="h4 tp-h" data-reveal-w>{U.faq}</h2>
+      <div class="tp-faq" data-reveal-w>
+        {P.faq.map(([q, a]: string[], i: number) => (
+          <details class="tp-q" open={i === 0}>
+            <summary class="p1">{q}</summary>
+            <p class="p1">{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme_on-dark tp-sec tp-cta">
+    <div class="container tp-cta_grid">
+      <div data-reveal-w>
+        <h2 class="h4">{U.ctaTitle}</h2>
+        <p class="p1 tp-cta_text">{U.ctaText}</p>
+        <div class="tp-btns">
+          <button class="pill l1 tp-btn" type="button" data-open-dialog>{U.meeting}</button>
+          <a class="pill l1" href={`tel:${c.tel}`}>{c.phone}</a>
+          <a class="pill l1" href={c.telegram} target="_blank" rel="noopener">Telegram</a>
+        </div>
+      </div>
+      <nav class="tp-more" aria-label={U.more} data-reveal-w>
+        <p class="l2">{U.more}</p>
+        <ul>{related.map((r) => <li><a class="l1 tp-link" href={r.href}>{r.t} →</a></li>)}</ul>
+      </nav>
+    </div>
+  </section>
+
+  <FinalCta lang={lang} />
+  <Footer lang={lang} scene />
+  <script>
+    /* переход «финальный кадр → подвал», как на главной и «Контактах» */
+    import '../scripts/ending.js';
+  </script>
+</Base>
+
+<style>
+  .tp-sec{padding-block:calc(140rem/var(--s))}
+  .tp-label{color:var(--gold)}
+  .tp-h{margin-bottom:calc(56rem/var(--s));max-width:calc(1000rem/var(--s))}
+  .tp-num{font-family:var(--font-display);font-weight:500;font-variant-numeric:lining-nums;line-height:1;font-size:calc(52rem/var(--s));color:var(--gold)}
+  .tp-link{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
+  .tp-link:hover{color:var(--gold)}
+  .tp-btns{display:flex;flex-wrap:wrap;gap:calc(12rem/var(--s));margin-top:calc(8rem/var(--s))}
+  /* главная кнопка — заливка золотом, как на лендинге (эскиз принят владельцем 09.11) */
+  .pill.tp-btn{background:var(--accent);border-color:var(--accent);color:var(--base-1000)}
+  .pill.tp-btn:hover{background:var(--base-1000);border-color:var(--base-1000);color:var(--base-0)}
+  .theme_on-dark .pill.tp-btn:hover{background:var(--base-0);border-color:var(--base-0);color:var(--base-1000)}
+
+  .tp-hero{min-height:100svh;display:flex;align-items:center}
+  .tp-hero_grid{align-items:center;padding-block:calc(200rem/var(--s)) calc(64rem/var(--s))}
+  .tp-hero_text{grid-column:2 / 6;display:flex;flex-direction:column;gap:calc(24rem/var(--s));padding-right:calc(32rem/var(--s))}
+  .tp-hero_title{font-size:calc(80rem/var(--s))}
+  .tp-hero_lead{opacity:.8;max-width:calc(600rem/var(--s))}
+  .tp-hero_media{grid-column:6 / 11;position:relative;height:min(calc(100svh - 240rem/var(--s)),calc(860rem/var(--s)));min-height:420px;border-radius:999px 999px calc(24rem/var(--s)) calc(24rem/var(--s));overflow:hidden;background:var(--paper)}
+  .tp-hero_media .img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+
+  .tp-facts{list-style:none;margin:0 0 calc(96rem/var(--s));padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(24rem/var(--s))}
+  .tp-facts li{display:flex;flex-direction:column;gap:calc(10rem/var(--s));padding-top:calc(20rem/var(--s));border-top:1px solid var(--base-1000-line)}
+  .tp-text{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(48rem/var(--s))}
+  .tp-block{display:flex;flex-direction:column;gap:calc(16rem/var(--s))}
+  .tp-block .p1{opacity:.85}
+  .tp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(8rem/var(--s))}
+  .tp-list li{position:relative;padding-left:calc(24rem/var(--s))}
+  .tp-list li::before{content:'';position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+
+  .tp-types{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(16rem/var(--s))}
+  .tp-type{height:100%;display:flex;flex-direction:column;gap:calc(12rem/var(--s));padding:calc(28rem/var(--s));border:1px solid var(--base-1000-line);border-radius:calc(20rem/var(--s));transition:border-color var(--dur-s),background-color var(--dur-s)}
+  .tp-type:hover{border-color:var(--base-1000);background:var(--brand)}
+  .tp-type .tp-link{margin-top:auto;padding-top:calc(12rem/var(--s))}
+
+  .tp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(32rem/var(--s))}
+  .tp-step{display:flex;flex-direction:column;gap:calc(12rem/var(--s));padding-top:calc(24rem/var(--s));border-top:1px solid var(--base-1000-line)}
+  .tp-step .p1{opacity:.85}
+
+  .tp-faq_grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:calc(64rem/var(--s));align-items:start}
+  .tp-faq{border-top:1px solid var(--base-1000-line)}
+  .tp-q{border-bottom:1px solid var(--base-1000-line)}
+  .tp-q summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:calc(22rem/var(--s)) 0;font-weight:600;min-height:44px;align-items:center}
+  .tp-q summary::-webkit-details-marker{display:none}
+  .tp-q summary::after{content:'+';font-family:var(--font-display);font-size:28px;line-height:1;color:var(--gold);transition:transform var(--dur-s)}
+  .tp-q[open] summary::after{transform:rotate(45deg)}
+  .tp-q p{padding-bottom:calc(22rem/var(--s));opacity:.85;max-width:calc(760rem/var(--s))}
+
+  .tp-cta_grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:calc(96rem/var(--s));align-items:start}
+  .tp-cta_text{opacity:.8;margin-top:calc(24rem/var(--s));margin-bottom:calc(24rem/var(--s));max-width:calc(620rem/var(--s))}
+  .tp-more{display:flex;flex-direction:column;gap:calc(16rem/var(--s))}
+  .tp-more p{color:var(--accent)}
+  .tp-more ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(12rem/var(--s))}
+  .tp-more a:hover{color:var(--accent)}
+
+  @media (max-width:991px){
+    .tp-sec{padding-block:calc(80rem/var(--s))}
+    .tp-h{margin-bottom:calc(32rem/var(--s))}
+    .tp-num{font-size:calc(34rem/var(--s))}
+    .tp-hero{min-height:0;display:block}
+    .tp-hero_grid{padding-block:calc(150rem/var(--s)) calc(24rem/var(--s));row-gap:calc(32rem/var(--s))}
+    .tp-hero_text{grid-column:1 / -1;padding-right:0}
+    .tp-hero_title{font-size:calc(40rem/var(--s))}
+    .tp-hero_media{grid-column:1 / -1;height:auto;min-height:0;aspect-ratio:4 / 5}
+    .tp-btns .pill{flex:1 1 100%}
+    .tp-facts{grid-template-columns:1fr 1fr;margin-bottom:calc(56rem/var(--s))}
+    .tp-text,.tp-steps,.tp-faq_grid,.tp-cta_grid{grid-template-columns:1fr;gap:calc(32rem/var(--s))}
+    .tp-types{grid-template-columns:1fr 1fr}
+    .tp-type{padding:18px;border-radius:16px}
+  }
+</style>

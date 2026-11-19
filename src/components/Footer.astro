@@ -9,6 +9,7 @@
 import parts from '../data/logo-parts.json';
 import { t as tr, href } from '../i18n/index.js';
 import { pageExists } from '../data/pages.js';
+import { TOPIC_DICT, TOPICS } from '../data/topics.js';
 /* scene — подвал после финального кадра главной (как у ERA): заходит на кадр сверху на 200 единиц, его
    содержимое проявляется из масштаба 0,75, тексты появляются и уходят по прокрутке (scripts/ending.js) */
 const { lang = 'ru', scene = false } = Astro.props;
@@ -17,6 +18,9 @@ const u = tr(lang).ui;
 const year = new Date().getFullYear();
 /* политика конфиденциальности — ссылкой, когда страница появится (src/pages/privacy): адрес без страницы вёл на 404 */
 const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : null;
+/* тематические страницы для поиска (20.11.2026) — строкой ссылок внизу подвала: по ним поисковики находят эти страницы
+   с любой страницы сайта. Есть только на русском и узбекском */
+const topics = TOPIC_DICT[lang] ? TOPICS.map((s) => ({ t: TOPIC_DICT[lang].pages[s].crumb, href: href(lang, `/${s}/`) })) : [];
 ---
 <footer class:list={['section theme_on-light footer', { 'is-scene': scene }]} data-ui="light" id="contacts" data-footer-scene={scene ? '' : undefined}>
   <div class="footer_pattern" aria-hidden="true"></div>
@@ -41,6 +45,11 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
         <a class="l1 footer_link" href={contacts.route} target="_blank" rel="noopener">{u.route}</a>
       </div>
     </div>
+    {topics.length > 0 && (
+      <nav class="footer_topics" aria-label="PARI Residence">
+        {topics.map((tp) => <a class="l2 footer_link" href={tp.href}>{tp.t}</a>)}
+      </nav>
+    )}
     <a class="l2 footer_top" href="#main">{u.toTop}</a>
   </div>
 </footer>
@@ -90,6 +99,8 @@ const privacyHref = pageExists(lang, '/privacy/') ? href(lang, '/privacy/') : nu
   .footer_link{opacity:.7;transition:opacity var(--dur-m) var(--ease-out)}
   @media (max-width:991px){.footer_link{display:inline-flex;align-items:center;min-height:44px}.footer_social{gap:0}}
   .footer_link:hover{opacity:1}
+  .footer_topics{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(8rem/var(--s)) calc(32rem/var(--s));margin-top:calc(40rem/var(--s))}
+  @media (max-width:991px){.footer_topics{justify-content:flex-start;gap:0 calc(20rem/var(--s));margin-top:calc(16rem/var(--s))}}
   .footer_top{position:absolute;left:calc(56rem/var(--s));bottom:calc(64rem/var(--s));writing-mode:vertical-rl;transform:rotate(180deg)}
   @media (max-width:991px){
     .footer_phone{font-size:calc(40rem/var(--s))}

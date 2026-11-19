@@ -15,9 +15,11 @@ import MeetingDialog from '../components/MeetingDialog.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { t, href, LANGS } from '../i18n/index.js';
-interface Props { title: string; description: string; lang?: string; path?: string; crumbs?: { t: string; href?: string }[]; scrollbar?: boolean; noindex?: boolean; jsonld?: object[] }
+interface Props { title: string; description: string; lang?: string; path?: string; crumbs?: { t: string; href?: string }[]; scrollbar?: boolean; noindex?: boolean; jsonld?: object[]; langs?: string[] }
+/* langs — на каких языках есть эта страница (тематические страницы для поиска — только RU и UZ):
+   языковые альтернативы в <head> и переключатель языка в шапке — только на них, иначе ссылка вела бы на 404 */
 /* jsonld — структурированные данные страницы (data/seo.js): только видимое и подтверждённое */
-const { title, description, lang = 'ru', path = '/', crumbs, scrollbar = true, noindex = false, jsonld = [] } = Astro.props;
+const { title, description, lang = 'ru', path = '/', crumbs, scrollbar = true, noindex = false, jsonld = [], langs = LANGS } = Astro.props;
 const d = t(lang);
 const origin = 'https://pari-residence.uz';
 const canonical = new URL(href(lang, path), origin).href;
@@ -40,7 +42,7 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <>
       <link rel="canonical" href={canonical} />
-      {LANGS.map((l) => <link rel="alternate" hreflang={t(l).ui.htmlLang} href={new URL(href(l, path), origin).href} />)}
+      {langs.map((l) => <link rel="alternate" hreflang={t(l).ui.htmlLang} href={new URL(href(l, path), origin).href} />)}
       <link rel="alternate" hreflang="x-default" href={new URL(path, origin).href} />
       <meta property="og:url" content={canonical} />
     </>}
@@ -117,7 +119,7 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
     <noscript><div><img src="https://mc.yandex.ru/watch/112092528" style="position:absolute;left:-9999px" alt="" /></div></noscript>
     <a class="visually-hidden skip-link" href="#main">{d.ui.skip}</a>
     <Preloader lang={lang} />
-    <Header lang={lang} path={path} />
+    <Header lang={lang} path={path} langs={langs} />
     {scrollbar && <Scrollbar lang={lang} />}
     {crumbs && <Crumbs items={crumbs} label={d.ui.crumbs} />}
     <main id="main" class="main">

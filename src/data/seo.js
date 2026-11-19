@@ -2,7 +2,8 @@
    Структурированные данные (schema.org, JSON-LD) — только то, что видно на странице и подтверждено:
      WebSite       — название сайта для выдачи (главные страницы);
      Organization  — название, логотип, телефон, офис продаж и ссылки из подвала (главные страницы);
-     BreadcrumbList — «хлебные крошки», которые показаны слева на каталоге, планировках и «Контактах».
+     BreadcrumbList — «хлебные крошки», которые показаны слева на каталоге, планировках и «Контактах»;
+     FAQPage       — вопросы и ответы, показанные на тематических страницах (data/topics.js).
    Цен, наличия, рейтингов, отзывов и сроков здесь нет и быть не должно: этих данных на сайте нет.
    Разметка не обещает расширенный сниппет — решение за поисковой системой.
    ========================================================================== */
@@ -75,6 +76,18 @@ export function contactLd(lang, crumbs) {
       address: { '@type': 'PostalAddress', streetAddress: street.join(', '), addressLocality: city, addressCountry: 'UZ' },
       contactPoint: { '@type': 'ContactPoint', telephone: c.tel, email: c.email, contactType: 'sales', areaServed: 'UZ' },
       sameAs: [c.telegram, c.instagram, c.facebook],
+    },
+  ];
+}
+
+/* тематические страницы для поиска (data/topics.js): «хлебные крошки» + вопросы и ответы, которые видны на странице */
+export function topicLd(lang, crumbs, path, faq) {
+  return [
+    breadcrumbLd(crumbs, path, lang),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     },
   ];
 }
