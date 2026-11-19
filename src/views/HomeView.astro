@@ -29,7 +29,7 @@ const d = t(lang);
 const has = (b: string) => existsSync(join(process.cwd(), 'public', 'img', `${b}-1920.webp`));
 /* 09.10.2026 кадр пересобран (чистая крона над логотипом) — новое имя hero-day2: картинки кэшируются на 7 дней,
    со старым именем у заходивших раньше осталась бы прежняя */
-const dayBase = has('hero-day2') ? '/img/hero-day2' : '/img/hero-facade';
+const dayBase = has('hero-day3') ? '/img/hero-day3' : has('hero-day2') ? '/img/hero-day2' : '/img/hero-facade';   // 20.11: панорама квартала 4K (серия 17.11)
 const nightBase = has('hero-night') ? '/img/hero-night' : undefined;
 ---
 <Base lang={lang} path="/" title={d.meta.home.title} description={d.meta.home.description} jsonld={homeLd(lang)}>

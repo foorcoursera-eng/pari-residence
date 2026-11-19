@@ -24,7 +24,7 @@ export function cardImg(r, i, S) {
   const first = i === 0;
   const load = first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   if (r.p) {
-    const b = `/img/plans/${r.p}`;
+    const b = `/img/plans2/${r.p}`;
     const [w, h] = (S.pd && S.pd[r.p]) || [900, 900];
     return `<img src="${b}-640.webp" srcset="${b}-480.webp 480w, ${b}-640.webp 640w, ${b}-800.webp ${w}w" sizes="${SIZES}" width="${w}" height="${h}" alt="${esc(fill(S.alt, { type: S.types[r.t], area: area(S.lang, r.a) }))}" ${load} decoding="async" />`;
   }

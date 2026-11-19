@@ -44,7 +44,7 @@ const similar = next && !near.slice(0, 3).includes(next) ? [...near.slice(0, 2),
 const cardS = {
   types: A.types, roomsShort: A.roomsShort, finish: A.finish, floorFmt: A.floorFmt, floorsFmt: A.floorsFmt,
   m2: d.ui.m2, base: href(lang, '/apartments/'), lang, alt: d.ui.alt.plan, altFloor: d.ui.alt.floorFlat,
-  pd: Object.fromEntries(similar.filter((s) => s.plan).map((s) => { const z = webpSize(`/img/plans/${s.plan}-800.webp`); return [s.plan, z ? [z.w, z.h] : [900, 900]]; })),
+  pd: Object.fromEntries(similar.filter((s) => s.plan).map((s) => { const z = webpSize(`/img/plans2/${s.plan}-800.webp`); return [s.plan, z ? [z.w, z.h] : [900, 900]]; })),
 };
 const simHTML = similar.map((s) => {
   /* без чертежа планировки (угловые башни) — как в каталоге: план этажа с подсвеченной квартирой */
@@ -58,7 +58,7 @@ const simHTML = similar.map((s) => {
    в 900 px (-s900). Вариант -800 — другой кадр (плотная обрезка для карточек каталога), в srcset
    его ставить нельзя: на экранах с плотностью 1 страница показывала обрезку без экспликации.
    Размер листа — в width/height: место под чертёж занято заранее, страница не прыгает. */
-const sheet = L.plan ? webpSize(`/img/plans/${L.plan}-1400.webp`) : null;
+const sheet = L.plan ? webpSize(`/img/plans2/${L.plan}-1400.webp`) : null;
 /* без чертежа — один план этажа с подсвеченной квартирой этой планировки (при сборке, без скрипта) */
 const fl = L.plan ? null : floorFlat(L, flatPoly);
 const flSize = fl && fl.poly ? webpSize(`/img/floors/p${fl.f.ent}-f${fl.f.floor}.webp`) : null;
@@ -86,9 +86,9 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
           {L.plan ? (
             <figure class="apt_plan" data-reveal-w>
               <figcaption class="l2 reg">{F.plan}</figcaption>
-              <img src={`/img/plans/${L.plan}-1400.webp`} srcset={`/img/plans/${L.plan}-s900.webp 900w, /img/plans/${L.plan}-1400.webp ${sheet ? sheet.w : 1600}w`} sizes="(max-width: 991px) 92vw, 52vw"
+              <img src={`/img/plans2/${L.plan}-1400.webp`} srcset={`/img/plans2/${L.plan}-s900.webp 900w, /img/plans2/${L.plan}-1400.webp ${sheet ? sheet.w : 1600}w`} sizes="(max-width: 991px) 92vw, 52vw"
                 width={sheet ? sheet.w : undefined} height={sheet ? sheet.h : undefined}
-                alt={fill(d.ui.alt.plan, { type: typeName, area })} decoding="async" fetchpriority="high" data-lbx-src={`/img/plans/${L.plan}-1400.webp`} />
+                alt={fill(d.ui.alt.plan, { type: typeName, area })} decoding="async" fetchpriority="high" data-lbx-src={`/img/plans2/${L.plan}-1400.webp`} />
             </figure>
           ) : fl && fl.poly ? (
             <figure class="apt_floor">

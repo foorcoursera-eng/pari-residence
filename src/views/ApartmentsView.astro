@@ -42,7 +42,7 @@ const sortOpts = [{ v: 'rel', t: A.sort.rel }, { v: 'asc', t: A.sort.asc }, { v:
 
 const PAGE = 24;
 /* размеры чертежей (для width/height у картинок карточек) */
-const pd = Object.fromEntries([...PLANS].map((p) => { const s = webpSize(`/img/plans/${p}-800.webp`); return [p, s ? [s.w, s.h] : [900, 900]]; }));
+const pd = Object.fromEntries([...PLANS].map((p) => { const s = webpSize(`/img/plans2/${p}-800.webp`); return [p, s ? [s.w, s.h] : [900, 900]]; }));
 const strings = {
   types: A.types, roomsShort: A.roomsShort, finish: A.finish, floorFmt: A.floorFmt, floorsFmt: A.floorsFmt,
   m2: d.ui.m2, base: href(lang, '/apartments/'), lang, benefits: A.benefits, empty: A.empty, found: A.found,
