@@ -211,7 +211,7 @@ test.describe('каталог', () => {
   test('вставки: падел и парковка на первой странице, всего пять', async ({ page }) => {
     await open(page, '/apartments/');
     await expect(page.locator('.abenefit h3')).toHaveText(['Архитектура', 'Падел-корт', 'Парковка']);
-    await expect(page.locator('.abenefit img').first()).toHaveAttribute('srcset', /apt-arch-1100\.webp 1100w/);
+    await expect(page.locator('.abenefit img').first()).toHaveAttribute('srcset', /apt-arch2-1100\.webp 1100w/);
     await page.locator('[data-apts-more]').click();
     await expect(page.locator('.abenefit')).toHaveCount(5);
   });
@@ -607,7 +607,7 @@ test.describe('готовые файлы', () => {
     const state = JSON.parse(readFileSync(new URL('../src/data/lastmod.json', import.meta.url), 'utf8'));
     const urls = [...xml.matchAll(/<url>\s*<loc>https:\/\/pari-residence\.uz([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)];
     expect(urls.length).toBe((xml.match(/<url>/g) || []).length);
-    expect(urls.length).toBe(260);                                 /* 10.10: + «Контакты» на четырёх языках */
+    expect(urls.length).toBe(268);                                 /* 10.10: + «Контакты» на четырёх языках; 20.11: + 4 SEO-страницы на RU и UZ */
     for (const [, path, date] of urls) {
       expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       if (!process.env.DIST) expect(date).toBe(state[path].d);
