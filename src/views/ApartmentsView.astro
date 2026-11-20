@@ -14,6 +14,7 @@ import Base from '../layouts/Base.astro';
 import Select from '../components/apts/Select.astro';
 import Decor from '../components/apts/Decor.astro';
 import FinalCta from '../components/FinalCta.astro';
+import Bloom from '../components/Bloom.astro';
 import Footer from '../components/Footer.astro';
 import { layouts, TYPES, PLANS, floorRange, floorFlat } from '../data/flats.js';
 import { flatPoly } from '../data/floorpoly.js';
@@ -55,6 +56,10 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
 ---
 <Base lang={lang} path="/apartments/" title={d.meta.apartments.title} description={d.meta.apartments.description} crumbs={crumbs} jsonld={[breadcrumbLd(crumbs, '/apartments/', lang)]} scrollbar={false}>
   <section class="section apts" data-ui="light" data-apts>
+    <!-- ERA .flower.apart (каталог): ролик 05 → наш каскад s5, справа сверху у заголовка и счётчика, rotate(30deg);
+         ПК: right −120, top −120, 800; телефон: right −64, top −64, 400. До 10.10 здесь стояла роза (Flower) —
+         при переходе на сакуру место осталось пустым; 21.11.2026 вернули (заметил владелец) -->
+    <Bloom clip="s5" d={{ r: -120, t: -120, w: 800 }} m={{ r: -64, t: -64, w: 400 }} tf="rotate(30deg)" />
     <div class="container">
       <div class="u-48"></div>
       <div class="apts_top"></div>
@@ -96,6 +101,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
   <script type="application/json" id="apts-data" set:html={JSON.stringify({ rows, s: strings, page: PAGE })}></script>
   <script>
     import '../scripts/apartments.js';
+    import '../scripts/flora.js';   /* каскад сакуры над заголовком, как у ERA */
   </script>
 </Base>
 
