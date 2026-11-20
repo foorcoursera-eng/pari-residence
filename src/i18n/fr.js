@@ -263,6 +263,7 @@ export const flat = {
   info: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière. Appartements livrés en white-box — le propriétaire choisit lui-même les finitions.',
   benefits: ['Façades expressives en pierre naturelle', 'Cour-jardin : platanes, marronniers et tilleuls', 'Arcades le long des rez-de-chaussée', 'Rue Gurugli, quartier Zaliniya'],
   request: 'Prendre rendez-vous',
+  pdf: 'Télécharger le PDF',
   plan: 'Plan',
   floorPlan: 'Plan d’étage',
   floorNone: 'Le plan de cet étage n’est pas encore dans les archives — renseignez-vous auprès d’un conseiller.',

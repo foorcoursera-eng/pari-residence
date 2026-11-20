@@ -422,3 +422,9 @@ $$('[data-lang-link]').forEach((a) => {
     if (location.search) a.href = a.getAttribute('href').split('?')[0] + location.search;
   });
 });
+
+/* 21.11.2026: скачивание PDF-листа планировки (кнопка «PDF», как у ERA) — цель plan_pdf */
+document.addEventListener('click', (e) => {
+  const a = e.target instanceof Element && e.target.closest('[data-pdf]');
+  if (a) track('plan_pdf', { layout: location.pathname.split('/').filter(Boolean).pop() });
+});

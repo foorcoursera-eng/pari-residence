@@ -261,6 +261,7 @@ export const flat = {
   info: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light. Apartments are delivered white-box — the owner chooses the finishes.',
   benefits: ['Expressive façades with natural stone', 'Garden courtyard: plane trees, chestnuts and lindens', 'Arcades along the ground floors', 'Gurugli Street, Zaliniya district'],
   request: 'Book a meeting',
+  pdf: 'Download PDF',
   plan: 'Layout',
   floorPlan: 'Floor plan',
   floorNone: 'This floor plan is not in the archive yet — please ask a manager.',

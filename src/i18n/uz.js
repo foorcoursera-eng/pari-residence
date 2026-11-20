@@ -260,6 +260,7 @@ export const flat = {
   info: 'Tarhlar shaxsiy va umumiy hududlarni ajratishga imkon beradi, panoramali derazalar esa xonalarni yorugʻlikka toʻldiradi. Xonadonlar white-box formatida topshiriladi — pardozni egasi oʻzi tanlaydi.',
   benefits: ['Tabiiy toshli ifodali fasadlar', 'Bogʻ-hovli: chinorlar, kashtan va joʻkalar', 'Birinchi qavatlar boʻylab arkadalar', 'Goʻroʻgʻli koʻchasi, «Zaliniya» mahallasi'],
   request: 'Uchrashuvga yozilish',
+  pdf: 'PDF yuklab olish',
   plan: 'Tarh',
   floorPlan: 'Qavat rejasi',
   floorNone: 'Bu qavat rejasi hali arxivda yoʻq — menejerdan soʻrang.',

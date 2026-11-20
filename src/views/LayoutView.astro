@@ -135,7 +135,11 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
             <div class="apt_tab_panel" role="tabpanel" data-flat-panel="1"><ul class="p1 apt_benefits">{F.benefits.map((b) => <li>{b}</li>)}</ul></div>
           </div>
           <div class="u-32"></div>
-          <button class="pill l1" type="button" data-open-dialog>{F.request}</button>
+          <!-- ERA: «Submit a request» и «PDF» рядом; PDF-лист — renders/plans-era/make_pdf.py (только у планировок с чертежом) -->
+          <div class="apt_btns">
+            <button class="pill l1" type="button" data-open-dialog>{F.request}</button>
+            {L.plan && <a class="pill l1" href={`/pdf/${lang}/${L.id}.pdf`} download={`PARI-${L.id}.pdf`} target="_blank" rel="noopener" data-pdf>{F.pdf}</a>}
+          </div>
         </aside>
       </div>
     </div>
@@ -177,7 +181,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
   .apt_info{grid-column:8 / 11;position:sticky;top:calc(215rem/var(--s));padding-left:calc(16rem/var(--s));display:flex;flex-direction:column} /* ниже меню шапки */
   /* закреплённая колонка выше экрана почти на любом мониторе (размеры идут от ширины): кнопка заявки —
      сразу после параметров, вкладки «Инфо / Преимущества» — ниже; параметры — сеткой 2×2 */
-  .apt_info>.pill{order:1;align-self:flex-start}
+  .apt_info>.apt_btns{order:1;display:flex;flex-wrap:wrap;gap:calc(12rem/var(--s));align-items:center}
   .apt_info>.apt_tabs+.u-32{order:2}
   .apt_info>.apt_tabs{order:3}
   .apt_plan,.apt_floor{margin:0;position:relative;background:#fff;padding:calc(48rem/var(--s)) calc(40rem/var(--s)) calc(40rem/var(--s))}
@@ -227,7 +231,7 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: cat
     .apt_top{height:calc(60rem/var(--s))}
     .apt_media,.apt_info{grid-column:1 / 5}
     .apt_info{position:relative;top:auto;padding-left:0;order:-1;margin-bottom:calc(32rem/var(--s))}
-    .apt_info>.pill,.apt_info>.apt_tabs+.u-32,.apt_info>.apt_tabs{order:0}
+    .apt_info>.apt_btns,.apt_info>.apt_tabs+.u-32,.apt_info>.apt_tabs{order:0}
     .apt_plan,.apt_floor{padding:calc(40rem/var(--s)) calc(16rem/var(--s)) calc(16rem/var(--s))}
     .apt-sim_list{grid-template-columns:1fr;width:100%}
   }
