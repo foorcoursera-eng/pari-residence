@@ -58,8 +58,9 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
   <section class="section apts" data-ui="light" data-apts>
     <!-- ERA .flower.apart (каталог): ролик 05 → наш каскад s5, справа сверху у заголовка и счётчика, rotate(30deg);
          ПК: right −120, top −120, 800; телефон: right −64, top −64, 400. До 10.10 здесь стояла роза (Flower) —
-         при переходе на сакуру место осталось пустым; 21.11.2026 вернули (заметил владелец) -->
-    <Bloom clip="s5" d={{ r: -120, t: -120, w: 800 }} m={{ r: -64, t: -64, w: 400 }} tf="rotate(30deg)" />
+         при переходе на сакуру место осталось пустым; 21.11.2026 вернули (заметил владелец);
+         в тот же день s5 → s8: пышная розовая махровая сакура («полный куст, а не наполовину белый») -->
+    <Bloom clip="s8" d={{ r: -120, t: -120, w: 800 }} m={{ r: -64, t: -56, w: 400 }} tf="rotate(30deg)" />
     <div class="container">
       <div class="u-48"></div>
       <div class="apts_top"></div>
@@ -110,9 +111,11 @@ const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb }];
   /* по горизонтали обрезаем куст у края экрана, по вертикали — нет: список фильтра при пустом
      или коротком результате выходит за низ секции и не должен обрезаться */
   .apts{padding-bottom:calc(160rem/var(--s));overflow-x:clip}
+  /* меню шапки лежит на пышном каскаде сакуры: мягкий светлый ореол под буквами, чтобы читалось */
+  body:has([data-apts]) .header-nav{text-shadow:0 0 calc(18rem/var(--s)) #F9F8F6,0 0 calc(8rem/var(--s)) #F9F8F6,0 0 calc(3rem/var(--s)) #F9F8F6,0 0 1px #F9F8F6}
   .apts_top{height:calc(272rem/var(--s))}
   .apts_cms{grid-column:2 / 11;position:relative}
-  .apts_title{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(32rem/var(--s))}
+  .apts_title{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;gap:calc(32rem/var(--s))}
   /* заголовок не шире строки вместе со счётчиком: длина слова зависит от языка */
   .apts_h1,.apts_count{font-size:min(calc(192rem/var(--s)),calc(82vw / (var(--chars) * .62 + 2.8)))}
   .apts_count{font-variant-numeric:lining-nums tabular-nums}
