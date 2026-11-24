@@ -11,11 +11,12 @@
      motion — down (по умолчанию), up, hs-x (уезжает влево с горизонтальной лентой), exit-y (уходит вниз в конце
               главы), none (двигает сцена — «Архитектура», scripts/archi.js);
      fade — края кадра ролика (буквы t / r / b / l, до поворота), которые растушевать: там, где ветки упираются
-            в край кадра, а спрятать этот край за фото или за край экрана нельзя (иначе виден ровный срез). */
+            в край кадра, а спрятать этот край за фото или за край экрана нельзя (иначе виден ровный срез);
+     fadeLen — длина растушёвки, % стороны (24): короткую можно целиком увести под фото — концы не белеют. */
 import clips from '../data/flower-video.json';
 type Box = { l?: number | string; t?: number | string; r?: number | string; b?: number | string; w: number | string };
-interface Props { clip: string; d?: Box; m?: Box; tf?: string; tfm?: string; motion?: 'down' | 'up' | 'hs-x' | 'exit-y' | 'none'; fade?: string }
-const { clip, d, m, tf = 'none', tfm, motion = 'down', fade } = Astro.props;
+interface Props { clip: string; d?: Box; m?: Box; tf?: string; tfm?: string; motion?: 'down' | 'up' | 'hs-x' | 'exit-y' | 'none'; fade?: string; fadeLen?: number }
+const { clip, d, m, tf = 'none', tfm, motion = 'down', fade, fadeLen = 24 } = Astro.props;
 const vdata = clips[clip];
 const u = (v: number | string | undefined) => v === undefined ? 'auto' : typeof v === 'number' ? `calc(${v}rem/var(--s))` : v;
 const vars = (b: Box | undefined, p: string) => b ? `--${p}l:${u(b.l)};--${p}t:${u(b.t)};--${p}r:${u(b.r)};--${p}b:${u(b.b)};--${p}w:${u(b.w)}` : '';
@@ -23,7 +24,7 @@ const style = [vars(d, 'd'), vars(m, 'm'), `--dtf:${tf}`, `--mtf:${tfm ?? tf}`].
 const cls = ['flower', 'bloom', m ? 'has-mob' : '', d ? '' : 'is-mob-only', m ? '' : 'is-desk-only'].filter(Boolean).join(' ');
 /* маска — в координатах ролика (на .flower_in), поворачивается вместе с ним; несколько краёв — пересечение */
 const dir = { t: 'to bottom', r: 'to left', b: 'to top', l: 'to right' };
-const grads = [...(fade ?? '')].filter((e) => e in dir).map((e) => `linear-gradient(${dir[e]},transparent 0,#000 24%)`);
+const grads = [...(fade ?? '')].filter((e) => e in dir).map((e) => `linear-gradient(${dir[e]},transparent 0,#000 ${fadeLen}%)`);
 const mask = grads.length ? `-webkit-mask-image:${grads.join(',')};mask-image:${grads.join(',')};-webkit-mask-composite:source-in;mask-composite:intersect` : undefined;
 ---
 <div class={cls} style={style} aria-hidden="true" data-flower data-clip={clip} data-flip="0" data-depth="0" data-bloom={motion}>

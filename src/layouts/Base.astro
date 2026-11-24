@@ -15,11 +15,14 @@ import MeetingDialog from '../components/MeetingDialog.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { t, href, LANGS } from '../i18n/index.js';
+import { seoText } from '../i18n/uz-yozuv.js';
 interface Props { title: string; description: string; lang?: string; path?: string; crumbs?: { t: string; href?: string }[]; scrollbar?: boolean; noindex?: boolean; jsonld?: object[]; langs?: string[] }
 /* langs — на каких языках есть эта страница (тематические страницы для поиска — только RU и UZ):
    языковые альтернативы в <head> и переключатель языка в шапке — только на них, иначе ссылка вела бы на 404 */
 /* jsonld — структурированные данные страницы (data/seo.js): только видимое и подтверждённое */
-const { title, description, lang = 'ru', path = '/', crumbs, scrollbar = true, noindex = false, jsonld = [], langs = LANGS } = Astro.props;
+const { title: titleIn, description: descIn, lang = 'ru', path = '/', crumbs, scrollbar = true, noindex = false, jsonld = [], langs = LANGS } = Astro.props;
+const title = seoText(lang, titleIn);               /* узбекский: вкладка и поиск — в привычной записи (i18n/uz-yozuv.js) */
+const description = seoText(lang, descIn);
 const d = t(lang);
 const origin = 'https://pari-residence.uz';
 const canonical = new URL(href(lang, path), origin).href;
@@ -31,7 +34,7 @@ const scriptFont = path === '/';
    На внутренних страницах экран ждёт шрифт, и на медленной сети они открываются на ~0,3 с раньше.
    На главной экран ждёт фото, шрифт приходит раньше него и без предзагрузки — там она только задерживала
    бы первый кадр. Inter и каллиграфию браузер запрашивает сам по встроенным правилам */
-const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lang === 'ru' ? ['cormorant-garamond-500-cyrillic'] : [])];
+const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lang === 'ru' ? ['cormorant-garamond-500-cyrillic'] : lang === 'uz' ? ['cormorant-garamond-500-latin-ext'] : [])];
 ---
 <!doctype html>
 <html lang={d.ui.htmlLang} data-script-font={scriptFont ? '' : undefined}>
