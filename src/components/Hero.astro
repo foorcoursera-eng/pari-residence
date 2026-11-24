@@ -44,7 +44,11 @@ const RES_BOX = '234.51 203.9 201.44 25.21';
 
 /* точки — на кадре «панорама квартала» (20.11.2026, renders/make-site-4k-2026-11-20.py): башня справа, средние
    корпуса, аркада под башней. Для прежнего кадра hero-day2 — старые координаты */
-const pins = dayBase.includes('hero-day3') ? [
+const pins = dayBase.includes('hero-day4') ? [   /* 25.11.2026: мокрый камень и аркада (серия «Maison») */
+  { left: '37%', top: '76%', tip: u.pins[0] },
+  { left: '31%', top: '33%', tip: u.pins[1] },
+  { left: '86%', top: '37%', tip: u.pins[2] },
+] : dayBase.includes('hero-day3') ? [
   { left: '84%', top: '45%', tip: u.pins[0] },
   { left: '41%', top: '57%', tip: u.pins[1] },
   { left: '78%', top: '78.5%', tip: u.pins[2] },

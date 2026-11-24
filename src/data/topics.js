@@ -93,7 +93,7 @@ const ru = {
       description: `Новостройка премиум-класса в Самарканде: ${TOTAL} квартир от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², студии и 1–4-комнатные. Ул. Гуругли, район Залиния. Рассрочка до ${PAY.months} месяцев, ипотека Agrobank, сдача 1-й очереди — III кв. 2029.`,
       h1: 'Новостройки Самарканда: PARI Residence',
       lead: `Жилой квартал премиум-класса на улице Гуругли, в районе «Залиния». ${TOTAL} квартир от студий до четырёхкомнатных, площадью от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м². Застройщик — FD Marakanda, архитектура — Safronova Project.`,
-      img: { src: 'hero-facade', dir: '', w: [800, 1280, 1600], alt: 'Новостройка PARI Residence в Самарканде: фасады квартала с аркадами первых этажей. Визуализация проекта' },
+      img: { src: 'hero-day4', dir: '', w: [800, 1280, 1600], alt: 'Новостройка PARI Residence в Самарканде: фасады квартала с аркадами первых этажей. Визуализация проекта' },
       sections: [
         { h: 'Квартиры в новостройке от застройщика',
           p: [`В квартале ${TOTAL} квартир в 13 подъездах: ${byType.s.n} студий, ${byType[1].n} однокомнатных, ${byType[2].n} двухкомнатных, ${byType[3].n} трёхкомнатных и ${byType['4'].n} четырёхкомнатных. Квартиры расположены с ${FLOOR_FROM}-го этажа, на первых этажах — коммерция в аркадах.`,
@@ -118,7 +118,7 @@ const ru = {
       description: `Квартиры в рассрочку в Самарканде от застройщика: до ${PAY.months} месяцев, первый взнос от ${PAY.minFirst} млн сумов. PARI Residence — студии и 1–4-комнатные от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², ул. Гуругли. Рассчитаем график платежей.`,
       h1: 'Квартиры в рассрочку в Самарканде',
       lead: `Рассрочка от застройщика в новостройке премиум-класса PARI Residence — до ${PAY.months} месяцев, первый взнос от ${PAY.minFirst} млн сумов. График платежей пришлём в Telegram или по телефону.`,
-      img: { src: 'apt-b1', dir: 'scenes', w: [700, 1200, 1536], alt: 'Гостиная квартиры в PARI Residence с панорамным окном во двор. Визуализация проекта' },
+      img: { src: 'sp-2', dir: 'scenes', w: [700, 1200, 1536], alt: 'Гостиная квартиры в PARI Residence в отражении круглого зеркала. Визуализация проекта' },
       sections: [
         { h: 'Рассрочка от застройщика — без банка',
           p: ['Рассрочку даёт сам застройщик FD Marakanda: платежи идут напрямую, без кредита в банке. Квартира бронируется за вами, а оставшуюся сумму вы вносите по графику.',
@@ -146,7 +146,7 @@ const ru = {
       description: `Ипотека на квартиру в новостройке Самарканда через банк-партнёр Agrobank. PARI Residence: ${TOTAL} квартир от ${comma(AREA_MIN)} до ${comma(AREA_MAX)} м², ул. Гуругли, район Залиния. Поможем подобрать квартиру и подготовить заявку в банк.`,
       h1: 'Квартира в ипотеку в Самарканде',
       lead: 'Квартиры в новостройке PARI Residence можно купить в ипотеку через банк-партнёр проекта — Agrobank. Подберём квартиру и подскажем, какие документы нужны банку.',
-      img: { src: 'apt-c1', dir: 'scenes', w: [700, 1200, 1536], alt: 'Кухня-гостиная квартиры в PARI Residence. Визуализация проекта' },
+      img: { src: 'sp-3', dir: 'scenes', w: [700, 1200, 1536], alt: 'Утро на кухне квартиры в PARI Residence. Визуализация проекта' },
       sections: [
         { h: 'Ипотека через банк-партнёр Agrobank',
           p: ['Agrobank — банк-партнёр проекта PARI Residence. Решение об ипотеке, ставку и срок кредита определяет банк. Менеджер офиса продаж поможет выбрать квартиру и подготовить документы для заявки.'] },
@@ -225,7 +225,7 @@ const uz = {
       description: `Samarqanddagi premium-klass yangi uy: ${TOTAL} ta xonadon, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gaça, studiya va 1–4 xonali. Göröğli köçasi, Zaliniya. ${PAY.months} oygaça muddatli tölov, Agrobank ipotekasi, 1-navbat — 2029-yil III çorak.`,
       h1: 'Samarqanddagi yangi uylar: PARI Residence',
       lead: `Göröğli köçasida, «Zaliniya» mahallasidagi premium-klass turar-joy kvartali. Studiyadan tört xonaligaça ${TOTAL} ta xonadon, maydoni ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gaça. Quruvçi — FD Marakanda, arxitektura — Safronova Project.`,
-      img: { src: 'hero-facade', dir: '', w: [800, 1280, 1600], alt: 'Samarqanddagi PARI Residence yangi uyi: birinçi qavatlari arkadali fasadlar. Loyiha vizualizatsiyasi' },
+      img: { src: 'hero-day4', dir: '', w: [800, 1280, 1600], alt: 'Samarqanddagi PARI Residence yangi uyi: birinçi qavatlari arkadali fasadlar. Loyiha vizualizatsiyasi' },
       sections: [
         { h: 'Quruvçidan yangi uydagi xonadonlar',
           p: [`Kvartalda 13 ta podyezdda ${TOTAL} ta xonadon bor: ${byType.s.n} ta studiya, ${byType[1].n} ta bir xonali, ${byType[2].n} ta ikki xonali, ${byType[3].n} ta uç xonali va ${byType['4'].n} ta tört xonali. Xonadonlar ${FLOOR_FROM}-qavatdan boşlanadi, birinçi qavatlardagi arkadalarda — tijorat joylari.`,
@@ -250,7 +250,7 @@ const uz = {
       description: `Samarqandda quruvçidan muddatli tölovga xonadonlar: ${PAY.months} oygaça, boşlanğiç tölov ${PAY.minFirst} mln sömdan. PARI Residence — studiya va 1–4 xonali, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gaça, Göröğli köçasi. Tölov jadvalini hisoblaymiz.`,
       h1: 'Samarqandda muddatli tölovga xonadonlar',
       lead: `PARI Residence premium-klass yangi uyida quruvçidan muddatli tölov — ${PAY.months} oygaça, boşlanğiç tölov ${PAY.minFirst} mln sömdan. Tölov jadvalini Telegram yoki telefon orqali yuboramiz.`,
-      img: { src: 'apt-b1', dir: 'scenes', w: [700, 1200, 1536], alt: 'PARI Residence xonadonidagi mehmonxona, hovliga qaragan panorama deraza. Loyiha vizualizatsiyasi' },
+      img: { src: 'sp-2', dir: 'scenes', w: [700, 1200, 1536], alt: 'PARI Residence xonadonidagi mehmonxona dumaloq oyna aksida. Loyiha vizualizatsiyasi' },
       sections: [
         { h: 'Quruvçidan muddatli tölov — bankisiz',
           p: ['Muddatli tölovni quruvçi FD Marakandaning özi beradi: tölovlar bank kreditisiz, töğridan-töğri amalga oşiriladi. Xonadon siz uçun bron qilinadi, qolgan summani jadval böyiça tölaysiz.',
@@ -278,7 +278,7 @@ const uz = {
       description: `Samarqanddagi yangi uyda hamkor bank Agrobank orqali ipotekaga xonadon. PARI Residence: ${TOTAL} ta xonadon, ${comma(AREA_MIN)} dan ${comma(AREA_MAX)} m² gaça, Göröğli köçasi, Zaliniya. Xonadon tanlaş va bankka ariza tayyorlaşda yordam beramiz.`,
       h1: 'Samarqandda ipotekaga xonadon',
       lead: 'PARI Residence yangi uyidagi xonadonlarni loyihaning hamkor banki — Agrobank orqali ipotekaga oliş mumkin. Xonadon tanlaymiz va bank uçun qanday hujjatlar kerakligini aytamiz.',
-      img: { src: 'apt-c1', dir: 'scenes', w: [700, 1200, 1536], alt: 'PARI Residence xonadonidagi oşxona-mehmonxona. Loyiha vizualizatsiyasi' },
+      img: { src: 'sp-3', dir: 'scenes', w: [700, 1200, 1536], alt: 'PARI Residence xonadonining oşxonasida tong. Loyiha vizualizatsiyasi' },
       sections: [
         { h: 'Hamkor bank Agrobank orqali ipoteka',
           p: ['Agrobank — PARI Residence loyihasining hamkor banki. Ipoteka böyiça qaror, kredit stavkasi va muddatini bank belgilaydi. Savdo bölimi menejeri xonadon tanlaş va ariza uçun hujjatlarni tayyorlaşda yordam beradi.'] },

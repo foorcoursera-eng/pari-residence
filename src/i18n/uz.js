@@ -14,11 +14,11 @@ export const reasons = {
   left: 'Samarqand',
   right: 'Zaliniya',
   items: [
-    { title: 'Arxitektura', img: 'reasons-arch4',
+    { title: 'Arxitektura', img: 'reasons-arch5',
       text: 'Tabiiy toş va bezak unsurlari bilan ifodali fasadlar, dizaynerlik kiriş guruhlari, birinçi qavatlar böylab arkadalar.' },
-    { title: 'Öz boğingiz', img: 'reasons-yard4',
+    { title: 'Öz boğingiz', img: 'reasons-yard5',
       text: 'Çinorlar, kaştan va jökalar hovlining yaşil qiyofasini yaratadi. Bu yerda şoşilmasdan sayr qiliş, soyada suhbatlaşiş va işlar orasida qisqa tanaffus uçun joy topiladi.' },
-    { title: 'Samarqand', img: 'reasons-city',
+    { title: 'Samarqand', img: 'reasons-city2',
       text: 'PARI Residence Göröğli köçasida joylaşgan. Atrof, odatiy yönalişlar va kundalik hayotingizning bir qismiga aylanadigan joylar bilan tanişing.' },
   ],
   note: 'Yevropaça vazminlik. Samarqand iliqligi.',
@@ -55,9 +55,9 @@ export const masterplan = {
 };
 
 export const types = [
-  { rooms: '1', title: 'Bir xonali', img: 'type-1k', from: '36,84', to: '45,34' },
-  { rooms: '2', title: 'Ikki xonali', img: 'type-2k', from: '41,46', to: '74,03' },
-  { rooms: '3', title: 'Uç xonali', img: 'type-3k', from: '74,71', to: '95,13' },
+  { rooms: '1', title: 'Bir xonali', img: 'type-1m', from: '36,84', to: '45,34' },
+  { rooms: '2', title: 'Ikki xonali', img: 'type-2m', from: '41,46', to: '74,03' },
+  { rooms: '3', title: 'Uç xonali', img: 'type-3m', from: '74,71', to: '95,13' },
 ];
 export const typesText = 'Siz uçun muhim narsadan boşlang: xonalar soni, maydon va qavat. Tarhlarni soliştiring va kuningizni qulay tasavvur qila oladigan xonadonni toping.';
 export const typesCta = 'Tarhni köriş';
@@ -68,19 +68,19 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Boğ-hovli', img: 'amen-yard5',
+  { name: 'Boğ-hovli', img: 'amen-yard6',
     head: 'Çinorlar, kaştan va jökalar hovlining yaşil qiyofasini yaratadi.',
     text: 'Bu yerda şoşilmasdan sayr qiliş va işlar orasida qisqa tanaffus uçun joy topiladi.' },
-  { name: 'Sayr', img: 'amen-walk5',
+  { name: 'Sayr', img: 'amen-walk6',
     head: 'Uydan şoşilmay çiqiş.',
     text: 'Arkalar ostidan ötiş, yaşil hovli yonida töxtaş va öz yölingizni tanlaş.' },
-  { name: 'Uçraşuvlar', img: 'amen-meet5',
+  { name: 'Uçraşuvlar', img: 'amen-meet6',
     head: 'Suhbat uçun vaqt topiş.',
     text: 'Uy yonida qoliş va kun sizga tegişli ekanini his qiliş.' },
-  { name: 'Qaytiş', img: 'amen-home5',
+  { name: 'Qaytiş', img: 'amen-home6',
     head: 'Taniş kiriş joyi, yumşoq yoruğlik va öz joyingizda ekanligingiz hissi.',
     text: '' },
-  { name: 'Avtoturargoh', img: 'amen-parking3',
+  { name: 'Avtoturargoh', img: 'amen-parking4',
     head: '377 örinli yer osti avtoturargohi.',
     text: 'Majmuaning yer osti qavatida törtta avtoturargoh zonasi.' },
 ];
@@ -92,7 +92,7 @@ export const space = {
   text: 'Tarhlar şaxsiy va umumiy hududlarni ajratişga imkon beradi, panoramali derazalar esa xonalarni yoruğlikka töldiradi.',
   note: 'Pardozni egasi özi tanlaydi.',
   cta: 'Xonadon tanlaş',
-  slides: ['apt-b1', 'apt-a1', 'apt-c1', 'apt-b3', 'apt-c2', 'apt-c3', 'tz-a', 'tz-b', 'tz-c'],   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
+  slides: ['sp-1', 'sp-2', 'sp-3', 'sp-4', 'sp-5', 'sp-6', 'tz-m'],   // 25.11.2026: серия «Maison» (renders/make-site-maison-2026-11-25.py) —   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
@@ -201,18 +201,18 @@ export const ui = {
   consentLink: 'rozilik matni',
   lifeLabel: 'Hovli va turmuş tarzi',
   alt: {
-    hero: 'PARI Residence — birinçi qator fasadi. Loyiha vizualizatsiyasi',
+    hero: 'PARI Residence — yomğirdan keyin arkada va fasad. Loyiha vizualizatsiyasi',
     cutout: 'PARI Residence — kvartalning köça tomondagi fasadi. Loyiha vizualizatsiyasi',
-    relief: 'PARI brend barelyefi: gullagan şox',
+    relief: 'PARI brend barelyefi: gullagan şox va quş, qöl gulbargga tegmoqda',
     zaliniya: '«Zaliniya» mahallasi boş rejasi: Göröğli köçasidagi PARI Residence, yaqinida maktablar, boğça, universitet va savdo markazi. Vizualizatsiya',
     masterplan: 'PARI Residence yuqoridan: hovli atrofidagi binolar. Loyiha vizualizatsiyasi',
     type: '{type} xonadon: interyer. Loyiha vizualizatsiyasi',
     amen: '{name}: PARI Residence loyiha vizualizatsiyasi',
-    garden: 'PARI Residence hovlisidagi boğ burçagi: gullar orasida kreslo. Loyiha vizualizatsiyasi',
-    terrace: 'PARI Residence yuqori qavatidagi terrasa: toş guldonlar va şişa tösiqli poğona. Quruvçi vizualizatsiyasi',
+    garden: 'PARI Residence hovlisi yuqoridan: oç rangli plitkada şiypon soyalari. Loyiha vizualizatsiyasi',
+    terrace: 'PARI Residence yuqori qavatlaridagi yaşil terrasalar va minora toji. Loyiha vizualizatsiyasi',
     interior: 'PARI Residence xonadoni interyeri. Loyiha vizualizatsiyasi',
     terraceSlide: 'PARI Residence yuqori qavatlaridagi terrasalar: 12–14-qavat poğonalari va minora toji, loyihadagidek. Quruvçi vizualizatsiyasi',
-    architecture: 'PARI Residence — burçakdagi bino: toş, latun va derazalar ritmi. Loyiha vizualizatsiyasi',
+    architecture: 'PARI Residence — fasad ritmi: derazalar va balkonlar. Loyiha vizualizatsiyasi',
     cta: 'PARI Residence yuqori qavat terrasasidan Samarqand manzarasi. Loyiha vizualizatsiyasi',
     plan: 'Tarh: {type}, {area} m²',
     floor: '{floor}-qavat rejasi, {ent}-podyezd',
@@ -237,15 +237,15 @@ export const apts = {
   roomsShort: { s: 'studiya', 1: '1 xona', 2: '2 xona', 3: '3 xona', 4: '4 xona' },
   same: '+ yana {n} ta şu tarhda',
   benefits: [
-    { title: 'Arxitektura', img: 'apt-arch2',
+    { title: 'Arxitektura', img: 'apt-arch3',
       text: 'Tabiiy toş va bezak unsurlari bilan ifodali fasadlar, dizaynerlik kiriş guruhlari, birinçi qavatlar böylab arkadalar.' },
-    { title: 'Padel korti', img: 'apt-padel',
+    { title: 'Padel korti', img: 'apt-padel2',
       text: 'Hovlida — öz padel-tennis kortingiz.' },
-    { title: 'Avtoturargoh', img: 'apt-parking',
+    { title: 'Avtoturargoh', img: 'apt-parking2',
       text: 'Köça böylab oçiq avtoturargoh — uyning yonginasida.' },
-    { title: 'Öz boğingiz', img: 'apt-garden2',
+    { title: 'Öz boğingiz', img: 'apt-garden3',
       text: 'Çinorlar, kaştan va jökalar hovlining yaşil qiyofasini yaratadi. Bu yerda şoşilmasdan sayr qiliş va qisqa tanaffus uçun joy topiladi.' },
-    { title: 'White-box', img: 'apt-whitebox',
+    { title: 'White-box', img: 'apt-whitebox2',
       text: 'Xonadonlar white-box formatida topşiriladi. Pardozni egasi özi tanlaydi.' },
   ],
 };

@@ -15,11 +15,11 @@ export const reasons = {
   left: 'Samarcande',
   right: 'Zaliniya',
   items: [
-    { title: 'Architecture', img: 'reasons-arch4',
+    { title: 'Architecture', img: 'reasons-arch5',
       text: 'Des façades expressives en pierre naturelle aux éléments décoratifs, des halls d’entrée signés par des designers, des arcades le long des rez-de-chaussée.' },
-    { title: 'Un jardin à soi', img: 'reasons-yard4',
+    { title: 'Un jardin à soi', img: 'reasons-yard5',
       text: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant. On y trouve la place d’une promenade sans hâte, d’une conversation à l’ombre et d’une courte pause entre deux occupations.' },
-    { title: 'Samarcande', img: 'reasons-city',
+    { title: 'Samarcande', img: 'reasons-city2',
       text: 'PARI Residence se trouve rue Gurugli. Découvrez les environs, les trajets familiers et les lieux qui feront partie de votre quotidien.' },
   ],
   note: 'La discrétion européenne. La chaleur de Samarcande.',
@@ -56,9 +56,9 @@ export const masterplan = {
 };
 
 export const types = [
-  { rooms: '1', title: '1 pièce', img: 'type-1k', from: '36,84', to: '45,34' },
-  { rooms: '2', title: '2 pièces', img: 'type-2k', from: '41,46', to: '74,03' },
-  { rooms: '3', title: '3 pièces', img: 'type-3k', from: '74,71', to: '95,13' },
+  { rooms: '1', title: '1 pièce', img: 'type-1m', from: '36,84', to: '45,34' },
+  { rooms: '2', title: '2 pièces', img: 'type-2m', from: '41,46', to: '74,03' },
+  { rooms: '3', title: '3 pièces', img: 'type-3m', from: '74,71', to: '95,13' },
 ];
 export const typesText = 'Commencez par ce qui compte pour vous : le nombre de pièces, la surface et l’étage. Comparez les plans et trouvez l’appartement où vous imaginez facilement vos journées.';
 export const typesCta = 'Voir les plans';
@@ -69,19 +69,19 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Cour-jardin', img: 'amen-yard5',
+  { name: 'Cour-jardin', img: 'amen-yard6',
     head: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant.',
     text: 'On y trouve la place d’une promenade sans hâte et d’une courte pause entre deux occupations.' },
-  { name: 'Promenade', img: 'amen-walk5',
+  { name: 'Promenade', img: 'amen-walk6',
     head: 'Sortir de chez soi sans se presser.',
     text: 'Passer sous les arches, s’attarder près de la cour verdoyante et choisir son chemin.' },
-  { name: 'Rencontres', img: 'amen-meet5',
+  { name: 'Rencontres', img: 'amen-meet6',
     head: 'Prendre le temps d’une conversation.',
     text: 'Rester près de chez soi et sentir que la journée vous appartient.' },
-  { name: 'Le retour', img: 'amen-home5',
+  { name: 'Le retour', img: 'amen-home6',
     head: 'Une entrée familière, une lumière douce et le sentiment d’être à sa place.',
     text: '' },
-  { name: 'Parking', img: 'amen-parking3',
+  { name: 'Parking', img: 'amen-parking4',
     head: 'Un parking souterrain de 377 places.',
     text: 'Quatre zones de stationnement au niveau souterrain de la résidence.' },
 ];
@@ -93,7 +93,7 @@ export const space = {
   text: 'Les plans permettent de séparer les espaces privés et communs, et les baies panoramiques inondent les pièces de lumière.',
   note: 'Le propriétaire choisit lui-même les finitions.',
   cta: 'Choisir un appartement',
-  slides: ['apt-b1', 'apt-a1', 'apt-c1', 'apt-b3', 'apt-c2', 'apt-c3', 'tz-a', 'tz-b', 'tz-c'],   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
+  slides: ['sp-1', 'sp-2', 'sp-3', 'sp-4', 'sp-5', 'sp-6', 'tz-m'],   // 25.11.2026: серия «Maison» (renders/make-site-maison-2026-11-25.py) —   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
@@ -202,18 +202,18 @@ export const ui = {
   consentLink: 'texte du consentement',
   lifeLabel: 'Cour et art de vivre',
   alt: {
-    hero: 'PARI Residence — la façade sur rue. Visualisation du projet',
+    hero: 'PARI Residence — l’arcade et la façade après la pluie. Visualisation du projet',
     cutout: 'PARI Residence — la façade de la résidence côté rue. Visualisation du projet',
-    relief: 'Bas-relief signature de PARI : une branche en fleurs',
+    relief: 'Bas-relief signature de PARI : une branche en fleurs et un oiseau, une main effleure un pétale',
     zaliniya: 'Plan du quartier Zaliniya : PARI Residence rue Gurugli, avec écoles, crèche, université et centre commercial à proximité. Visualisation',
     masterplan: 'PARI Residence vue du ciel : les bâtiments autour de la cour. Visualisation du projet',
     type: 'Appartement {type} : intérieur. Visualisation du projet',
     amen: '{name} : visualisation du projet PARI Residence',
-    garden: 'Un coin de jardin dans la cour de PARI Residence : un fauteuil parmi les fleurs. Visualisation du projet',
-    terrace: 'Une terrasse en étage élevé de PARI Residence : un gradin avec jardinières en pierre et garde-corps en verre. Visualisation du promoteur',
+    garden: 'La cour de PARI Residence vue d’en haut : les ombres de la pergola sur un dallage clair. Visualisation du projet',
+    terrace: 'Les terrasses végétalisées des derniers étages de PARI Residence et la couronne de la tour. Visualisation du projet',
     interior: 'Intérieur d’un appartement PARI Residence. Visualisation du projet',
     terraceSlide: 'Les terrasses des étages élevés de PARI Residence : gradins des 12e–14e étages et couronne de la tour, conformes au projet. Visualisation du promoteur',
-    architecture: 'PARI Residence — le bâtiment d’angle : pierre, laiton et rythme des fenêtres. Visualisation du projet',
+    architecture: 'PARI Residence — le rythme de la façade : fenêtres et balcons. Visualisation du projet',
     cta: 'Vue sur Samarcande depuis une terrasse en étage élevé de PARI Residence. Visualisation du projet',
     plan: 'Plan : {type}, {area} m²',
     floor: 'Plan du {floor}e étage, entrée {ent}',
@@ -240,15 +240,15 @@ export const apts = {
   same: '+ {n} autres avec cet agencement',
   same1: '+ {n} autre avec cet agencement',
   benefits: [
-    { title: 'Architecture', img: 'apt-arch2',
+    { title: 'Architecture', img: 'apt-arch3',
       text: 'Des façades expressives en pierre naturelle aux éléments décoratifs, des halls d’entrée signés par des designers, des arcades le long des rez-de-chaussée.' },
-    { title: 'Court de padel', img: 'apt-padel',
+    { title: 'Court de padel', img: 'apt-padel2',
       text: 'Un court de padel privé, au cœur de la cour.' },
-    { title: 'Parking', img: 'apt-parking',
+    { title: 'Parking', img: 'apt-parking2',
       text: 'Un parking en plein air le long de la rue, au pied de la résidence.' },
-    { title: 'Un jardin à soi', img: 'apt-garden2',
+    { title: 'Un jardin à soi', img: 'apt-garden3',
       text: 'Platanes, marronniers et tilleuls donnent à la cour son caractère verdoyant. On y trouve la place d’une promenade sans hâte et d’une courte pause.' },
-    { title: 'White-box', img: 'apt-whitebox',
+    { title: 'White-box', img: 'apt-whitebox2',
       text: 'Appartements livrés en white-box. Le propriétaire choisit lui-même les finitions.' },
   ],
 };

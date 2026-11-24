@@ -66,7 +66,7 @@ const floorsLine = floorsText(cardS, fa, fb);
 /* интерьеры 25.09.2026: гостиная, спальня с барельефом, гостиная с текстилем; семейным — ещё детская.
    16.11.2026: у планировок из aptPhotos — свои «фото квартиры» (ремонт по этому чертежу), с подписью «визуализация» */
 const own = aptPhotos[L.id];
-const gallery = own ? own.map(aptImg) : ['live-1k', 'live-3k', 'live-2k', ...(L.rooms >= 3 && !L.studio ? ['live-4k'] : [])];
+const gallery = own ? own.map(aptImg) : ['live-m1', 'live-m2', 'live-m3', ...(L.rooms >= 3 && !L.studio ? ['live-m4'] : [])];
 const galAlt = (g: string) => (own ? aptAltByImg(g, lang) : d.ui.alt.interior);
 const catalog = href(lang, '/apartments/');
 const crumbs = [{ t: d.ui.home, href: href(lang, '/') }, { t: A.crumb, href: catalog }, { t: `${typeName}, ${area} ${d.ui.m2}` }];

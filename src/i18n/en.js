@@ -15,11 +15,11 @@ export const reasons = {
   left: 'Samarkand',
   right: 'Zaliniya',
   items: [
-    { title: 'Architecture', img: 'reasons-arch4',
+    { title: 'Architecture', img: 'reasons-arch5',
       text: 'Expressive façades with natural stone and decorative details, designer entrance halls and arcades along the ground floors.' },
-    { title: 'A garden of your own', img: 'reasons-yard4',
+    { title: 'A garden of your own', img: 'reasons-yard5',
       text: 'Plane trees, chestnuts and lindens give the courtyard its green character. There is room for an unhurried walk, a conversation in the shade and a short pause between errands.' },
-    { title: 'Samarkand', img: 'reasons-city',
+    { title: 'Samarkand', img: 'reasons-city2',
       text: 'PARI Residence stands on Gurugli Street. Explore the neighbourhood, everyday routes and the places that will become part of your daily life.' },
   ],
   note: 'European restraint. Samarkand warmth.',
@@ -56,9 +56,9 @@ export const masterplan = {
 };
 
 export const types = [
-  { rooms: '1', title: '1-room', img: 'type-1k', from: '36.84', to: '45.34' },
-  { rooms: '2', title: '2-room', img: 'type-2k', from: '41.46', to: '74.03' },
-  { rooms: '3', title: '3-room', img: 'type-3k', from: '74.71', to: '95.13' },
+  { rooms: '1', title: '1-room', img: 'type-1m', from: '36.84', to: '45.34' },
+  { rooms: '2', title: '2-room', img: 'type-2m', from: '41.46', to: '74.03' },
+  { rooms: '3', title: '3-room', img: 'type-3m', from: '74.71', to: '95.13' },
 ];
 export const typesText = 'Start with what matters to you: the number of rooms, the area and the floor. Compare the layouts and find the apartment where you can easily picture your day.';
 export const typesCta = 'View layouts';
@@ -69,19 +69,19 @@ export const statement = {
 };
 
 export const amenities = [
-  { name: 'Garden courtyard', img: 'amen-yard5',
+  { name: 'Garden courtyard', img: 'amen-yard6',
     head: 'Plane trees, chestnuts and lindens give the courtyard its green character.',
     text: 'There is room for an unhurried walk and a short pause between errands.' },
-  { name: 'Walks', img: 'amen-walk5',
+  { name: 'Walks', img: 'amen-walk6',
     head: 'Leave home without hurrying.',
     text: 'Walk beneath the arches, linger by the green courtyard and choose your own route.' },
-  { name: 'Meetings', img: 'amen-meet5',
+  { name: 'Meetings', img: 'amen-meet6',
     head: 'Find time for a conversation.',
     text: 'Stay close to home and feel that the day belongs to you.' },
-  { name: 'Coming home', img: 'amen-home5',
+  { name: 'Coming home', img: 'amen-home6',
     head: 'A familiar entrance, soft light and the feeling that you are where you belong.',
     text: '' },
-  { name: 'Parking', img: 'amen-parking3',
+  { name: 'Parking', img: 'amen-parking4',
     head: 'Underground parking for 377 cars.',
     text: 'Four parking zones on the underground level of the residence.' },
 ];
@@ -93,7 +93,7 @@ export const space = {
   text: 'The layouts let you separate private and shared areas, while panoramic windows fill the rooms with light.',
   note: 'The owner chooses the finishes.',
   cta: 'Select an apartment',
-  slides: ['apt-b1', 'apt-a1', 'apt-c1', 'apt-b3', 'apt-c2', 'apt-c3', 'tz-a', 'tz-b', 'tz-c'],   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
+  slides: ['sp-1', 'sp-2', 'sp-3', 'sp-4', 'sp-5', 'sp-6', 'tz-m'],   // 25.11.2026: серия «Maison» (renders/make-site-maison-2026-11-25.py) —   // 16.11: 1–6 — «фото квартир» по чертежам планировок 41,46 / 67,08 / 89,11 м² (data/aptPhotos.js), вид во двор PARI и на Самарканд — просьба владельца; 02.11: 1–5 — интерьеры в разных стилях с видом на город (вид на комплекс владелец убрал: «значит он в другом комплексе живёт»); 13.10: 6–8 — настоящие террасы PARI снаружи, кадры застройщика (альбом 23.07.2026: Вид-9, южный фасад); выбор владельца
 };
 
 export const architecture = {
@@ -202,18 +202,18 @@ export const ui = {
   consentLink: 'consent text',
   lifeLabel: 'Courtyard and lifestyle',
   alt: {
-    hero: 'PARI Residence — the front façade. Project visualisation',
+    hero: 'PARI Residence — the arcade and façade after rain. Project visualisation',
     cutout: 'PARI Residence — the street façade of the quarter. Project visualisation',
-    relief: 'PARI signature bas-relief: a blossoming branch',
+    relief: 'PARI signature bas-relief: a blossoming branch and a bird, a hand touching a petal',
     zaliniya: 'Zaliniya district master plan: PARI Residence on Gurugli Street, with schools, a kindergarten, a university and a shopping centre nearby. Visualisation',
     masterplan: 'PARI Residence from above: buildings around the courtyard. Project visualisation',
     type: '{type} apartment: interior. Project visualisation',
     amen: '{name}: PARI Residence project visualisation',
-    garden: 'A garden corner in the PARI Residence courtyard: a lounge chair among flowers. Project visualisation',
-    terrace: 'An upper-floor terrace at PARI Residence: a building setback with stone planters and a glass balustrade. Developer’s visualisation',
+    garden: 'The PARI Residence courtyard from above: pergola shadows on pale paving. Project visualisation',
+    terrace: 'Green upper-floor terraces of PARI Residence and the tower crown. Project visualisation',
     interior: 'A PARI Residence apartment interior. Project visualisation',
     terraceSlide: 'Upper-floor terraces at PARI Residence: the setbacks of floors 12–14 and the tower crown, as designed. Developer’s visualisation',
-    architecture: 'PARI Residence — the corner building: stone, brass and the rhythm of windows. Project visualisation',
+    architecture: 'PARI Residence — the rhythm of the façade: windows and balconies. Project visualisation',
     cta: 'View of Samarkand from an upper-floor terrace of PARI Residence. Project visualisation',
     plan: 'Layout: {type}, {area} m²',
     floor: 'Floor {floor} plan, entrance {ent}',
@@ -238,15 +238,15 @@ export const apts = {
   roomsShort: { s: 'studio', 1: '1 room', 2: '2 rooms', 3: '3 rooms', 4: '4 rooms' },
   same: '+ {n} more with this layout',
   benefits: [
-    { title: 'Architecture', img: 'apt-arch2',
+    { title: 'Architecture', img: 'apt-arch3',
       text: 'Expressive façades with natural stone and decorative details, designer entrance halls and arcades along the ground floors.' },
-    { title: 'Padel court', img: 'apt-padel',
+    { title: 'Padel court', img: 'apt-padel2',
       text: 'A private padel court right in the courtyard.' },
-    { title: 'Parking', img: 'apt-parking',
+    { title: 'Parking', img: 'apt-parking2',
       text: 'Open-air parking along the street, right by the building.' },
-    { title: 'A garden of your own', img: 'apt-garden2',
+    { title: 'A garden of your own', img: 'apt-garden3',
       text: 'Plane trees, chestnuts and lindens give the courtyard its green character. There is room for an unhurried walk and a short pause between errands.' },
-    { title: 'White-box', img: 'apt-whitebox',
+    { title: 'White-box', img: 'apt-whitebox2',
       text: 'Apartments are delivered white-box. The owner chooses the finishes.' },
   ],
 };

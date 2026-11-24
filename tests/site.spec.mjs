@@ -211,7 +211,7 @@ test.describe('каталог', () => {
   test('вставки: падел и парковка на первой странице, всего пять', async ({ page }) => {
     await open(page, '/apartments/');
     await expect(page.locator('.abenefit h3')).toHaveText(['Архитектура', 'Падел-корт', 'Парковка']);
-    await expect(page.locator('.abenefit img').first()).toHaveAttribute('srcset', /apt-arch2-1100\.webp 1100w/);
+    await expect(page.locator('.abenefit img').first()).toHaveAttribute('srcset', /apt-arch3-1100\.webp 1100w/);
     await page.locator('[data-apts-more]').click();
     await expect(page.locator('.abenefit')).toHaveCount(5);
   });

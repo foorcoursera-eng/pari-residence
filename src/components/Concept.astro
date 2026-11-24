@@ -63,7 +63,7 @@ const dots = [...west, ...east].map((p, i) => ({ ...p, x: xs[i], y: yAt(xs[i]), 
         <!-- кадр заранее обрезан в 3:4 ровно так, как его показывал object-fit (renders/make-perf-variants.py):
              горизонтальный файл 800×477 грузился целиком, а по высоте давал экрану меньше пикселей, чем нужно.
              Ширина показа: телефон — 70 % ленты (≈62vw), ПК — 280 из 1600 (17,5vw) -->
-        <div class="concept-relief_img"><img src="/img/brand/relief-c-480.webp" srcset="/img/brand/relief-c-480.webp 480w, /img/brand/relief-c-640.webp 640w" sizes="(max-width: 991px) 62vw, 18vw" alt={u.alt.relief} loading="lazy" decoding="async" width="480" height="640" /></div>
+        <div class="concept-relief_img"><img src="/img/brand/relief-m-480.webp" srcset="/img/brand/relief-m-480.webp 480w, /img/brand/relief-m-640.webp 640w, /img/brand/relief-m-960.webp 960w" sizes="(max-width: 991px) 62vw, 18vw" alt={u.alt.relief} loading="lazy" decoding="async" width="480" height="640" /></div>
       </figure>
 
       <!-- панель 2: район -->
