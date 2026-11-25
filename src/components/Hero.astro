@@ -197,6 +197,12 @@ const pins = dayBase.includes('hero-day4') ? [   /* 25.11.2026: мокрый к�
 
   .hero-s_title{grid-column:1 / 11;display:flex;justify-content:space-between;align-items:center;position:relative;font-size:calc(28rem/var(--s))} /* русские фразы длиннее «A place / to return to»: строка на всю ширину сетки при том же кегле 2.5vw */
   .hero-s_title .a-left,.hero-s_title .a-right{flex:0 1 auto;white-space:nowrap}
+  /* 25.11.2026: слева за фразой — светлое небо и окна дома; мягкая тень под самой фразой, кадр не меняется */
+  @media (min-width:992px){
+    .hero-s_title .a-left{position:relative;z-index:0;text-shadow:0 0 calc(22rem/var(--s)) rgba(24,18,13,.5),0 1px 2px rgba(24,18,13,.3)}
+    .hero-s_title .a-left::before{content:'';position:absolute;z-index:-1;inset:-5em -4em -5em -6em;pointer-events:none;
+      background:radial-gradient(closest-side,rgba(44,30,22,.44),rgba(44,30,22,.3) 38%,rgba(44,30,22,.13) 68%,rgba(44,30,22,.04) 86%,rgba(44,30,22,0))}
+  }
   .line-mask{display:block;overflow:hidden}
   .line{display:block;will-change:transform}
   /* центр строки слогана занят каллиграфией «Samarqand», поэтому вкладки «Днём / Вечером»
