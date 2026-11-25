@@ -11,13 +11,18 @@ const { lang = 'ru', level = 3 } = Astro.props;
 const H = `h${level}`, H2 = `h${level + 1}`;
 const { amenities } = tr(lang);
 const u = tr(lang).ui;
+/* 25.11.2026: отдельные кадры для телефона — героиня выше заголовка или правее текста (make-site-maison: phone) */
+const MOB = Object.fromEntries(['amen-yard6', 'amen-walk6', 'amen-meet6', 'amen-parking4'].map((n) => [n, [720, 1005]]));
 import BtnCircle from './BtnCircle.astro';
 ---
 <section class="section clip theme_on-color amen" data-ui="dark" data-tabs>
   <div class="amen_media" data-parallax="8">
     {amenities.map((a, i) => (
       <div class={`amen_img ${i === 0 ? 'is-active' : ''}`} data-tab-img>
-        <img src={`/img/scenes/${a.img}-1920.webp`} srcset={`/img/scenes/${a.img}-1280.webp 1280w, /img/scenes/${a.img}-1920.webp 1920w, /img/scenes/${a.img}-2560.webp 2560w`} sizes="(max-width: 991px) 150vw, 100vw" alt={u.alt.amen.replace('{name}', a.name)} loading="lazy" decoding="async" width="1920" height="1680" />
+        <picture>
+          {MOB[a.img] && <source media="(max-width: 479px)" srcset={MOB[a.img].map((w) => `/img/scenes/${a.img}-m-${w}.webp ${w}w`).join(', ')} sizes="110vw" />}
+          <img src={`/img/scenes/${a.img}-1920.webp`} srcset={`/img/scenes/${a.img}-1280.webp 1280w, /img/scenes/${a.img}-1920.webp 1920w, /img/scenes/${a.img}-2560.webp 2560w`} sizes="(max-width: 991px) 150vw, 100vw" alt={u.alt.amen.replace('{name}', a.name)} loading="lazy" decoding="async" width="1920" height="1680" />
+        </picture>
       </div>
     ))}
   </div>
@@ -54,6 +59,7 @@ import BtnCircle from './BtnCircle.astro';
   /* смену вкладки ведёт scripts/switch.js (шторка кадра и тексты по времени ERA), здесь — только покой */
   .amen_img{position:absolute;inset:0;clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}
   .amen_img.is-active{clip-path:none;z-index:1}
+  .amen_img picture{display:contents}
   .amen_img img{width:100%;height:100%;object-fit:cover}
   /* затемнение под текстом (гайдбук §5.3): снизу и отдельное пятно за текстом слева и списком вкладок справа */
   .amen_grad{position:absolute;inset:0;z-index:1;pointer-events:none;
