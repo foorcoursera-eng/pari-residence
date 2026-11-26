@@ -488,7 +488,7 @@ test.describe('страница планировки', () => {
     await page.locator('.apt_plan img').click();
     await expect(dlg).toBeVisible();
     await expect(page.locator('[data-lbx-i]')).toHaveText('01');
-    await expect(page.locator('[data-lbx-n]')).toHaveText('04');
+    await expect(page.locator('[data-lbx-n]')).toHaveText('05');           /* 27.11: чертёж + 4 комнаты (гостиная, кухня, спальня, санузел) */
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
     await page.locator('.lbx_item').click();
     await expect(dlg).toHaveClass(/is-zoom/);

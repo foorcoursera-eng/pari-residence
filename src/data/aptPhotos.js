@@ -1,7 +1,9 @@
 /* «Фото квартир» 15–16.11.2026: ремонт по чертежу планировки, вид из окна — двор PARI или Самарканд
    (renders/_generated/apartments-2026-11-15, нарезка — renders/make-apt-photos-site.py → img/scenes/apt-*).
    Квартиры сдаются в white-box, поэтому в подписи всегда «пример ремонта — визуализация».
-   Ключ — id планировки (как в адресе /apartments/<id>/). */
+   Ключ — id планировки (как в адресе /apartments/<id>/).
+   27.11.2026: у всех 62 планировок — фото каждой комнаты, ремонт в стиле Pinterest по чертежу (data/aptRooms.js). */
+import { ROOMS, ROOM_T } from './aptRooms.js';
 
 const T = {
   a1: { ru: 'Кухня-гостиная в евро-двушке 41,46 м², стиль японди, вид во двор PARI. Визуализация ремонта',
@@ -42,12 +44,9 @@ const T = {
         fr: 'Chambre d’un 4 pièces de 89,11 m², style oriental contemporain, vue sur Samarcande. Visualisation d’aménagement' },
 };
 
-/* фото на странице планировки — по порядку: общая комната, спальня, третья комната / санузел */
-export const aptPhotos = {
-  '2-4146': ['a1', 'a2', 'a3'],
-  '2-6708': ['b1', 'b2', 'b3'],
-  '4-8911': ['c1', 'c2', 'c3'],
-};
+/* фото на странице планировки — по порядку: кухня-гостиная / гостиная, кухня, спальни, детская, санузел, терраса.
+   До 27.11 здесь были 3 планировки (a1–c3, серия 15.11) — их подписи в T остались для слайдера. */
+export const aptPhotos = ROOMS;
 
 /* подпись над фото на странице планировки */
 export const aptCaption = {
@@ -58,6 +57,6 @@ export const aptCaption = {
 };
 
 export const aptImg = (k) => `apt-${k}`;
-export const aptAlt = (k, lang) => (T[k] && (T[k][lang] || T[k].ru)) || '';
+export const aptAlt = (k, lang) => { const t = T[k] || ROOM_T[k]; return (t && (t[lang] || t.ru)) || ''; };
 /* для слайдера «Пространство»: 'apt-b1' → подпись */
 export const aptAltByImg = (img, lang) => (img.startsWith('apt-') ? aptAlt(img.slice(4), lang) : '');
