@@ -16,7 +16,7 @@ import Decor from '../components/apts/Decor.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Bloom from '../components/Bloom.astro';
 import Footer from '../components/Footer.astro';
-import { layouts, TYPES, PLANS, floorRange, floorFlat } from '../data/flats.js';
+import { layouts, TYPES, PLANS, planFile, floorRange, floorFlat } from '../data/flats.js';
 import { flatPoly } from '../data/floorpoly.js';
 import { t, href, fill } from '../i18n/index.js';
 import { webpSize } from '../data/imagesize.js';
@@ -43,7 +43,7 @@ const sortOpts = [{ v: 'rel', t: A.sort.rel }, { v: 'asc', t: A.sort.asc }, { v:
 
 const PAGE = 24;
 /* размеры чертежей (для width/height у картинок карточек) */
-const pd = Object.fromEntries([...PLANS].map((p) => { const s = webpSize(`/img/plans2/${p}-800.webp`); return [p, s ? [s.w, s.h] : [900, 900]]; }));
+const pd = Object.fromEntries([...PLANS].map(planFile).map((p) => { const s = webpSize(`/img/plans2/${p}-800.webp`); return [p, s ? [s.w, s.h] : [900, 900]]; }));
 const strings = {
   types: A.types, roomsShort: A.roomsShort, finish: A.finish, floorFmt: A.floorFmt, floorsFmt: A.floorsFmt,
   m2: d.ui.m2, base: href(lang, '/apartments/'), lang, benefits: A.benefits, empty: A.empty, found: A.found,

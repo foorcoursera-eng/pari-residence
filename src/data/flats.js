@@ -156,6 +156,10 @@ export function expand() {
    Чертёж квартиры есть у 33 типов из 62 (img/plans2/f{комнат}-{площадь×100}-{800|1400}.webp);
    у угловых башен (подъезды 3 и 7) чертежей нет — показывается план этажа. */
 export const PLANS = new Set(["f1-2721", "f1-3684", "f1-3751", "f1-3981", "f1-4534", "f2-4146", "f2-4169", "f2-4250", "f2-4330", "f2-4367", "f2-4389", "f2-5252", "f2-5844", "f2-6347", "f2-6423", "f2-6569", "f2-6595", "f2-6708", "f2-6769", "f2-6863", "f2-6995", "f2-7015", "f2-7052", "f2-7285", "f2-7327", "f2-7338", "f2-7373", "f2-7388", "f2-7403", "f3-7471", "f3-8531", "f3-9513", "f4-8911"]);
+/* исправленный чертёж получает новое имя файла: картинки /img/ кэшируются на 7 дней (deploy/vercel.json).
+   27.11 f2-4330 — подписи «Кухня-гостиная» и «Спальня» стояли наоборот (выноски на листе архитектора перепутаны) */
+export const PLAN_REV = { 'f2-4330': 'b' };
+export const planFile = (p) => p + (PLAN_REV[p] || '');
 
 /* поэтажные планы: img/floors/p{подъезд}-f{этаж}.webp + data/floors/p{подъезд}.json (контуры квартир) */
 export const FLOORS = {
@@ -172,7 +176,7 @@ export const flatId = (f) => f.ent + '-' + f.num;
 
 /* все квартиры с производными полями */
 export function allFlats() {
-  return expand().map((f) => ({ ...f, id: flatId(f), layout: layoutId(f), type: typeKey(f), plan: PLANS.has(planId(f)) ? planId(f) : null }));
+  return expand().map((f) => ({ ...f, id: flatId(f), layout: layoutId(f), type: typeKey(f), plan: PLANS.has(planId(f)) ? planFile(planId(f)) : null }));
 }
 
 /* типы планировок: одна запись на «комнатность + площадь» */
