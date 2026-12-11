@@ -84,6 +84,10 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
       window.PARI_COOKIES_DECLINED = pariNo;
       if (pariNo) gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
       gtag('js', new Date()); gtag('config', 'G-MM3J82QQXB');
+      /* 12.12: Google Tag Manager рекламного подрядчика (GTM-K7487QCH; внутри — GA4 G-F7LR09X3DD,
+         Метрика 115022859 с вебвизором, связка Google Ads). Начало визита отмечается сразу, как в стандартном
+         коде GTM; сама библиотека — вместе с остальными счётчиками (см. ниже). При отказе от cookie не грузится. */
+      if (!pariNo) dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       window.PARI_ANALYTICS = { metrika: 112092528 };
       (function(m,e,t,r,i){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
       m[i].l=1*new Date();})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=112092528','ym');
@@ -98,6 +102,7 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
           if (done) return; done = true;
           ev.forEach(function (e) { w.removeEventListener(e, load, true); });
           if (w.PARI_COOKIES_DECLINED) return;
+          add('https://www.googletagmanager.com/gtm.js?id=GTM-K7487QCH');
           add('https://mc.yandex.ru/metrika/tag.js?id=112092528');
           add('https://www.googletagmanager.com/gtag/js?id=G-MM3J82QQXB');
         };
@@ -119,6 +124,7 @@ const fontPreload = path === '/' ? [] : ['cormorant-garamond-500-latin', ...(lan
     <noscript><style>.preloader{display:none!important}</style></noscript>
   </head>
   <body class="body">
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K7487QCH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <noscript><div><img src="https://mc.yandex.ru/watch/112092528" style="position:absolute;left:-9999px" alt="" /></div></noscript>
     <a class="visually-hidden skip-link" href="#main">{d.ui.skip}</a>
     <Preloader lang={lang} />

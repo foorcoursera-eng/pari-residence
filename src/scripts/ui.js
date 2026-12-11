@@ -116,11 +116,11 @@ $$('footer.footer').forEach((f) => {
   } catch (e) { /* приватный режим — без меток */ }
 }
 /* цели Метрики и GA — те же имена, что на прежнем сайте: отчёты и конверсии не ломаются */
-const send = (event, data) => {
+const send = (event, { metrikaGoal, ...data }) => {
   try {
     (window.dataLayer = window.dataLayer || []).push({ event, ...data });
     const id = window.PARI_ANALYTICS && window.PARI_ANALYTICS.metrika;
-    if (id && typeof window.ym === 'function') window.ym(id, 'reachGoal', event, data);
+    if (id && typeof window.ym === 'function') window.ym(id, 'reachGoal', metrikaGoal || event, data);
     if (typeof window.gtag === 'function') window.gtag('event', event, data);
   } catch (e) { /* счётчик заблокирован — заявка работает и без него */ }
 };
@@ -387,7 +387,10 @@ if (menuBtn && menuNav) {
       submit.disabled = true;
       form.setAttribute('aria-busy', 'true');
       say(status.dataset.sending);
-      track('lead_form_submit');
+      /* 12.12: имя lead_form_submit в dataLayer занято контейнером GTM рекламного подрядчика — там это
+         «заявка принята сервером» (см. ниже). Нажатие «Отправить» для прежних счётчиков: в Метрике цель
+         с прежним именем (ym в dataLayer не пишет), в GA — lead_form_send. */
+      track('lead_form_send', { metrikaGoal: 'lead_form_submit' });
       /* сервер не ответил за 15 с — не держим человека: сообщаем об ошибке, можно повторить или позвонить */
       const ctl = 'AbortController' in window ? new AbortController() : null;
       const tm = setTimeout(() => ctl && ctl.abort(), 15000);
@@ -400,6 +403,8 @@ if (menuBtn && menuNav) {
         if (!res.ok) throw new Error(String(res.status));
         say(status.dataset.ok);                                    /* успех — только по ответу сервера */
         trackNow('lead_success');
+        /* GTM: одно событие на принятую заявку, без личных данных → GA4 generate_lead, цель Метрики, Google Ads */
+        try { (window.dataLayer = window.dataLayer || []).push({ event: 'lead_form_submit', form_name: 'uchrashuvga_yozilish' }); } catch (e) { /* без счётчиков */ }
         form.reset();
         /* страница «Спасибо» (заказчик 09.10): цели счётчиков успевают уйти, потом переход */
         if (form.dataset.thanks) setTimeout(() => location.assign(form.dataset.thanks), 700);
